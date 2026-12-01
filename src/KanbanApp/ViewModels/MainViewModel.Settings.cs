@@ -193,6 +193,15 @@ public partial class MainViewModel
         set => SetField(ref _projectFilterListHeight, ClampFilterListHeight(value));
     }
 
+    // The Goal list starts shorter: most people have few goals.
+    public const double DefaultGoalListHeight = 66;
+    private double _goalFilterListHeight = DefaultGoalListHeight;
+    public double GoalFilterListHeight
+    {
+        get => _goalFilterListHeight;
+        set => SetField(ref _goalFilterListHeight, ClampFilterListHeight(value));
+    }
+
     private double _priorityWhoFilterListHeight = DefaultFilterListHeight;
     public double PriorityWhoFilterListHeight
     {
@@ -228,6 +237,7 @@ public partial class MainViewModel
     {
         _db.SetSetting("ProjectFilterListHeight", ProjectFilterListHeight.ToString(System.Globalization.CultureInfo.InvariantCulture));
         _db.SetSetting("PriorityWhoFilterListHeight", PriorityWhoFilterListHeight.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        _db.SetSetting("GoalFilterListHeight", GoalFilterListHeight.ToString(System.Globalization.CultureInfo.InvariantCulture));
         _db.SetSetting("PriorityListShare", PriorityListShare.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 

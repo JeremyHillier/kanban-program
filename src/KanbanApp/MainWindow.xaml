@@ -48,6 +48,8 @@
                         <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
                         <Setter Property="Padding" Value="4,1"/>
                         <!-- Right-click hides the tasks with this name, or shows them again. -->
+                        <!-- On the press, not the release: the list selects an item on a right press, which would take a hide off just before it was toggled. -->
+                        <EventSetter Event="PreviewMouseRightButtonDown" Handler="FilterOption_PreviewMouseRightButtonDown"/>
                         <EventSetter Event="PreviewMouseRightButtonUp" Handler="FilterOption_PreviewMouseRightButtonUp"/>
                     </Style>
                 </Setter.Value>
@@ -1390,11 +1392,15 @@
                                      SelectionChanged="WhoFilterListBox_SelectionChanged"/>
                         </Grid>
 
-                        <Grid Margin="0,6,0,6">
+                        <Grid Margin="0,6,0,2">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
                             <Border Grid.Column="0" Background="#FF8B5E83" Style="{StaticResource FilterLabelRotatedBoxStyle}"
                                     Cursor="Hand" ToolTip="Click to manage goals" MouseLeftButtonUp="ManageGoalsLabel_MouseLeftButtonUp">
                                 <TextBlock Text="Goal" Style="{StaticResource FilterLabelTextStyle}">
@@ -1403,7 +1409,10 @@
                                     </TextBlock.LayoutTransform>
                                 </TextBlock>
                             </Border>
-                            <ListBox Grid.Column="1" Margin="0" Style="{StaticResource MultiSelectFilterListBoxStyle}" Height="66"
+                            <Thumb Grid.Row="1" Grid.ColumnSpan="2" Tag="Goal" Style="{StaticResource FilterResizeGripStyle}"
+                                   DragDelta="FilterResizeGrip_DragDelta" DragCompleted="FilterResizeGrip_DragCompleted"
+                                   MouseDoubleClick="FilterResizeGrip_MouseDoubleClick"/>
+                            <ListBox Grid.Column="1" Margin="0" Style="{StaticResource MultiSelectFilterListBoxStyle}" Height="{Binding GoalFilterListHeight}"
                                      ItemsSource="{Binding GoalFilterList}"
                                      ToolTip="Show only tasks linked to the selected goals. Right-click a goal to hide its tasks, or right-click again to show them. Unassigned means no goal."
                                      SelectionChanged="GoalFilterListBox_SelectionChanged"/>

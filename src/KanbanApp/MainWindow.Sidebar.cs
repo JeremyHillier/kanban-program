@@ -46,12 +46,14 @@ public partial class MainWindow
 
     // Right-click a name in the Project, Priority or Who list: hide its tasks, or show them again. Handled either
     // way, so nothing else opens.
-    private void FilterOption_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    private void FilterOption_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: FilterOptionViewModel option } || DataContext is not MainViewModel viewModel) return;
-        e.Handled = true;
+        e.Handled = true; // the list does not also pick the name
         viewModel.ToggleExcluded(option);
     }
+
+    private void FilterOption_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e) => e.Handled = true;
 
     private void GoalFilterListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -147,7 +149,11 @@ public partial class MainWindow
     {
         if (DataContext is not MainViewModel viewModel || sender is not FrameworkElement grip) return;
 
-        if ((string)grip.Tag == "Project")
+        if ((string)grip.Tag == "Goal")
+        {
+            viewModel.GoalFilterListHeight += e.VerticalChange;
+        }
+        else if ((string)grip.Tag == "Project")
         {
             viewModel.ProjectFilterListHeight += e.VerticalChange;
         }
@@ -187,7 +193,11 @@ public partial class MainWindow
     {
         if (DataContext is not MainViewModel viewModel || sender is not FrameworkElement grip) return;
 
-        if ((string)grip.Tag == "Project")
+        if ((string)grip.Tag == "Goal")
+        {
+            viewModel.GoalFilterListHeight = MainViewModel.DefaultGoalListHeight;
+        }
+        else if ((string)grip.Tag == "Project")
         {
             viewModel.ProjectFilterListHeight = MainViewModel.DefaultFilterListHeight;
         }
