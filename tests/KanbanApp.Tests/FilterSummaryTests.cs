@@ -64,6 +64,42 @@ public class FilterSummaryTests
     }
 
     [Fact]
+    public void RightClickExclusions_AreNamed_AndSeparateFromThePicks()
+    {
+        var state = new CustomFilter { Project = ["Website"], ExcludeProject = ["Admin"], ExcludeWho = ["Sam Lee"], ExcludeGoal = ["Grow"] };
+
+        Assert.Equal(
+            ["Project: Website", "Hiding project: Admin", "Hiding who: Sam Lee", "Hiding goal: Grow"],
+            FilterSummary.Parts(state, hideFuture: false));
+    }
+
+    [Fact]
+    public void AnExclusionDifferentFromAPick_MakesADifferentFilter()
+    {
+        var picked = new CustomFilter { Project = ["Admin"] };
+        var hidden = new CustomFilter { ExcludeProject = ["Admin"] };
+
+        Assert.False(FilterSummary.Same(picked, hidden));
+        Assert.True(FilterSummary.Same(hidden, new CustomFilter { ExcludeProject = ["Admin"] }));
+    }
+
+    [Fact]
+    public void ShowingAName_TakesAwayItsExclusion_AndExcludingIt_TakesAwayTheShow()
+    {
+        var option = new FilterOptionViewModel("Admin");
+
+        option.IsExcluded = true;
+        Assert.False(option.IsSelected);
+
+        option.IsSelected = true;
+        Assert.False(option.IsExcluded);
+
+        option.IsExcluded = true;
+        Assert.False(option.IsSelected);
+        Assert.True(option.IsExcluded);
+    }
+
+    [Fact]
     public void TwoFilters_AreTheSame_WhateverOrderTheirListsAreIn()
     {
         var a = new CustomFilter { Name = "A", Project = ["Website", "Admin"], Keyword = "bank " };
@@ -145,5 +181,49 @@ public sealed class FilterSummaryBoardTests(WpfDispatcherFixture wpf) : IDisposa
         board.ClearFilters();
         Assert.True(board.ApplyCustomFilter(3));
         Assert.StartsWith("\"Hot ones\" (Alt+3): ", board.FilterSummaryText);
+    });
+
+    [Fact]
+    public void ARightClickedPriority_HidesItsTasks_AndShowsThemAgainOnASecondClick() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        Add(board, "a", "High"); Add(board, "b");
+
+        board.ToggleExcluded(board.PriorityFilterOptions.Single(o => o.Name == "High"));
+        Assert.Equal("Hiding priority: High  ·  1 of 2 tasks", board.FilterSummaryText);
+        Assert.Equal(1, board.Columns.SelectMany(c => c.Cards).Count(c => c.IsVisible));
+
+        board.ToggleExcluded(board.PriorityFilterOptions.Single(o => o.Name == "High"));
+        Assert.False(board.HasFilterSummary);
+    });
+
+    [Fact]
+    public void ARightClickedGoal_IsHidden_AndClearedWithNoGoalChosen() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        Add(board, "a", "High"); Add(board, "b");
+
+        board.RightClickGoalFilter(); // nothing chosen: nothing happens
+        Assert.False(board.HasFilterSummary);
+
+        board.SelectedGoalFilter = "Unassigned";
+        board.RightClickGoalFilter();
+        Assert.Equal("Hiding goal: Unassigned  ·  0 of 2 tasks", board.FilterSummaryText);
+
+        board.RightClickGoalFilter();
+        Assert.False(board.HasFilterSummary);
+    });
+
+    [Fact]
+    public void ClearFilters_ShowsExcludedNamesAgain() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        Add(board, "a", "High");
+        board.ToggleExcluded(board.PriorityFilterOptions.Single(o => o.Name == "High"));
+
+        board.ClearFilters();
+
+        Assert.False(board.PriorityFilterOptions.Single(o => o.Name == "High").IsExcluded);
+        Assert.False(board.HasFilterSummary);
     });
 }

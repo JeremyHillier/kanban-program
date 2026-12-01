@@ -540,6 +540,10 @@ public partial class MainViewModel
         _db.SetSetting("LastProjectFilter", string.Join(",", ProjectFilterOptions.Where(o => o.IsSelected).Select(o => o.Name)));
         _db.SetSetting("LastPriorityFilter", string.Join(",", PriorityFilterOptions.Where(o => o.IsSelected).Select(o => o.Name)));
         _db.SetSetting("LastWhoFilter", string.Join(",", WhoFilterOptions.Where(o => o.IsSelected).Select(o => o.Name)));
+        _db.SetSetting("LastProjectExclude", string.Join(",", ProjectFilterOptions.Where(o => o.IsExcluded).Select(o => o.Name)));
+        _db.SetSetting("LastPriorityExclude", string.Join(",", PriorityFilterOptions.Where(o => o.IsExcluded).Select(o => o.Name)));
+        _db.SetSetting("LastWhoExclude", string.Join(",", WhoFilterOptions.Where(o => o.IsExcluded).Select(o => o.Name)));
+        _db.SetSetting("LastGoalExclude", string.Join(",", ExcludedGoals));
         _db.SetSetting("LastGoalFilter", SelectedGoalFilter);
         _db.SetSetting("LastFlagFilter", SelectedFlagFilter);
         _db.SetSetting("LastWaitingOnFilter", SelectedWaitingOnFilter);

@@ -28,6 +28,10 @@ public static class FilterSummary
         if (state.Project.Count > 0) parts.Add($"Project: {string.Join(", ", state.Project)}");
         if (state.Priority.Count > 0) parts.Add($"Priority: {string.Join(", ", state.Priority)}");
         if (state.Who.Count > 0) parts.Add($"Who: {string.Join(", ", state.Who)}");
+        if (state.ExcludeProject.Count > 0) parts.Add($"Hiding project: {string.Join(", ", state.ExcludeProject)}");
+        if (state.ExcludePriority.Count > 0) parts.Add($"Hiding priority: {string.Join(", ", state.ExcludePriority)}");
+        if (state.ExcludeWho.Count > 0) parts.Add($"Hiding who: {string.Join(", ", state.ExcludeWho)}");
+        if (state.ExcludeGoal.Count > 0) parts.Add($"Hiding goal: {string.Join(", ", state.ExcludeGoal)}");
         if (state.Goal != "All") parts.Add($"Goal: {state.Goal}");
         if (state.Flag != "All") parts.Add($"Flag: {state.Flag}");
         if (state.WaitingOn != "All")
@@ -65,6 +69,8 @@ public static class FilterSummary
     // Whether two filters narrow the board the same way (names and lists in any order).
     public static bool Same(CustomFilter a, CustomFilter b) =>
         SameSet(a.Project, b.Project) && SameSet(a.Priority, b.Priority) && SameSet(a.Who, b.Who)
+        && SameSet(a.ExcludeProject, b.ExcludeProject) && SameSet(a.ExcludePriority, b.ExcludePriority)
+        && SameSet(a.ExcludeWho, b.ExcludeWho) && SameSet(a.ExcludeGoal, b.ExcludeGoal)
         && a.Goal == b.Goal && a.Flag == b.Flag && a.WaitingOn == b.WaitingOn && a.Due == b.Due
         && (a.DueFrom ?? "") == (b.DueFrom ?? "") && (a.DueTo ?? "") == (b.DueTo ?? "")
         && (a.Keyword ?? "").Trim() == (b.Keyword ?? "").Trim();

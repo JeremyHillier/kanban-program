@@ -56,6 +56,10 @@ public partial class MainViewModel
         Project = ProjectFilterOptions.Where(o => o.IsSelected).Select(o => o.Name).ToList(),
         Priority = PriorityFilterOptions.Where(o => o.IsSelected).Select(o => o.Name).ToList(),
         Who = WhoFilterOptions.Where(o => o.IsSelected).Select(o => o.Name).ToList(),
+        ExcludeProject = ProjectFilterOptions.Where(o => o.IsExcluded).Select(o => o.Name).ToList(),
+        ExcludePriority = PriorityFilterOptions.Where(o => o.IsExcluded).Select(o => o.Name).ToList(),
+        ExcludeWho = WhoFilterOptions.Where(o => o.IsExcluded).Select(o => o.Name).ToList(),
+        ExcludeGoal = ExcludedGoals.ToList(),
         Goal = SelectedGoalFilter,
         Flag = SelectedFlagFilter,
         WaitingOn = SelectedWaitingOnFilter,
@@ -168,6 +172,10 @@ public partial class MainViewModel
         ApplySelection(ProjectFilterOptions, filter.Project);
         ApplySelection(PriorityFilterOptions, filter.Priority);
         ApplySelection(WhoFilterOptions, filter.Who);
+        ApplyExclusion(ProjectFilterOptions, filter.ExcludeProject);
+        ApplyExclusion(PriorityFilterOptions, filter.ExcludePriority);
+        ApplyExclusion(WhoFilterOptions, filter.ExcludeWho);
+        SetExcludedGoals(filter.ExcludeGoal);
 
         _selectedGoalFilter = filter.Goal;
         _selectedFlagFilter = filter.Flag;

@@ -246,7 +246,20 @@ public static partial class ReportService
 
     private static bool Matches(CardViewModel card, CustomFilter filter) =>
         Matches(card, filter.Project, filter.Priority, filter.Who, filter.Goal, filter.Flag, filter.Due,
-            ParseDate(filter.DueFrom), ParseDate(filter.DueTo));
+            ParseDate(filter.DueFrom), ParseDate(filter.DueTo)) && !IsExcluded(card, filter);
+
+    // The right-click exclusions of a saved filter: any excluded project, priority, person or goal hides the task.
+    private static bool IsExcluded(CardViewModel card, CustomFilter filter)
+    {
+        if (filter.ExcludeProject.Contains(card.ProjectName) || filter.ExcludePriority.Contains(card.Priority)) return true;
+        if (filter.ExcludeWho.Count > 0)
+        {
+            var hidden = card.People.Count == 0 ? filter.ExcludeWho.Contains("Unassigned") : card.People.Any(p => filter.ExcludeWho.Contains(p.Name));
+            if (hidden) return true;
+        }
+        if (filter.ExcludeGoal.Count == 0) return false;
+        return (card.GoalId is null && filter.ExcludeGoal.Contains("Unassigned")) || (card.GoalId is not null && filter.ExcludeGoal.Contains(card.GoalName));
+    }
 
     private static DateTime? ParseDate(string? value) => DateTime.TryParse(value, out var parsed) ? parsed : null;
 

@@ -221,12 +221,19 @@ public partial class MainViewModel : ObservableObject
         List<string>? savedProjectFilter = null;
         List<string>? savedPriorityFilter = null;
         List<string>? savedWhoFilter = null;
+        List<string> savedProjectExclude = [];
+        List<string> savedPriorityExclude = [];
+        List<string> savedWhoExclude = [];
 
         if (RememberLastView)
         {
             savedProjectFilter = SplitFilterNames(_db.GetSetting("LastProjectFilter"));
             savedPriorityFilter = SplitFilterNames(_db.GetSetting("LastPriorityFilter"));
             savedWhoFilter = SplitFilterNames(_db.GetSetting("LastWhoFilter"));
+            savedProjectExclude = SplitFilterNames(_db.GetSetting("LastProjectExclude"));
+            savedPriorityExclude = SplitFilterNames(_db.GetSetting("LastPriorityExclude"));
+            savedWhoExclude = SplitFilterNames(_db.GetSetting("LastWhoExclude"));
+            SetExcludedGoals(SplitFilterNames(_db.GetSetting("LastGoalExclude")));
             _selectedGoalFilter = _db.GetSetting("LastGoalFilter") ?? "All";
             _selectedFlagFilter = _db.GetSetting("LastFlagFilter") ?? "All";
             _selectedWaitingOnFilter = _db.GetSetting("LastWaitingOnFilter") ?? "All";
@@ -262,6 +269,9 @@ public partial class MainViewModel : ObservableObject
         if (savedProjectFilter is not null) ApplySelection(ProjectFilterOptions, savedProjectFilter);
         if (savedPriorityFilter is not null) ApplySelection(PriorityFilterOptions, savedPriorityFilter);
         if (savedWhoFilter is not null) ApplySelection(WhoFilterOptions, savedWhoFilter);
+        ApplyExclusion(ProjectFilterOptions, savedProjectExclude);
+        ApplyExclusion(PriorityFilterOptions, savedPriorityExclude);
+        ApplyExclusion(WhoFilterOptions, savedWhoExclude);
 
         ApplyFilters();
         ApplySort();

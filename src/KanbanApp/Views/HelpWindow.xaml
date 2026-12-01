@@ -505,6 +505,13 @@
                 <local:BulletItem Text="While anything is filtering, a line under the title at the top says what, and how many tasks show."/>
                 <local:BulletItem Text="It names a saved filter the board matches, and says when future tasks are hidden."/>
                 <local:BulletItem Text="Project, Priority and Who take several choices: Ctrl+click or Shift+click."/>
+                <local:BulletItem Text="Right-click a project, priority or person to hide their tasks. The name is struck through in red."/>
+                <local:BulletItem Text="Right-click it again to show those tasks once more."/>
+                <local:BulletItem Text="A hidden name wins over a picked one: a task with any hidden project, priority or person is hidden."/>
+                <local:BulletItem Text="A shared task is hidden if any of its people is hidden."/>
+                <local:BulletItem Text="Right-click the Goal box with a goal chosen to hide that goal's tasks."/>
+                <local:BulletItem Text="Right-click the Goal box with no goal chosen to show hidden goals again."/>
+                <local:BulletItem Text="The line under the title names what is hidden, as Hiding project, Hiding who and so on."/>
                 <local:BulletItem Text="Unassigned shows tasks with no person, goal or flag, or not waiting on anything."/>
                 <local:BulletItem Text="Waiting lists the answers on your tasks. Any shows every waiting task."/>
                 <local:BulletItem Text="Drag the bar under the lists to resize them. Double-click it to reset."/>
@@ -519,6 +526,7 @@
                 <TextBlock x:Name="HelpSection_CustomFilters" Text="Custom filters (Alt+0 to Alt+9)" Style="{StaticResource HelpSectionHeaderStyle}"/>
                 <local:BulletItem Text="Ten slots hold filter combinations you use often."/>
                 <local:BulletItem Text="Set the filters, click Custom Filters, pick a slot and save it under a name."/>
+                <local:BulletItem Text="A slot keeps any names you have hidden with a right-click, as well as the picks."/>
                 <local:BulletItem Text="Press Alt and the slot's number to apply it. The number row and keypad both work."/>
                 <local:BulletItem Text="The Custom Filters window renames, applies or clears slots."/>
                 <local:BulletItem Text="An empty slot's key does nothing."/>

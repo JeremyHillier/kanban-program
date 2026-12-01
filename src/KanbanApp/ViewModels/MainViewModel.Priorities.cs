@@ -109,8 +109,9 @@ public partial class MainViewModel
 
         for (var slot = 0; slot < CustomFilters.Count; slot++)
         {
-            if (!CustomFilters[slot].Priority.Any(n => SamePriority(n, old))) continue;
+            if (!CustomFilters[slot].Priority.Any(n => SamePriority(n, old)) && !CustomFilters[slot].ExcludePriority.Any(n => SamePriority(n, old))) continue;
             CustomFilters[slot].Priority = InFilter(CustomFilters[slot].Priority);
+            CustomFilters[slot].ExcludePriority = InFilter(CustomFilters[slot].ExcludePriority);
             SaveCustomFilter(slot);
             CustomFilters[slot] = CustomFilters[slot]; // same nudge RenameCustomFilter gives the list
         }

@@ -44,6 +44,23 @@ public partial class MainWindow
         viewModel.ShowDueFilterOnly(MainViewModel.WaitingOnFilter);
     }
 
+    // Right-click a name in the Project, Priority or Who list: hide its tasks, or show them again. Handled either
+    // way, so nothing else opens.
+    private void FilterOption_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: FilterOptionViewModel option } || DataContext is not MainViewModel viewModel) return;
+        e.Handled = true;
+        viewModel.ToggleExcluded(option);
+    }
+
+    // Right-click the Goal box: hide the chosen goal, or show the hidden goals again when none is chosen.
+    private void GoalFilterBox_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel) return;
+        e.Handled = true;
+        viewModel.RightClickGoalFilter();
+    }
+
     private void HideFuture_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is MainViewModel viewModel) viewModel.ToggleHideFutureTasks();

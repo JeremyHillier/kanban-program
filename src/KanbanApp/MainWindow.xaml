@@ -47,13 +47,27 @@
                     <Style TargetType="ListBoxItem">
                         <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
                         <Setter Property="Padding" Value="4,1"/>
+                        <!-- Right-click hides the tasks with this name, or shows them again. -->
+                        <EventSetter Event="PreviewMouseRightButtonUp" Handler="FilterOption_PreviewMouseRightButtonUp"/>
                     </Style>
                 </Setter.Value>
             </Setter>
             <Setter Property="ItemTemplate">
                 <Setter.Value>
                     <DataTemplate>
-                        <TextBlock Text="{Binding Name}" FontSize="11"/>
+                        <!-- A name hidden by a right-click is struck through in red; the list's tooltip says how to undo it. -->
+                        <TextBlock Text="{Binding Name}" FontSize="11">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsExcluded}" Value="True">
+                                            <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                            <Setter Property="Foreground" Value="#FFD0564A"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </DataTemplate>
                 </Setter.Value>
             </Setter>
@@ -1325,7 +1339,7 @@
                             </Border>
                             <ListBox Grid.Column="1" Margin="0" Style="{StaticResource MultiSelectFilterListBoxStyle}"
                                      ItemsSource="{Binding ProjectFilterOptions}" Height="{Binding ProjectFilterListHeight}"
-                                     ToolTip="Show only tasks in the selected projects"
+                                     ToolTip="Show only tasks in the selected projects. Right-click a project to hide its tasks, or right-click again to show them."
                                      SelectionChanged="ProjectFilterListBox_SelectionChanged"/>
                         </Grid>
 
@@ -1360,7 +1374,7 @@
                             </Border>
                             <ListBox Grid.Column="1" Margin="0" Style="{StaticResource MultiSelectFilterListBoxStyle}"
                                      ItemsSource="{Binding PriorityFilterOptions}" Height="{Binding PriorityWhoFilterListHeight}"
-                                     ToolTip="Show only tasks with the selected priorities"
+                                     ToolTip="Show only tasks with the selected priorities. Right-click a priority to hide its tasks, or right-click again to show them."
                                      SelectionChanged="PriorityFilterListBox_SelectionChanged"/>
                             <Border Grid.Column="3" Background="#FF2A7F86" Style="{StaticResource FilterLabelRotatedBoxStyle}"
                                     Cursor="Hand" ToolTip="Click to manage people" MouseLeftButtonUp="ManageWhoLabel_MouseLeftButtonUp">
@@ -1372,7 +1386,7 @@
                             </Border>
                             <ListBox Grid.Column="4" Margin="0" Style="{StaticResource MultiSelectFilterListBoxStyle}"
                                      ItemsSource="{Binding WhoFilterOptions}" Height="{Binding PriorityWhoFilterListHeight}"
-                                     ToolTip="Show only tasks assigned to the selected people"
+                                     ToolTip="Show only tasks assigned to the selected people. Right-click a person to hide their tasks, or right-click again to show them."
                                      SelectionChanged="WhoFilterListBox_SelectionChanged"/>
                         </Grid>
 
@@ -1386,7 +1400,8 @@
                                 <TextBlock Text="Goal" Style="{StaticResource FilterLabelTextStyle}"/>
                             </Border>
                             <ComboBox Grid.Column="1" ItemsSource="{Binding GoalFilterOptions}" SelectedItem="{Binding SelectedGoalFilter, Mode=TwoWay}"
-                                      Padding="4,0" Margin="0" Height="26" VerticalContentAlignment="Center" ToolTip="Show only tasks linked to this goal"
+                                      Padding="4,0" Margin="0" Height="26" VerticalContentAlignment="Center" ToolTip="Show only tasks linked to this goal. Right-click to hide the chosen goal's tasks; right-click with no goal chosen to show hidden goals again."
+                                      PreviewMouseRightButtonUp="GoalFilterBox_PreviewMouseRightButtonUp"
                                       Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
                                       BorderBrush="{DynamicResource CardBorderBrush}"/>
                         </Grid>

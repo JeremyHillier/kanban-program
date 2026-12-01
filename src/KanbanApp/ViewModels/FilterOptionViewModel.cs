@@ -12,6 +12,24 @@ public class FilterOptionViewModel(string name) : ObservableObject
     public bool IsSelected
     {
         get => _isSelected;
-        set => SetField(ref _isSelected, value);
+        set
+        {
+            // Picking a name to show it takes away a right-click exclusion of it.
+            if (value && _isExcluded) IsExcluded = false;
+            SetField(ref _isSelected, value);
+        }
+    }
+
+    // Right-click on a name hides every task with it (Project, Priority, Who). Can't be shown and
+    // excluded at once, so either one clears the other.
+    private bool _isExcluded;
+    public bool IsExcluded
+    {
+        get => _isExcluded;
+        set
+        {
+            if (value && _isSelected) IsSelected = false;
+            SetField(ref _isExcluded, value);
+        }
     }
 }

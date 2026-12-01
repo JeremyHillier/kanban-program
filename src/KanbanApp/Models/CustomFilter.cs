@@ -16,6 +16,17 @@ public class CustomFilter
     [JsonConverter(typeof(StringOrStringListConverter))]
     public List<string> Who { get; set; } = [];
 
+    // Right-click exclusions: tasks with any of these are hidden whatever else is picked. Missing from
+    // slots saved before they existed, so they read as empty.
+    [JsonConverter(typeof(StringOrStringListConverter))]
+    public List<string> ExcludeProject { get; set; } = [];
+    [JsonConverter(typeof(StringOrStringListConverter))]
+    public List<string> ExcludePriority { get; set; } = [];
+    [JsonConverter(typeof(StringOrStringListConverter))]
+    public List<string> ExcludeWho { get; set; } = [];
+    [JsonConverter(typeof(StringOrStringListConverter))]
+    public List<string> ExcludeGoal { get; set; } = [];
+
     public string Goal { get; set; } = "All";
     public string Flag { get; set; } = "All";
     public string WaitingOn { get; set; } = "All"; // missing from slots saved before it existed, so "All"
@@ -42,6 +53,10 @@ public class CustomFilter
             if (Project.Count > 0) parts.Add($"Project: {string.Join(", ", Project)}");
             if (Priority.Count > 0) parts.Add($"Priority: {string.Join(", ", Priority)}");
             if (Who.Count > 0) parts.Add($"Who: {string.Join(", ", Who)}");
+            if (ExcludeProject.Count > 0) parts.Add($"Not project: {string.Join(", ", ExcludeProject)}");
+            if (ExcludePriority.Count > 0) parts.Add($"Not priority: {string.Join(", ", ExcludePriority)}");
+            if (ExcludeWho.Count > 0) parts.Add($"Not who: {string.Join(", ", ExcludeWho)}");
+            if (ExcludeGoal.Count > 0) parts.Add($"Not goal: {string.Join(", ", ExcludeGoal)}");
             if (Goal != "All") parts.Add($"Goal: {Goal}");
             if (Flag != "All") parts.Add($"Flag: {Flag}");
             if (WaitingOn != "All") parts.Add($"Waiting: {WaitingOn}");
