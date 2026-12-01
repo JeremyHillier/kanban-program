@@ -221,6 +221,8 @@ public partial class MainViewModel : ObservableObject
         List<string>? savedProjectFilter = null;
         List<string>? savedPriorityFilter = null;
         List<string>? savedWhoFilter = null;
+        List<string> savedGoalFilter = [];
+        List<string> savedGoalExclude = [];
         List<string> savedProjectExclude = [];
         List<string> savedPriorityExclude = [];
         List<string> savedWhoExclude = [];
@@ -233,8 +235,8 @@ public partial class MainViewModel : ObservableObject
             savedProjectExclude = SplitFilterNames(_db.GetSetting("LastProjectExclude"));
             savedPriorityExclude = SplitFilterNames(_db.GetSetting("LastPriorityExclude"));
             savedWhoExclude = SplitFilterNames(_db.GetSetting("LastWhoExclude"));
-            SetExcludedGoals(SplitFilterNames(_db.GetSetting("LastGoalExclude")));
-            _selectedGoalFilter = _db.GetSetting("LastGoalFilter") ?? "All";
+            savedGoalExclude = SplitFilterNames(_db.GetSetting("LastGoalExclude"));
+            savedGoalFilter = SplitFilterNames(_db.GetSetting("LastGoalFilter")); // an older copy saved one name, or "All"
             _selectedFlagFilter = _db.GetSetting("LastFlagFilter") ?? "All";
             _selectedWaitingOnFilter = _db.GetSetting("LastWaitingOnFilter") ?? "All";
             _dueFilter = _db.GetSetting("LastDueFilter") ?? "All";
@@ -269,6 +271,8 @@ public partial class MainViewModel : ObservableObject
         if (savedProjectFilter is not null) ApplySelection(ProjectFilterOptions, savedProjectFilter);
         if (savedPriorityFilter is not null) ApplySelection(PriorityFilterOptions, savedPriorityFilter);
         if (savedWhoFilter is not null) ApplySelection(WhoFilterOptions, savedWhoFilter);
+        ApplySelection(GoalFilterList, savedGoalFilter);
+        ApplyExclusion(GoalFilterList, savedGoalExclude);
         ApplyExclusion(ProjectFilterOptions, savedProjectExclude);
         ApplyExclusion(PriorityFilterOptions, savedPriorityExclude);
         ApplyExclusion(WhoFilterOptions, savedWhoExclude);

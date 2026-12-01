@@ -20,7 +20,7 @@ public class FilterSummaryTests
         var state = new CustomFilter
         {
             Due = "Today", Project = ["Website", "Admin"], Priority = ["High"], Who = ["Sam Lee"],
-            Goal = "Grow", Flag = "Urgent", WaitingOn = "Supplier", Keyword = " bank "
+            Goal = ["Grow"], Flag = "Urgent", WaitingOn = "Supplier", Keyword = " bank "
         };
 
         Assert.Equal(
@@ -198,20 +198,32 @@ public sealed class FilterSummaryBoardTests(WpfDispatcherFixture wpf) : IDisposa
     });
 
     [Fact]
-    public void ARightClickedGoal_IsHidden_AndClearedWithNoGoalChosen() => wpf.Run(() =>
+    public void ARightClickedGoal_IsHidden_AndShownAgainOnASecondClick() => wpf.Run(() =>
     {
         var board = OpenBoard();
         Add(board, "a", "High"); Add(board, "b");
+        var unassigned = board.GoalFilterList.Single(o => o.Name == "Unassigned");
 
-        board.RightClickGoalFilter(); // nothing chosen: nothing happens
-        Assert.False(board.HasFilterSummary);
-
-        board.SelectedGoalFilter = "Unassigned";
-        board.RightClickGoalFilter();
+        board.ToggleExcluded(unassigned);
         Assert.Equal("Hiding goal: Unassigned  ·  0 of 2 tasks", board.FilterSummaryText);
 
-        board.RightClickGoalFilter();
+        board.ToggleExcluded(unassigned);
         Assert.False(board.HasFilterSummary);
+    });
+
+    [Fact]
+    public void TheGoalList_TakesSeveralPicks_AndSavesThemInASlot() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        Add(board, "a");
+        board.GoalFilterList.Single(o => o.Name == "Unassigned").IsSelected = true;
+        board.ApplyFilters();
+        board.CaptureCustomFilter(2, "No goal");
+        board.ClearFilters();
+
+        Assert.True(board.ApplyCustomFilter(2));
+        Assert.True(board.GoalFilterList.Single(o => o.Name == "Unassigned").IsSelected);
+        Assert.Equal(["Unassigned"], board.CustomFilters[2].Goal);
     });
 
     [Fact]

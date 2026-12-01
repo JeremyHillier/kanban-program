@@ -59,8 +59,8 @@ public partial class MainViewModel
         ExcludeProject = ProjectFilterOptions.Where(o => o.IsExcluded).Select(o => o.Name).ToList(),
         ExcludePriority = PriorityFilterOptions.Where(o => o.IsExcluded).Select(o => o.Name).ToList(),
         ExcludeWho = WhoFilterOptions.Where(o => o.IsExcluded).Select(o => o.Name).ToList(),
-        ExcludeGoal = ExcludedGoals.ToList(),
-        Goal = SelectedGoalFilter,
+        ExcludeGoal = GoalFilterList.Where(o => o.IsExcluded).Select(o => o.Name).ToList(),
+        Goal = GoalFilterList.Where(o => o.IsSelected).Select(o => o.Name).ToList(),
         Flag = SelectedFlagFilter,
         WaitingOn = SelectedWaitingOnFilter,
         Due = DueFilter,
@@ -175,9 +175,9 @@ public partial class MainViewModel
         ApplyExclusion(ProjectFilterOptions, filter.ExcludeProject);
         ApplyExclusion(PriorityFilterOptions, filter.ExcludePriority);
         ApplyExclusion(WhoFilterOptions, filter.ExcludeWho);
-        SetExcludedGoals(filter.ExcludeGoal);
+        ApplySelection(GoalFilterList, filter.Goal);
+        ApplyExclusion(GoalFilterList, filter.ExcludeGoal);
 
-        _selectedGoalFilter = filter.Goal;
         _selectedFlagFilter = filter.Flag;
         _selectedWaitingOnFilter = filter.WaitingOn;
         _dueFilter = filter.Due;
@@ -185,7 +185,6 @@ public partial class MainViewModel
         _dueRangeTo = ParseDate(filter.DueTo);
         _keywordFilter = filter.Keyword;
 
-        OnPropertyChanged(nameof(SelectedGoalFilter));
         OnPropertyChanged(nameof(SelectedFlagFilter));
         OnPropertyChanged(nameof(SelectedWaitingOnFilter));
         OnPropertyChanged(nameof(DueFilter));

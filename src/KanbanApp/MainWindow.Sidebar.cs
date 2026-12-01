@@ -53,12 +53,9 @@ public partial class MainWindow
         viewModel.ToggleExcluded(option);
     }
 
-    // Right-click the Goal box: hide the chosen goal, or show the hidden goals again when none is chosen.
-    private void GoalFilterBox_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    private void GoalFilterListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (DataContext is not MainViewModel viewModel) return;
-        e.Handled = true;
-        viewModel.RightClickGoalFilter();
+        if (DataContext is MainViewModel viewModel) viewModel.ApplyFilters();
     }
 
     private void HideFuture_Click(object sender, RoutedEventArgs e)

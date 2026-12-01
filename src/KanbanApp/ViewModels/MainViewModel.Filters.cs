@@ -13,17 +13,14 @@ public partial class MainViewModel
     public ObservableCollection<FilterOptionViewModel> PriorityFilterOptions { get; } = []; // filled from Priorities
     public ObservableCollection<FilterOptionViewModel> WhoFilterOptions { get; } = [];
 
+    // The board's Goal list is multi-select like Project ("Unassigned" first, then the goals on offer). GoalFilterOptions
+    // is the plain-text list the Report Builder's goal box uses.
+    public ObservableCollection<FilterOptionViewModel> GoalFilterList { get; } = [];
+
     public ObservableCollection<string> GoalFilterOptions { get; } = ["All"];
     public ObservableCollection<string> FlagFilterOptions { get; } = ["All"];
     public ObservableCollection<string> WaitingOnFilterOptions { get; } = ["All"];
     public ObservableCollection<string> DueFilterOptions { get; } = ["All", "Today", "Tomorrow", "Within a Week", "No Due Date"];
-
-    private string _selectedGoalFilter = "All";
-    public string SelectedGoalFilter
-    {
-        get => _selectedGoalFilter;
-        set { if (SetField(ref _selectedGoalFilter, value ?? "All")) ApplyFilters(); }
-    }
 
     private string _selectedFlagFilter = "All";
     public string SelectedFlagFilter
@@ -181,11 +178,7 @@ public partial class MainViewModel
         var desired = new List<string> { "All", "Unassigned" };
         desired.AddRange(Goals.Where(g => g.IsOffered).OrderBy(g => g.Name).Select(g => g.Name));
         ReplaceFilterOptions(GoalFilterOptions, desired);
-
-        if (!GoalFilterOptions.Contains(SelectedGoalFilter))
-        {
-            SelectedGoalFilter = "All";
-        }
+        SyncFilterOptions(GoalFilterList, desired.Skip(1).ToList()); // everything but "All"
     }
 
     private void RefreshFlagFilterOptions()
@@ -227,7 +220,7 @@ public partial class MainViewModel
         HashSet<string> ExcludedPriorities,
         HashSet<string> ExcludedWhos,
         HashSet<string> ExcludedGoals,
-        string Goal,
+        HashSet<string> Goals,
         string Flag,
         string WaitingOn,
         string Due,
@@ -244,8 +237,8 @@ public partial class MainViewModel
         ProjectFilterOptions.Where(o => o.IsExcluded).Select(o => o.Name).ToHashSet(),
         PriorityFilterOptions.Where(o => o.IsExcluded).Select(o => o.Name).ToHashSet(),
         WhoFilterOptions.Where(o => o.IsExcluded).Select(o => o.Name).ToHashSet(),
-        ExcludedGoals.ToHashSet(),
-        SelectedGoalFilter,
+        GoalFilterList.Where(o => o.IsExcluded).Select(o => o.Name).ToHashSet(),
+        GoalFilterList.Where(o => o.IsSelected).Select(o => o.Name).ToHashSet(),
         SelectedFlagFilter,
         SelectedWaitingOnFilter,
         DueFilter,
@@ -255,45 +248,11 @@ public partial class MainViewModel
         string.IsNullOrWhiteSpace(KeywordFilter) ? null : KeywordFilter.Trim(),
         HideFutureTasks);
 
-    // Goals hidden by a right-click on the Goal box. A list, so more than one can be hidden at once.
-    // Goal names follow the same "Unassigned" rule as the Goal box itself.
-    private readonly List<string> _excludedGoals = [];
-    public IReadOnlyList<string> ExcludedGoals => _excludedGoals;
-
-    // Right-click on the Goal box. With a goal chosen, that goal is hidden (and the choice cleared, since
-    // it could not be shown as well). With none chosen, the hidden goals are shown again.
-    public void RightClickGoalFilter()
-    {
-        using var batch = BatchFilterChanges();
-        if (SelectedGoalFilter != "All")
-        {
-            var goal = SelectedGoalFilter;
-            if (!_excludedGoals.Contains(goal)) _excludedGoals.Add(goal);
-            SelectedGoalFilter = "All";
-            OnPropertyChanged(nameof(ExcludedGoals));
-            ApplyFilters();
-        }
-        else if (_excludedGoals.Count > 0)
-        {
-            _excludedGoals.Clear();
-            OnPropertyChanged(nameof(ExcludedGoals));
-            ApplyFilters();
-        }
-    }
-
-    // Right-click on a Project, Priority or Who name: hides those tasks, or shows them again when already hidden.
+    // Right-click on a Project, Priority, Who or Goal name: hides those tasks, or shows them again when already hidden.
     public void ToggleExcluded(FilterOptionViewModel option)
     {
         option.IsExcluded = !option.IsExcluded;
         ApplyFilters();
-    }
-
-    // Replaces the hidden goals (a saved filter, or the remembered last view), without re-filtering on its own.
-    internal void SetExcludedGoals(IEnumerable<string> goals)
-    {
-        _excludedGoals.Clear();
-        _excludedGoals.AddRange(goals.Where(g => !string.IsNullOrWhiteSpace(g)).Distinct());
-        OnPropertyChanged(nameof(ExcludedGoals));
     }
 
     // Changing several filters at once (Clear Filters, a quick button, a custom filter) filters the board once, when the
@@ -415,11 +374,12 @@ public partial class MainViewModel
             if (card.GoalId is not null && criteria.ExcludedGoals.Contains(card.GoalName)) return false;
         }
 
-        if (criteria.Goal == "Unassigned")
+        if (criteria.Goals.Count > 0)
         {
-            if (card.GoalId is not null) return false;
+            var goals = criteria.Goals;
+            var matches = card.GoalId is null ? goals.Contains("Unassigned") : goals.Contains(card.GoalName);
+            if (!matches) return false;
         }
-        else if (criteria.Goal != "All" && card.GoalName != criteria.Goal) return false;
 
         // Copied to a local because an `in` parameter can't be captured by the lambda below.
         var flag = criteria.Flag;
@@ -530,11 +490,8 @@ public partial class MainViewModel
         foreach (var option in ProjectFilterOptions) { option.IsSelected = false; option.IsExcluded = false; }
         foreach (var option in PriorityFilterOptions) { option.IsSelected = false; option.IsExcluded = false; }
         foreach (var option in WhoFilterOptions) { option.IsSelected = false; option.IsExcluded = false; }
-        _excludedGoals.Clear();
-        OnPropertyChanged(nameof(ExcludedGoals));
+        foreach (var option in GoalFilterList) { option.IsSelected = false; option.IsExcluded = false; }
 
-        _selectedGoalFilter = "All";
-        OnPropertyChanged(nameof(SelectedGoalFilter));
         _selectedFlagFilter = "All";
         OnPropertyChanged(nameof(SelectedFlagFilter));
         _selectedWaitingOnFilter = "All";

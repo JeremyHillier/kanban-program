@@ -245,8 +245,10 @@ public static partial class ReportService
     }
 
     private static bool Matches(CardViewModel card, CustomFilter filter) =>
-        Matches(card, filter.Project, filter.Priority, filter.Who, filter.Goal, filter.Flag, filter.Due,
-            ParseDate(filter.DueFrom), ParseDate(filter.DueTo)) && !IsExcluded(card, filter);
+        Matches(card, filter.Project, filter.Priority, filter.Who, "All", filter.Flag, filter.Due,
+            ParseDate(filter.DueFrom), ParseDate(filter.DueTo))
+        && (filter.Goal.Count == 0 || (card.GoalId is null ? filter.Goal.Contains("Unassigned") : filter.Goal.Contains(card.GoalName)))
+        && !IsExcluded(card, filter);
 
     // The right-click exclusions of a saved filter: any excluded project, priority, person or goal hides the task.
     private static bool IsExcluded(CardViewModel card, CustomFilter filter)

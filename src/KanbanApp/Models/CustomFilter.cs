@@ -27,7 +27,9 @@ public class CustomFilter
     [JsonConverter(typeof(StringOrStringListConverter))]
     public List<string> ExcludeGoal { get; set; } = [];
 
-    public string Goal { get; set; } = "All";
+    // A list since the board's Goal filter became multi-select; a slot saved with one goal (or "All") still reads.
+    [JsonConverter(typeof(StringOrStringListConverter))]
+    public List<string> Goal { get; set; } = [];
     public string Flag { get; set; } = "All";
     public string WaitingOn { get; set; } = "All"; // missing from slots saved before it existed, so "All"
     public string Due { get; set; } = "All";
@@ -57,7 +59,7 @@ public class CustomFilter
             if (ExcludePriority.Count > 0) parts.Add($"Not priority: {string.Join(", ", ExcludePriority)}");
             if (ExcludeWho.Count > 0) parts.Add($"Not who: {string.Join(", ", ExcludeWho)}");
             if (ExcludeGoal.Count > 0) parts.Add($"Not goal: {string.Join(", ", ExcludeGoal)}");
-            if (Goal != "All") parts.Add($"Goal: {Goal}");
+            if (Goal.Count > 0) parts.Add($"Goal: {string.Join(", ", Goal)}");
             if (Flag != "All") parts.Add($"Flag: {Flag}");
             if (WaitingOn != "All") parts.Add($"Waiting: {WaitingOn}");
             if (Due != "All") parts.Add($"Due: {Due}");

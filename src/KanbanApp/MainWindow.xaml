@@ -1395,15 +1395,18 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Background="#FF8B5E83" Style="{StaticResource FilterLabelFlatBoxStyle}"
+                            <Border Grid.Column="0" Background="#FF8B5E83" Style="{StaticResource FilterLabelRotatedBoxStyle}"
                                     Cursor="Hand" ToolTip="Click to manage goals" MouseLeftButtonUp="ManageGoalsLabel_MouseLeftButtonUp">
-                                <TextBlock Text="Goal" Style="{StaticResource FilterLabelTextStyle}"/>
+                                <TextBlock Text="Goal" Style="{StaticResource FilterLabelTextStyle}">
+                                    <TextBlock.LayoutTransform>
+                                        <RotateTransform Angle="-90"/>
+                                    </TextBlock.LayoutTransform>
+                                </TextBlock>
                             </Border>
-                            <ComboBox Grid.Column="1" ItemsSource="{Binding GoalFilterOptions}" SelectedItem="{Binding SelectedGoalFilter, Mode=TwoWay}"
-                                      Padding="4,0" Margin="0" Height="26" VerticalContentAlignment="Center" ToolTip="Show only tasks linked to this goal. Right-click to hide the chosen goal's tasks; right-click with no goal chosen to show hidden goals again."
-                                      PreviewMouseRightButtonUp="GoalFilterBox_PreviewMouseRightButtonUp"
-                                      Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
-                                      BorderBrush="{DynamicResource CardBorderBrush}"/>
+                            <ListBox Grid.Column="1" Margin="0" Style="{StaticResource MultiSelectFilterListBoxStyle}" Height="66"
+                                     ItemsSource="{Binding GoalFilterList}"
+                                     ToolTip="Show only tasks linked to the selected goals. Right-click a goal to hide its tasks, or right-click again to show them. Unassigned means no goal."
+                                     SelectionChanged="GoalFilterListBox_SelectionChanged"/>
                         </Grid>
 
                         <Grid Margin="0,0,0,6">
