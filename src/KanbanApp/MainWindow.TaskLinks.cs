@@ -40,18 +40,26 @@ public partial class MainWindow
 
         BringToFront();
 
-        if (!string.Equals(fileId, viewModel.TaskFileId, StringComparison.OrdinalIgnoreCase))
-        {
-            Dialogs.Tell(this, "Different Task File",
-                "That link is to a task in another task file.\n\nIt can only be opened while the task file it came from is open.", DialogTone.Warning);
-            return;
-        }
+        // A link made in another task file - most often in a shared task sent back by someone else, whose copy of the
+        // app linked to their own file. A shared task keeps its Task ID on every board, so this file's copy of it, if
+        // there is one, is the task the link means.
+        var fromAnotherFile = !string.Equals(fileId, viewModel.TaskFileId, StringComparison.OrdinalIgnoreCase);
 
         var found = viewModel.FindTask(shareId);
         if (found is null)
         {
-            Dialogs.Tell(this, "Task Not Found",
-                "That task is not in this task file.\n\nIt may have been deleted for good.", DialogTone.Warning);
+            if (fromAnotherFile)
+            {
+                Dialogs.Tell(this, "Different Task File",
+                    "That link is to a task in another task file, and this task file has no copy of it.\n\n" +
+                    "To bring in a task someone has sent you, drop the Excel file attached to their email on Import Tasks.\n\n" +
+                    "If the task is in another of your task files, open that file and click the link again.", DialogTone.Warning);
+            }
+            else
+            {
+                Dialogs.Tell(this, "Task Not Found",
+                    "That task is not in this task file.\n\nIt may have been deleted for good.", DialogTone.Warning);
+            }
             return;
         }
 
@@ -72,6 +80,9 @@ public partial class MainWindow
         if (!card.IsVisible) viewModel.ClearFilters();
         viewModel.ClearCardSelection();
         card.IsSelected = true;
+
+        // The link only opens this board's copy: someone else's changes come in through the Excel file on their email.
+        if (fromAnotherFile) ShowStatusMessage("Opened your copy of the task. To take in changes someone sent, import the Excel file attached to their email");
         EditCard(card, viewModel);
     }
 

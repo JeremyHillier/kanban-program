@@ -11,6 +11,7 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - New: Right-click a project, priority, person or goal in the board's filter lists to hide their tasks, and right-click again to show them.
 > - Improved: The Goal filter is now a list like Project, so several goals can be picked at once, a goal can be hidden with a right-click, and the list can be resized by dragging the bar under it.
 > - Fixed: Right-clicking a hidden project, priority, person or goal now reliably shows its tasks again.
+> - Fixed: A task link in an email from someone who sent a shared task back now opens your copy of the task, instead of saying it belongs to another task file.
 > - New: Hidden names are struck through in red, and the line under the title says what is hidden.
 > - New: Custom filter slots and the remembered last view keep hidden names.
 

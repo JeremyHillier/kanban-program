@@ -278,7 +278,8 @@
                 <local:BulletItem Text="The app opens, or comes forward if it is open, shows the task highlighted and opens it."/>
                 <local:BulletItem Text="Filters that would hide the task are cleared so it can be seen."/>
                 <local:BulletItem Text="A task that was archived or deleted says so, and when, instead."/>
-                <local:BulletItem Text="It only works on a PC with the app, and only for the task file it came from."/>
+                <local:BulletItem Text="It only works on a PC with the app, and in the task file it came from or one with a copy of the task."/>
+                <local:BulletItem Text="A link in a task someone sent back opens your copy of the task. Their changes come in when you import the Excel file attached to their email."/>
                 <local:BulletItem Text="Outlook may ask before opening a link of this kind. Choose to allow it."/>
                 <local:BulletItem Text="Every task has a permanent ID, which is what the link is made of. It holds nothing else."/>
                 <local:BulletItem Text="Right-click a task, Copy Link, to paste its link into a note, a chat or any email."/>
