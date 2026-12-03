@@ -294,6 +294,7 @@ public static partial class OutlookEmailHelper
         Directory.CreateDirectory(folder);
 
         ImportService.SaveSingleTaskFile(Path.Combine(folder, ImportFileName(taskTitle)), importRow, customFields);
+        MakeTaskFile(Path.Combine(folder, ImportFileName(taskTitle)));
 
         foreach (var path in attachmentPaths.Where(File.Exists))
         {
@@ -317,7 +318,7 @@ public static partial class OutlookEmailHelper
         AppendPlainTextDetails(sb, card);
 
         if (!string.IsNullOrWhiteSpace(taskLink)) sb.Append("\r\nOpen in Kanban Task Board: ").Append(taskLink).Append("\r\n");
-        sb.Append("\r\nIf an Excel file is attached, open Kanban Task Board and click Import Tasks to add this task to your own board.\r\n");
+        sb.Append("\r\nIf a .kanbantask file is attached, double-click it (or open Kanban Task Board and click Import Tasks) to add this task to your own board.\r\n");
 
         if (signature is not null) sb.Append("\r\n").Append(signature);
         return sb.ToString().TrimEnd();
@@ -375,10 +376,12 @@ public static partial class OutlookEmailHelper
         {
             ImportService.SaveSingleTaskFile(tempPath, BuildImportRow(card, viewModel), viewModel.ActiveCustomFields);
             mailItem.Attachments.Add(tempPath);
+            mailItem.Attachments.Add(MakeTaskFile(tempPath));
         }
         finally
         {
             if (File.Exists(tempPath)) File.Delete(tempPath);
+            if (File.Exists(TaskFileType.CompanionOf(tempPath))) File.Delete(TaskFileType.CompanionOf(tempPath));
         }
     }
 
@@ -416,6 +419,15 @@ public static partial class OutlookEmailHelper
     };
 
     private static string ImportFileName(string taskTitle) => $"KanbanTask_{SanitizeFileName(taskTitle)}.xlsx";
+
+    // The emailed task file beside an Excel file: the same workbook under the name that opens this app when it is
+    // double-clicked in the email. The Excel file stays too, for anyone without the app set up that way.
+    internal static string MakeTaskFile(string xlsxPath)
+    {
+        var companion = TaskFileType.CompanionOf(xlsxPath);
+        File.Copy(xlsxPath, companion, overwrite: true);
+        return companion;
+    }
 
     // Also used as a folder name, so it must never come back empty - Path.Combine(root, "") is root
     // itself, which PrepareAttachmentFolder would then delete.
@@ -493,8 +505,8 @@ public static partial class OutlookEmailHelper
         // Opens the task in the app, on the PC and task file it came from (anyone else is told it is another task file).
         if (!string.IsNullOrWhiteSpace(taskLink)) sb.Append($"<p><a href=\"{WebUtility.HtmlEncode(taskLink)}\">Open in Kanban Task Board</a></p>");
 
-        sb.Append("<p style=\"color: #777;\">This task is also attached as an Excel file - if you use Kanban Task Board, "
-            + "click Import Tasks and select it to add this task to your own board directly.</p>");
+        sb.Append("<p style=\"color: #777;\">This task is also attached as an Excel file and a .kanbantask file - if you use Kanban Task Board, "
+            + "double-click the .kanbantask file to add this task to your own board directly.</p>");
 
         sb.Append("</div>");
         return sb.ToString();

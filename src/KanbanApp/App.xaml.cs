@@ -39,7 +39,7 @@ public partial class App : Application
         }
 
         // A task link clicked in Outlook or an email: Windows starts this copy with the link as its argument.
-        var taskLink = e.Args.FirstOrDefault(TaskLinks.IsLink);
+        var taskLink = e.Args.FirstOrDefault(TaskLinks.IsLink) ?? e.Args.FirstOrDefault(TaskFileType.IsTaskFile); // a link, or an emailed task file opened from the email
 
         _instanceMutex = new Mutex(true, $"KanbanTaskBoard-{AppChannel.Name}", out var createdNew);
         if (!createdNew)
@@ -65,6 +65,7 @@ public partial class App : Application
         Views.AccessKeys.Register(); // Alt+underlined letter presses a button, in every window
 
         TaskLinks.Register(); // so a link to a task opens this copy
+        TaskFileType.Register(); // and so does an emailed task file
 
         var config = AppConfig.Load();
         var startPath = config.FileToOpenAtStartup;
@@ -215,7 +216,7 @@ public partial class App : Application
     private static void OpenLinkWhenReady(MainWindow main, string? taskLink)
     {
         if (taskLink is null) return;
-        main.Dispatcher.BeginInvoke(() => main.OpenTaskLink(taskLink), DispatcherPriority.ApplicationIdle);
+        main.Dispatcher.BeginInvoke(() => main.OpenFromOutside(taskLink), DispatcherPriority.ApplicationIdle);
     }
 
     // A task file from before every task had a permanent ID is given them all, once, after a backup

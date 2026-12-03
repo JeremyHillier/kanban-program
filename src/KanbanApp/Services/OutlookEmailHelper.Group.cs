@@ -38,10 +38,12 @@ public static partial class OutlookEmailHelper
                 {
                     ImportService.SaveTasksFile(tempPath, rows, viewModel.ActiveCustomFields);
                     mailItem.Attachments.Add(tempPath);
+                    mailItem.Attachments.Add(MakeTaskFile(tempPath));
                 }
                 finally
                 {
                     if (File.Exists(tempPath)) File.Delete(tempPath);
+                    if (File.Exists(TaskFileType.CompanionOf(tempPath))) File.Delete(TaskFileType.CompanionOf(tempPath));
                 }
             }
             catch (Exception ex)
@@ -69,6 +71,7 @@ public static partial class OutlookEmailHelper
             if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
             Directory.CreateDirectory(folder);
             ImportService.SaveTasksFile(Path.Combine(folder, fileName), rows, viewModel.ActiveCustomFields);
+            MakeTaskFile(Path.Combine(folder, fileName));
             Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true });
         }
         catch
@@ -160,7 +163,7 @@ public static partial class OutlookEmailHelper
         }
 
         sb.Append("<p style=\"color: #777;\">Every detail of these tasks - notes, sub-tasks and more - is in the attached Excel file. "
-            + "If you use Kanban Task Board, click Import Tasks and select it to add them all to your own board.</p>");
+            + "If you use Kanban Task Board, double-click the attached .kanbantask file to add them all to your own board.</p>");
         sb.Append("</div>");
         return sb.ToString();
     }
@@ -179,7 +182,7 @@ public static partial class OutlookEmailHelper
             sb.Append("• ").Append(card.Title).Append(" - ").Append(string.Join(", ", parts.Where(p => !string.IsNullOrWhiteSpace(p)))).Append("\r\n");
         }
 
-        sb.Append("\r\nIf an Excel file is attached, open Kanban Task Board and click Import Tasks to add these tasks to your own board.\r\n");
+        sb.Append("\r\nIf a .kanbantask file is attached, double-click it (or open Kanban Task Board and click Import Tasks) to add these tasks to your own board.\r\n");
         if (signature is not null) sb.Append("\r\n").Append(signature);
         return sb.ToString().TrimEnd();
     }

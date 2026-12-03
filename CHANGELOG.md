@@ -6,6 +6,14 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > stay in 0.x while the app is still under active development; the next release after 1.2.0 was
 > renumbered 0.7.0 and versioning has continued from there.
 
+## 0.182.0 — 2026-12-03
+
+> - New: A task or tasks emailed from the app now arrive with a task file attached beside the Excel file. Double-clicking it opens Kanban Task Board, or brings it forward if it is already open, and offers to import the tasks.
+> - Improved: The import from a task file works as before: you confirm what will be added or updated, answer any question about a task changed in two places, and review the tasks afterwards.
+> - Improved: A task file can also be dropped on the Import Tasks window, and the Excel file remains attached for anyone who does not have the program set up to open task files.
+
+- Task files use the .kanbantask extension (.kanbantask-test for the Test build), registered for the signed-in user by the app at start-up and by Setup, and removed on uninstall.
+
 ## 0.181.0 — 2026-12-01
 
 > - New: Right-click a project, priority, person or goal in the board's filter lists to hide their tasks, and right-click again to show them.

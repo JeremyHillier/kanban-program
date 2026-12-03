@@ -126,6 +126,9 @@ public partial class ImportTasksWindow : Window
         ImportFiles(found.ExcelFiles, found.Ignored);
     }
 
+    // An emailed task file that was double-clicked: imported exactly as if it had been dropped here.
+    internal void ImportTaskFile(string path) => ImportFiles([path]);
+
     // Reads the files, asks, imports, and opens the review screen. ignored names anything dropped
     // alongside that was not an Excel file, so the user knows it was left out.
     private void ImportFiles(IReadOnlyList<string> paths, IReadOnlyList<string>? ignored = null)
@@ -135,7 +138,9 @@ public partial class ImportTasksWindow : Window
         {
             try
             {
-                files.Add((path, ImportService.ReadTasks(path, _viewModel.ActiveCustomFields)));
+                // An emailed task file is read through a copy named .xlsx; the copy goes with the window's work folder.
+                var readable = path.EndsWith(TaskFileType.Extension, StringComparison.OrdinalIgnoreCase) ? TaskFileType.CopyAsWorkbook(path, _workDir) : path;
+                files.Add((path, ImportService.ReadTasks(readable, _viewModel.ActiveCustomFields)));
             }
             catch (Exception ex)
             {

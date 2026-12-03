@@ -88,7 +88,7 @@ public sealed class EmailTests : IDisposable
             new ImportedTaskRow { Title = "Quarterly report" }, [sourceA, sourceB, _temp.File("missing.pdf")]);
 
         var names = Directory.GetFiles(folder).Select(Path.GetFileName).Order().ToList();
-        Assert.Equal(["KanbanTask_Quarterly report.xlsx", "notes (2).txt", "notes.txt"], names);
+        Assert.Equal(["KanbanTask_Quarterly report" + TaskFileType.Extension, "KanbanTask_Quarterly report.xlsx", "notes (2).txt", "notes.txt"], names);
         Assert.Equal("Quarterly report", Assert.Single(ImportService.ReadTasks(Path.Combine(folder, "KanbanTask_Quarterly report.xlsx"))).Title);
         Assert.True(File.Exists(sourceA), "the original attachment must be left in place");
     }

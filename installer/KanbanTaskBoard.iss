@@ -11,12 +11,16 @@
   #define DataFolderName "KanbanApp.Test"
   #define RunValueSuffix "-Test"
   #define LinkScheme "kanbantask-test"
+  #define FileExt ".kanbantask-test"
+  #define FileProgId "KanbanTaskBoard.Task.Test"
 #else
   #define MyAppName "Kanban Task Board"
   #define MyAppId "4172C30A-F96E-4741-B3A1-B16770195903"
   #define DataFolderName "KanbanApp"
   #define RunValueSuffix ""
   #define LinkScheme "kanbantask"
+  #define FileExt ".kanbantask"
+  #define FileProgId "KanbanTaskBoard.Task"
 #endif
 
 #define MyAppPublisher "Jeremy Hillier Consulting Inc"
@@ -95,6 +99,13 @@ Root: HKCU; Subkey: "Software\Classes\{#LinkScheme}"; ValueType: string; ValueDa
 Root: HKCU; Subkey: "Software\Classes\{#LinkScheme}"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKCU; Subkey: "Software\Classes\{#LinkScheme}\DefaultIcon"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"",0"
 Root: HKCU; Subkey: "Software\Classes\{#LinkScheme}\shell\open\command"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+
+; The task file attached to an emailed task (.kanbantask) opens the app and imports it. The app writes the same
+; keys each time it starts (Services/TaskFileType); uninstalling removes them.
+Root: HKCU; Subkey: "Software\Classes\{#FileExt}"; ValueType: string; ValueData: "{#FileProgId}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\{#FileProgId}"; ValueType: string; ValueData: "{#MyAppName} task"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\{#FileProgId}\DefaultIcon"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"",0"
+Root: HKCU; Subkey: "Software\Classes\{#FileProgId}\shell\open\command"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--seed-data-folder ""{code:GetDataFolder}"""; Flags: runhidden nowait skipifsilent; StatusMsg: "Setting up data storage..."

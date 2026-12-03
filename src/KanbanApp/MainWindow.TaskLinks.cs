@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Interop;
 using KanbanApp.Services;
 using KanbanApp.ViewModels;
+using KanbanApp.Views;
 
 namespace KanbanApp;
 
@@ -29,8 +30,35 @@ public partial class MainWindow
         handled = true;
 
         // Not inside the message: the sender is waiting on it, and opening a window can take a while.
-        Dispatcher.BeginInvoke(() => OpenTaskLink(text));
+        Dispatcher.BeginInvoke(() => OpenFromOutside(text));
         return (IntPtr)1; // tells the sending copy the link was taken, so it can exit
+    }
+
+    // What reaches the board from outside: a task link, or the path of an emailed task file that was opened.
+    internal void OpenFromOutside(string? text)
+    {
+        if (TaskFileType.IsTaskFile(text)) OpenTaskFile(text!.Trim().Trim('"'));
+        else OpenTaskLink(text);
+    }
+
+    // An emailed task file: the same import as dropping its Excel twin on Import Tasks, so the question, the
+    // clash prompts and the review screen all follow. Never while a task is open for editing - the import
+    // screen would stack on top of that work.
+    private void OpenTaskFile(string path)
+    {
+        if (DataContext is not MainViewModel viewModel) return;
+
+        BringToFront();
+        if (HasTaskWorkOpen() || !IsEnabled)
+        {
+            Dialogs.Tell(this, "Finish What You Are Doing First",
+                "A task file was opened, but a task is open for editing, so it was not imported.\n\nSave or cancel that task, then open the file from the email again.", DialogTone.Info);
+            return;
+        }
+
+        var dialog = new ImportTasksWindow(viewModel) { Owner = this };
+        dialog.Loaded += (_, _) => dialog.Dispatcher.BeginInvoke(() => dialog.ImportTaskFile(path));
+        dialog.ShowDialog();
     }
 
     // Shows the task a link names. Anything that is not a link for this build is ignored.
@@ -52,7 +80,7 @@ public partial class MainWindow
             {
                 Dialogs.Tell(this, "Different Task File",
                     "That link is to a task in another task file, and this task file has no copy of it.\n\n" +
-                    "To bring in a task someone has sent you, drop the Excel file attached to their email on Import Tasks.\n\n" +
+                    "To bring in a task someone has sent you, double-click the .kanbantask file attached to their email.\n\n" +
                     "If the task is in another of your task files, open that file and click the link again.", DialogTone.Warning);
             }
             else
@@ -82,7 +110,7 @@ public partial class MainWindow
         card.IsSelected = true;
 
         // The link only opens this board's copy: someone else's changes come in through the Excel file on their email.
-        if (fromAnotherFile) ShowStatusMessage("Opened your copy of the task. To take in changes someone sent, import the Excel file attached to their email");
+        if (fromAnotherFile) ShowStatusMessage("Opened your copy of the task. To take in changes someone sent, open the .kanbantask file attached to their email");
         EditCard(card, viewModel);
     }
 

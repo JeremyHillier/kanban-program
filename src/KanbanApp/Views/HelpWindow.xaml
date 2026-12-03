@@ -279,7 +279,7 @@
                 <local:BulletItem Text="Filters that would hide the task are cleared so it can be seen."/>
                 <local:BulletItem Text="A task that was archived or deleted says so, and when, instead."/>
                 <local:BulletItem Text="It only works on a PC with the app, and in the task file it came from or one with a copy of the task."/>
-                <local:BulletItem Text="A link in a task someone sent back opens your copy of the task. Their changes come in when you import the Excel file attached to their email."/>
+                <local:BulletItem Text="A link in a task someone sent back opens your copy of the task. Their changes come in when you open the .kanbantask file attached to their email."/>
                 <local:BulletItem Text="Outlook may ask before opening a link of this kind. Choose to allow it."/>
                 <local:BulletItem Text="Every task has a permanent ID, which is what the link is made of. It holds nothing else."/>
                 <local:BulletItem Text="Right-click a task, Copy Link, to paste its link into a note, a chat or any email."/>
@@ -546,7 +546,10 @@
                 <local:BulletItem Text="Import Tasks reads an Excel .xlsx file. Download Template gives one laid out the right way."/>
                 <local:BulletItem Text="Or drop the file on the Import Tasks window, from a folder or from Outlook."/>
                 <local:BulletItem Text="From Outlook, drop the attachment itself or the whole email; the Excel file inside is used."/>
-                <local:BulletItem Text="A task emailed from the app comes with an Excel file attached, ready to drop."/>
+                <local:BulletItem Text="A task emailed from the app comes with an Excel file and a .kanbantask file attached."/>
+                <local:BulletItem Text="Double-click the .kanbantask file in the email: the app opens, or comes forward, and offers to import it."/>
+                <local:BulletItem Text="You still confirm the import, answer any clash, and review the tasks, as with a dropped file."/>
+                <local:BulletItem Text="The Excel file is the same task, for a PC that does not have the app or opens .kanbantask files another way."/>
                 <local:BulletItem Text="With Review each import ticked, the tasks found are listed for a yes before anything is imported."/>
                 <local:BulletItem Text="Untick Review each import to import everything in the file at once, with no list and no review. Handy for setting up many projects."/>
                 <local:BulletItem Text="Unticked, the window stays open for the next file and says what was added. Undo (Ctrl+Z) takes an import back."/>
@@ -778,6 +781,7 @@
                 <local:BulletItem Text="Templates: your task-file templates, in a Templates folder here unless you chose another in Manage Task Files."/>
                 <local:BulletItem Text="UserDictionary.lex and UserDictionary.words: your spelling dictionary, for the spell checker on this PC."/>
                 <local:BulletItem Text="Start when Windows starts adds an entry to your Windows startup list. It is not a file."/>
+                <local:BulletItem Text="Windows is told, for your sign-in only, that links to tasks and .kanbantask files open this app. Uninstalling removes both."/>
                 <TextBlock Text="Folders you choose" Style="{StaticResource HelpSubHeaderStyle}"/>
                 <local:BulletItem Text="Settings, Data and files tab: default folders for exports, imports and attachments."/>
                 <local:BulletItem Text="PDF reports and Excel exports are saved to the export folder, or you are asked where."/>

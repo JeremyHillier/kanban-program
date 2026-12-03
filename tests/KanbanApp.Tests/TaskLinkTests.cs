@@ -1,3 +1,5 @@
+using System.IO;
+using KanbanApp.Models;
 using KanbanApp.Services;
 using KanbanApp.ViewModels;
 using Microsoft.Data.Sqlite;
@@ -189,4 +191,56 @@ public sealed class TaskIdentityTests(WpfDispatcherFixture wpf) : IDisposable
         Assert.Contains($"\r\nURL:{link}\r\n", unfolded);
         Assert.Contains($"Open in Kanban Task Board: {link}", unfolded.Replace("\\n", "\n"));
     });
+}
+
+public sealed class TaskFileTypeTests
+{
+    [Fact]
+    public void OnlyThisBuildsExistingTaskFiles_AreTaskFiles()
+    {
+        using var folder = new TempFolder();
+        var real = Path.Combine(folder.Path, "a" + TaskFileType.Extension);
+        File.WriteAllText(real, "x");
+        var other = Path.Combine(folder.Path, "a.xlsx");
+        File.WriteAllText(other, "x");
+
+        Assert.True(TaskFileType.IsTaskFile(real));
+        Assert.True(TaskFileType.IsTaskFile($"\"{real}\""));
+        Assert.False(TaskFileType.IsTaskFile(other));
+        Assert.False(TaskFileType.IsTaskFile(Path.Combine(folder.Path, "missing" + TaskFileType.Extension)));
+        Assert.False(TaskFileType.IsTaskFile(null));
+    }
+
+    [Fact]
+    public void AnEmailedTaskFile_ReadsBackAsTheSameTasks()
+    {
+        using var folder = new TempFolder();
+        var xlsx = Path.Combine(folder.Path, "KanbanTask_Call.xlsx");
+        ImportService.SaveSingleTaskFile(xlsx, new ImportedTaskRow { Title = "Call the client", Priority = "High" });
+
+        var companion = OutlookEmailHelper.MakeTaskFile(xlsx);
+        Assert.Equal(TaskFileType.Extension, Path.GetExtension(companion));
+        Assert.True(ImportDrop.IsExcelFile(companion));
+
+        var copy = TaskFileType.CopyAsWorkbook(companion, Path.Combine(folder.Path, "work"));
+        var rows = ImportService.ReadTasks(copy);
+        Assert.Equal("Call the client", Assert.Single(rows).Title);
+    }
+
+    [Fact]
+    public void Registering_WritesOnce_AndTheCommandPassesTheFileAsOneArgument()
+    {
+        TaskFileType.UseInMemoryRegistry(out var stored);
+        var writes = 0;
+        var write = TaskFileType.WriteRegistration;
+        TaskFileType.WriteRegistration = (exe, command) => { writes++; write(exe, command); };
+
+        TaskFileType.Register();
+        TaskFileType.Register();
+
+        Assert.Equal(1, writes);
+        Assert.Equal(TaskFileType.CommandFor(Environment.ProcessPath!), stored());
+        Assert.EndsWith("\"%1\"", stored());
+        TaskFileType.UseInMemoryRegistry(out _);
+    }
 }

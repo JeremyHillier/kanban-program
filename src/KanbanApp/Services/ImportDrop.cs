@@ -10,7 +10,9 @@ public static class ImportDrop
 {
     public sealed record Found(List<string> ExcelFiles, List<string> Ignored);
 
-    public static bool IsExcelFile(string path) => Path.GetExtension(path).Equals(".xlsx", StringComparison.OrdinalIgnoreCase);
+    // An emailed task file (TaskFileType) is the same workbook under another name, so it counts.
+    public static bool IsExcelFile(string path) =>
+        Path.GetExtension(path).Equals(".xlsx", StringComparison.OrdinalIgnoreCase) || Path.GetExtension(path).Equals(TaskFileType.Extension, StringComparison.OrdinalIgnoreCase);
 
     // workDir is where attachments taken out of emails are written.
     public static Found FindExcelFiles(IEnumerable<string> droppedPaths, string workDir)
