@@ -6,6 +6,11 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > stay in 0.x while the app is still under active development; the next release after 1.2.0 was
 > renumbered 0.7.0 and versioning has continued from there.
 
+## 0.182.1 — 2026-12-03
+
+> - Improved: The place to drop attachments in the task window is now a large box that lights up while a file is dragged over it.
+> - Improved: A file or Outlook email dropped almost anywhere on the task window is attached, and the Secondary tab opens to show it.
+
 ## 0.182.0 — 2026-12-03
 
 > - New: A task or tasks emailed from the app now arrive with a task file attached beside the Excel file. Double-clicking it opens Kanban Task Board, or brings it forward if it is already open, and offers to import the tasks.

@@ -9,6 +9,7 @@
         Title="Add Task" Width="820" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         ShowInTaskbar="False"
+        AllowDrop="True" DragOver="Window_FileDragOver" DragLeave="Window_FileDragLeave" Drop="Window_FileDrop"
         Background="{DynamicResource WindowBackgroundBrush}">
     <Window.Resources>
         <!-- A colour swatch (AddTaskWindow.Colour.cs): a ring around the chosen one, a faint ring under the mouse. -->
@@ -608,8 +609,28 @@
                             <Button Content="📷 Paste Screenshot" Padding="8,2" Margin="6,0,0,0" Click="PasteScreenshot_Click" ToolTip="Paste an image from the clipboard"
                                     Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
                         </StackPanel>
-                        <TextBlock Text="or drag a file / an email from Outlook here" FontSize="10" FontStyle="Italic"
-                                   Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,4"/>
+                        <!-- A big target that lights up while something droppable is over the window. A file can also be
+                             dropped anywhere else on the window (AddTaskWindow.Attachments.cs, Window_FileDrop). -->
+                        <Border x:Name="AttachmentsDropTarget" BorderThickness="2" CornerRadius="6" Padding="12,16" Margin="0,2,0,6" MinHeight="64">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="Tag" Value="Over">
+                                            <Setter Property="BorderBrush" Value="#FF66BB6A"/>
+                                            <Setter Property="Background" Value="#2266BB6A"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Drop files here" FontWeight="SemiBold" TextAlignment="Center"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock Text="from a folder, or an email or attachment straight out of Outlook" FontSize="11" TextAlignment="Center"
+                                           TextWrapping="Wrap" Margin="0,3,0,0" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                            </StackPanel>
+                        </Border>
                         <StackPanel x:Name="AttachmentsPanel" MinHeight="8"/>
                     </StackPanel>
                 </Border>

@@ -189,14 +189,12 @@ public partial class AddTaskWindow
 
     private void SubTasksPanel_DragOver(object sender, DragEventArgs e)
     {
-        e.Handled = true;
-
         if (e.Data.GetData(typeof(Grid)) is not Grid draggedRow)
         {
-            e.Effects = DragDropEffects.None;
             SubTaskInsertionIndicator.Visibility = Visibility.Collapsed;
-            return;
+            return; // a file: the window attaches it
         }
+        e.Handled = true;
 
         e.Effects = DragDropEffects.Move;
         var (_, indicatorY) = GetSubTaskDropTarget(e.GetPosition(SubTasksPanel), draggedRow);
@@ -223,9 +221,9 @@ public partial class AddTaskWindow
 
     private void SubTasksPanel_Drop(object sender, DragEventArgs e)
     {
-        e.Handled = true;
         SubTaskInsertionIndicator.Visibility = Visibility.Collapsed;
-        if (e.Data.GetData(typeof(Grid)) is not Grid draggedRow) return;
+        if (e.Data.GetData(typeof(Grid)) is not Grid draggedRow) return; // a file: the window attaches it
+        e.Handled = true;
 
         var dropPosition = e.GetPosition(SubTasksPanel);
         var (newIndex, _) = GetSubTaskDropTarget(dropPosition, draggedRow);

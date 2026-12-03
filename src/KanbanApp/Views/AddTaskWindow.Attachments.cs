@@ -144,16 +144,41 @@ public partial class AddTaskWindow
         AddAttachmentRow(attachment);
     }
 
+    // A file dropped anywhere on the window that nothing else took (the Link box and the sub-task list have their own)
+    // is attached, as if it had been dropped on the Attachments box. The box lights up while it is dragged, and the
+    // Secondary tab, where attachments are listed, comes forward afterwards so the new row can be seen.
+    private void Window_FileDragOver(object sender, DragEventArgs e)
+    {
+        if (e.Handled) return;
+        // Simple View hides the attachments, so a file is not taken in where it could not be seen.
+        var canDrop = !_simplified && OutlookDragDropHelper.HasDroppableFiles(e.Data);
+        e.Effects = canDrop ? DragDropEffects.Copy : DragDropEffects.None;
+        AttachmentsDropTarget.Tag = canDrop ? "Over" : null;
+        e.Handled = true;
+    }
+
+    private void Window_FileDragLeave(object sender, DragEventArgs e) => AttachmentsDropTarget.Tag = null;
+
+    private void Window_FileDrop(object sender, DragEventArgs e)
+    {
+        AttachmentsDropTarget.Tag = null;
+        if (e.Handled || _simplified) return;
+        AttachmentsDropZone_Drop(sender, e);
+        ShowSecondaryTab();
+    }
+
     private void AttachmentsDropZone_DragOver(object sender, DragEventArgs e)
     {
         var canDrop = OutlookDragDropHelper.HasDroppableFiles(e.Data);
         e.Effects = canDrop ? DragDropEffects.Copy : DragDropEffects.None;
+        AttachmentsDropTarget.Tag = canDrop ? "Over" : null;
         e.Handled = true;
     }
 
     private void AttachmentsDropZone_Drop(object sender, DragEventArgs e)
     {
         e.Handled = true;
+        AttachmentsDropTarget.Tag = null;
         if (!OutlookDragDropHelper.HasDroppableFiles(e.Data)) return;
 
         if (OutlookDragDropHelper.ReadDroppedFiles(this, e.Data, _viewModel.AttachmentsDir) is not { } files) return;

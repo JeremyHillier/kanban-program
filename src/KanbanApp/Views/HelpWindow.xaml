@@ -331,6 +331,7 @@
                 <local:BulletItem Text="+ File copies a file into the Attachments folder beside your task file."/>
                 <local:BulletItem Text="The original file is left untouched."/>
                 <local:BulletItem Text="Drag a file from Explorer, Outlook or an email onto a card or the attachments area."/>
+                <local:BulletItem Text="In the task window a file can be dropped anywhere outside the boxes you type in; it is attached and the Secondary tab shows it."/>
                 <local:BulletItem Text="Paste Screenshot attaches the picture on the clipboard."/>
                 <local:BulletItem Text="Click a thumbnail or file name to open it."/>
                 <local:BulletItem Text="A program or script asks before it opens. Enter leaves it unopened."/>
