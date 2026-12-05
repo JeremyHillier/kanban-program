@@ -38,6 +38,21 @@
         <SolidColorBrush x:Key="SidebarPanelBrush" Color="#FFC1C9D4"/>
         <SolidColorBrush x:Key="SidebarPanelBorderBrush" Color="#FF8C9EB6"/>
         <SolidColorBrush x:Key="SidebarGripBrush" Color="#FF4F6785"/>
+        <!-- The buttons down the main screen's button column, at three-quarter strength (#BF) so a quarter of the panel
+             shows through. ButtonColours can swap them for one colour's shades; Close keeps its colour in every choice. -->
+        <SolidColorBrush x:Key="SortButtonBrush" Color="#BF4A5FA8"/> <!-- the four sort buttons -->
+        <SolidColorBrush x:Key="NewTaskButtonBrush" Color="#BF3F8F5E"/> <!-- New Task -->
+        <SolidColorBrush x:Key="ToolButtonBrush" Color="#BF5B6B7D"/> <!-- the board tools (card size, card buttons, hide future, undo, swimlanes) and Dark Mode and Settings -->
+        <SolidColorBrush x:Key="FilterButtonBrush" Color="#BF2A7F86"/> <!-- the due-date filters and Custom Filters -->
+        <SolidColorBrush x:Key="ClearFiltersButtonBrush" Color="#BF46505E"/> <!-- Clear Filters -->
+        <SolidColorBrush x:Key="ManageButtonBrush" Color="#BF3E6E9E"/> <!-- Manage Projects, Goals, Flags and Who -->
+        <SolidColorBrush x:Key="ReportButtonBrush" Color="#BF6856AD"/> <!-- the reports, Timeline and Calendar -->
+        <SolidColorBrush x:Key="RemindersButtonBrush" Color="#BFB7545E"/> <!-- Reminders -->
+        <SolidColorBrush x:Key="ArchiveButtonBrush" Color="#BFB57A2E"/> <!-- Archive Done, View Archived and Import -->
+        <SolidColorBrush x:Key="HelpButtonBrush" Color="#BF2AA4BE"/> <!-- Help -->
+        <SolidColorBrush x:Key="UpdateButtonBrush" Color="#BF3E9E5A"/> <!-- Get Update -->
+        <SolidColorBrush x:Key="ReviewButtonBrush" Color="#BF8A6D2F"/> <!-- Review Quick Entries -->
+        <SolidColorBrush x:Key="CloseButtonBrush" Color="#BFB06A76"/> <!-- Close (never recoloured) -->
         <SolidColorBrush x:Key="ColumnHeaderLineBrush" Color="#4D000000"/>
         <!-- A maple leaf, drawn as a shape so it stays crisp at any size. Used with "Designed in Canada"
              at the foot of the button column and on About. The leaf from the Canadian flag (11 points and

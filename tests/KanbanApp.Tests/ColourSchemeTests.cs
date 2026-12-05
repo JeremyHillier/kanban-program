@@ -15,12 +15,14 @@ public sealed class ColourSchemeTests(WpfDispatcherFixture wpf) : IDisposable
 
     public void Dispose() => _temp.Dispose();
 
-    private static string MainWindowXaml()
+    private static string MainWindowPath()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "KanbanApp.slnx"))) dir = dir.Parent;
-        return File.ReadAllText(Path.Combine(dir!.FullName, "src", "KanbanApp", "MainWindow.xaml"));
+        return Path.Combine(dir!.FullName, "src", "KanbanApp", "MainWindow.xaml");
     }
+
+    private static string MainWindowXaml() => File.ReadAllText(MainWindowPath());
 
     [Fact]
     public void InTheDarkTheme_EachColumnHasAStripeOfItsOwn_AndInTheLightThemeNone() => wpf.Run(() =>
@@ -56,17 +58,19 @@ public sealed class ColourSchemeTests(WpfDispatcherFixture wpf) : IDisposable
     }
 
     [Fact]
-    public void EveryButtonInTheLeftColumn_IsAtThreeQuarterStrength()
+    public void EveryButtonInTheLeftColumn_ReadsANamedColour_AtThreeQuarterStrength()
     {
         var xaml = MainWindowXaml();
         var start = xaml.LastIndexOf("<Button", xaml.IndexOf("Click=\"TaskFile_Click\"", StringComparison.Ordinal), StringComparison.Ordinal);
-        var end = xaml.IndexOf("</Button>", xaml.IndexOf("Click=\"GetUpdate_Click\"", StringComparison.Ordinal), StringComparison.Ordinal);
+        var end = xaml.IndexOf("</Button>", xaml.IndexOf("Click=\"ReviewQuickEntries_Click\"", StringComparison.Ordinal), StringComparison.Ordinal);
         var column = xaml[start..end];
 
-        var colours = Regex.Matches(column, "<Button\\b(?:[^>\"]|\"[^\"]*\")*Background=\"(#[0-9A-Fa-f]{8})\"").Select(m => m.Groups[1].Value).ToList();
+        var keys = Regex.Matches(column, """<Button\b(?:[^>"]|"[^"]*")*Background="\{DynamicResource (\w+ButtonBrush)\}""").Select(m => m.Groups[1].Value).ToList();
 
-        Assert.True(colours.Count >= 30, $"only {colours.Count} coloured buttons found");
-        Assert.All(colours, c => Assert.StartsWith("#BF", c));
+        Assert.True(keys.Count >= 30, $"only {keys.Count} coloured buttons found");
+        Assert.DoesNotMatch("""<Button\b(?:[^>"]|"[^"]*")*Background="#""", column); // no colour written into a button
+        var app = File.ReadAllText(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(MainWindowPath()))!, "KanbanApp", "App.xaml"));
+        Assert.All(keys.Distinct(), key => Assert.Matches($"x:Key=\"{key}\" Color=\"#BF[0-9A-F]{{6}}\"", app));
     }
 
     [Fact]
