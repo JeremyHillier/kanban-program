@@ -1,14 +1,14 @@
 KANBAN TASK BOARD
 PRIVACY NOTE
 
-Last updated: October 24, 2026
+Last updated: December 5, 2026
 
 The short version: everything you put into Kanban Task Board stays on your own computer. We never see it.
 
 
 WHERE YOUR INFORMATION IS KEPT
 
-Your tasks, notes, sub-tasks, people, projects, templates, settings and task history are stored in a single task file on your computer, in the folder you chose when you installed the program. Files you attach to tasks are kept in an Attachments folder beside it, and automatic backups are kept in a Backups folder. A small settings file that records where your task file lives is kept in your Windows user profile.
+Your tasks, notes, sub-tasks, people, projects, templates, settings and task history are stored in a single task file on your computer, in the folder you chose when you installed the program. Files you attach to tasks are kept in an Attachments folder beside it, and automatic backups are kept in a Backups folder. A small settings file that records where your task file lives, and the button colours you chose for this computer, is kept in your Windows user profile.
 
 You can see the exact locations at any time on the About screen.
 

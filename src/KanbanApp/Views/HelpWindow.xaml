@@ -700,6 +700,7 @@
 
                 <TextBlock Text="Display options" Style="{StaticResource HelpSectionHeaderStyle}"/>
                 <local:BulletItem Text="Dark Mode or Light Mode switches the theme."/>
+                <local:BulletItem Text="The button colours are chosen in Settings, on the Board tab. Dark Mode keeps the choice."/>
                 <local:BulletItem Text="Large or Compact Cards sets how much each card shows."/>
                 <local:BulletItem Text="Compact cards still show what a task is waiting on."/>
                 <local:BulletItem Text="Large cards show, in Settings, Board tab, picks which details a large card has: goal, dates, people, sub-tasks and more."/>
@@ -734,6 +735,8 @@
                 <local:BulletItem Text="Backups, task file changes, and adding, moving or removing columns happen straight away. Cancel does not undo them."/>
                 <TextBlock Text="Board tab" Style="{StaticResource HelpSubHeaderStyle}"/>
                 <local:BulletItem Text="Move the button panel to the right, or use Compact buttons on a small screen."/>
+                <local:BulletItem Text="Button colours: Colourful, or Blue, Slate, Green, Beige, Grey or Plum for every button. Close and Delete stay red."/>
+                <local:BulletItem Text="The buttons change as you choose. Save and Close keeps the choice; Cancel puts it back."/>
                 <local:BulletItem Text="Fit the columns to the window, or set a fixed width of at least 240 pixels."/>
                 <local:BulletItem Text="Show the task columns as blocks: a square of four, with Done down the right. Off at first."/>
                 <local:BulletItem Text="Rename any column. The last column still works as Done."/>
@@ -778,7 +781,7 @@
                 <local:BulletItem Text="crash.log: a record of errors. It is sent only if you choose Report a Problem."/>
                 <local:BulletItem Text="Copy the whole folder to take everything with you."/>
                 <TextBlock Text="On this PC only, in %LOCALAPPDATA%\KanbanApp" Style="{StaticResource HelpSubHeaderStyle}"/>
-                <local:BulletItem Text="config.json: which task file is open and which opens at startup, the task files on the list with their names, and where templates are. About shows its location."/>
+                <local:BulletItem Text="config.json: which task file is open and which opens at startup, the task files on the list with their names, where templates are, and the button colours. About shows its location."/>
                 <local:BulletItem Text="Templates: your task-file templates, in a Templates folder here unless you chose another in Manage Task Files."/>
                 <local:BulletItem Text="UserDictionary.lex and UserDictionary.words: your spelling dictionary, for the spell checker on this PC."/>
                 <local:BulletItem Text="Start when Windows starts adds an entry to your Windows startup list. It is not a file."/>

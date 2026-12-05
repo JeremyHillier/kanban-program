@@ -6,6 +6,14 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > stay in 0.x while the app is still under active development; the next release after 1.2.0 was
 > renumbered 0.7.0 and versioning has continued from there.
 
+## 0.183.0 — 2026-12-05
+
+> - New: Choose the button colours in Settings. Colourful keeps each button its own colour; Blue, Slate, Green, Beige, Grey and Plum use shades of one colour for every button.
+> - New: The buttons change as you choose, so you can see each choice before saving it. Close and Delete stay red in every choice, and only the buttons change.
+> - Improved: The Privacy Note now mentions that your button colour choice is kept in the small settings file on your computer.
+
+- Button colours are kept per PC in config.json and applied at start-up (Theming/ButtonColours). The single-colour choices are drawn solid rather than at three-quarter strength, so white text keeps a 4.5:1 contrast over either theme's panel.
+
 ## 0.182.2 — 2026-12-05
 
 > - Maintenance: internal improvements to keep the app reliable and easy to update; no change to how the app looks or works.

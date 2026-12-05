@@ -102,6 +102,14 @@
 
                 </StackPanel>
                 <StackPanel Grid.Column="2">
+                <TextBlock Text="Button colours" Style="{StaticResource SectionHeaderStyle}"/>
+                <ComboBox x:Name="ButtonColoursComboBox" Width="140" Padding="4" HorizontalAlignment="Left" Margin="0,0,0,6"
+                          AutomationProperties.Name="Button colours"
+                          ToolTip="The colours of the buttons in the main screen's button panel. They change as you choose."
+                          Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource CardBorderBrush}"/>
+                <TextBlock Text="Colourful gives each button in the main screen's button panel its own colour. Blue, Slate, Green, Beige, Grey and Plum use shades of one colour for every button. Close and Delete stay red in every choice. Only the buttons change."
+                           FontSize="11" Margin="0,0,0,20" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
+
                 <TextBlock Text="Large cards show" Style="{StaticResource SectionHeaderStyle}"/>
                 <!-- One tick box per detail (CardPartsShown.DetailParts), added by the code behind. -->
                 <UniformGrid x:Name="CardPartsGrid" Columns="2" Margin="0,0,0,4"/>

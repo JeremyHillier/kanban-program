@@ -51,6 +51,9 @@ public class AppConfig
 
     public string? TemplatesFolder { get; set; }
 
+    // The button colours chosen in Settings (Theming.ButtonColours.Names), kept on this PC. Missing or unknown means Colourful.
+    public string? ButtonColours { get; set; }
+
     [JsonIgnore]
     public string TemplatesFolderOrDefault => string.IsNullOrWhiteSpace(TemplatesFolder) ? DefaultTemplatesFolder : TemplatesFolder;
 

@@ -4,6 +4,7 @@ using KanbanApp.Models;
 
 namespace KanbanApp.Theming;
 
+// Never sets the button panel's colours (ButtonColours), so switching between light and dark keeps that choice.
 public static class ThemeManager
 {
     public static void Apply(bool isDark)

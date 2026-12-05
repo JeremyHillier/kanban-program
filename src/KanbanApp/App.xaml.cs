@@ -68,6 +68,7 @@ public partial class App : Application
         TaskFileType.Register(); // and so does an emailed task file
 
         var config = AppConfig.Load();
+        Theming.ButtonColours.Apply(config.ButtonColours); // this PC's button colours, before the main window opens
         var startPath = config.FileToOpenAtStartup;
         config.SwitchTo(startPath); // the open file, and when it was opened
         config.Save();
