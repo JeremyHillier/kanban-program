@@ -196,13 +196,10 @@ public static partial class ReportService
         if (projectFilter.Count > 0 && !projectFilter.Contains(card.ProjectName)) return false;
         if (priorityFilter.Count > 0 && !priorityFilter.Contains(card.Priority)) return false;
 
-        if (whoFilter.Count > 0)
-        {
-            // A shared task counts for each of its people.
-            var matchesWho = card.People.Count == 0 ? whoFilter.Contains("Unassigned") : card.People.Any(p => whoFilter.Contains(p.Name));
-            if (!matchesWho) return false;
-        }
+        // A shared task counts for each of its people.
+        if (whoFilter.Count > 0 && !NameFilter.PeopleMatch(card, whoFilter)) return false;
 
+        // One goal by name here (the Report Builder's goal box), so "Unassigned" means no goal at all.
         if (goalFilter == "Unassigned")
         {
             if (card.GoalId is not null) return false;
@@ -247,21 +244,8 @@ public static partial class ReportService
     private static bool Matches(CardViewModel card, CustomFilter filter) =>
         Matches(card, filter.Project, filter.Priority, filter.Who, "All", filter.Flag, filter.Due,
             ParseDate(filter.DueFrom), ParseDate(filter.DueTo))
-        && (filter.Goal.Count == 0 || (card.GoalId is null ? filter.Goal.Contains("Unassigned") : filter.Goal.Contains(card.GoalName)))
-        && !IsExcluded(card, filter);
-
-    // The right-click exclusions of a saved filter: any excluded project, priority, person or goal hides the task.
-    private static bool IsExcluded(CardViewModel card, CustomFilter filter)
-    {
-        if (filter.ExcludeProject.Contains(card.ProjectName) || filter.ExcludePriority.Contains(card.Priority)) return true;
-        if (filter.ExcludeWho.Count > 0)
-        {
-            var hidden = card.People.Count == 0 ? filter.ExcludeWho.Contains("Unassigned") : card.People.Any(p => filter.ExcludeWho.Contains(p.Name));
-            if (hidden) return true;
-        }
-        if (filter.ExcludeGoal.Count == 0) return false;
-        return (card.GoalId is null && filter.ExcludeGoal.Contains("Unassigned")) || (card.GoalId is not null && filter.ExcludeGoal.Contains(card.GoalName));
-    }
+        && (filter.Goal.Count == 0 || NameFilter.GoalMatches(card, filter.Goal))
+        && !NameFilter.IsExcluded(card, filter.ExcludeProject, filter.ExcludePriority, filter.ExcludeWho, filter.ExcludeGoal);
 
     private static DateTime? ParseDate(string? value) => DateTime.TryParse(value, out var parsed) ? parsed : null;
 

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using KanbanApp.Services;
 
 namespace KanbanApp.ViewModels;
 
@@ -351,35 +352,12 @@ public partial class MainViewModel
         if (criteria.Priorities.Count > 0 && !criteria.Priorities.Contains(card.Priority)) return false;
 
         // A shared task shows when any one of its people is picked.
-        if (criteria.Whos.Count > 0)
-        {
-            var whos = criteria.Whos;
-            var matches = card.People.Count == 0 ? whos.Contains("Unassigned") : card.People.Any(p => whos.Contains(p.Name));
-            if (!matches) return false;
-        }
+        if (criteria.Whos.Count > 0 && !NameFilter.PeopleMatch(card, criteria.Whos)) return false;
 
-        // Right-click exclusions win over the picks: a task with any excluded project, priority or person,
-        // or in an excluded goal, is hidden. A shared task is hidden if any one of its people is excluded.
-        if (criteria.ExcludedProjects.Contains(card.ProjectName)) return false;
-        if (criteria.ExcludedPriorities.Contains(card.Priority)) return false;
-        if (criteria.ExcludedWhos.Count > 0)
-        {
-            var whos = criteria.ExcludedWhos;
-            var hidden = card.People.Count == 0 ? whos.Contains("Unassigned") : card.People.Any(p => whos.Contains(p.Name));
-            if (hidden) return false;
-        }
-        if (criteria.ExcludedGoals.Count > 0)
-        {
-            if (criteria.ExcludedGoals.Contains("Unassigned") && card.GoalId is null) return false;
-            if (card.GoalId is not null && criteria.ExcludedGoals.Contains(card.GoalName)) return false;
-        }
+        // Right-click exclusions win over the picks; the rule is shared with the reports' saved filters.
+        if (NameFilter.IsExcluded(card, criteria.ExcludedProjects, criteria.ExcludedPriorities, criteria.ExcludedWhos, criteria.ExcludedGoals)) return false;
 
-        if (criteria.Goals.Count > 0)
-        {
-            var goals = criteria.Goals;
-            var matches = card.GoalId is null ? goals.Contains("Unassigned") : goals.Contains(card.GoalName);
-            if (!matches) return false;
-        }
+        if (criteria.Goals.Count > 0 && !NameFilter.GoalMatches(card, criteria.Goals)) return false;
 
         // Copied to a local because an `in` parameter can't be captured by the lambda below.
         var flag = criteria.Flag;

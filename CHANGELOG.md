@@ -6,6 +6,10 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > stay in 0.x while the app is still under active development; the next release after 1.2.0 was
 > renumbered 0.7.0 and versioning has continued from there.
 
+## 0.182.2 — 2026-12-05
+
+> - Maintenance: internal improvements to keep the app reliable and easy to update; no change to how the app looks or works.
+
 ## 0.182.1 — 2026-12-03
 
 > - Improved: The place to drop attachments in the task window is now a large box that lights up while a file is dragged over it.
