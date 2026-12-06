@@ -136,26 +136,26 @@ Root: HKCU; Subkey: "Software\Classes\{#FileProgId}\shell\open\command"; ValueTy
 ; mscoree.dll, which finds the class by the name and the CodeBase written here. The class keys go in both registry views so
 ; 32-bit Outlook finds them as well as 64-bit. Every key is removed on uninstall; if Outlook holds the DLL, the file goes at
 ; the next install or restart, and uninstalling never fails over it.
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\ProgId"; ValueType: string; ValueData: "{#AddInProgId}"; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueData: "mscoree.dll"; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Class"; ValueData: "{#AddInClass}"; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Assembly"; ValueData: "{#AddInAssembly}, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "RuntimeVersion"; ValueData: "v4.0.30319"; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "CodeBase"; ValueData: "{code:AddInCodeBase}"; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\{#AddInProgId}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\{#AddInProgId}\CLSID"; ValueType: string; ValueData: "{{{#AddInClsid}}"; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey 32bit; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\ProgId"; ValueType: string; ValueData: "{#AddInProgId}"; Flags: 32bit; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueData: "mscoree.dll"; Flags: 32bit; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Flags: 32bit; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Class"; ValueData: "{#AddInClass}"; Flags: 32bit; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Assembly"; ValueData: "{#AddInAssembly}, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"; Flags: 32bit; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "RuntimeVersion"; ValueData: "v4.0.30319"; Flags: 32bit; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "CodeBase"; ValueData: "{code:AddInCodeBase}"; Flags: 32bit; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\{#AddInProgId}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey 32bit; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Classes\{#AddInProgId}\CLSID"; ValueType: string; ValueData: "{{{#AddInClsid}}"; Flags: 32bit; Tasks: outlookaddin
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\ProgId"; ValueType: string; ValueData: "{#AddInProgId}"; Tasks: outlookaddin
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueData: "mscoree.dll"; Tasks: outlookaddin
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Tasks: outlookaddin
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Class"; ValueData: "{#AddInClass}"; Tasks: outlookaddin
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Assembly"; ValueData: "{#AddInAssembly}, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"; Tasks: outlookaddin
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "RuntimeVersion"; ValueData: "v4.0.30319"; Tasks: outlookaddin
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "CodeBase"; ValueData: "{code:AddInCodeBase}"; Tasks: outlookaddin
+Root: HKCU64; Subkey: "Software\Classes\{#AddInProgId}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
+Root: HKCU64; Subkey: "Software\Classes\{#AddInProgId}\CLSID"; ValueType: string; ValueData: "{{{#AddInClsid}}"; Tasks: outlookaddin
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\ProgId"; ValueType: string; ValueData: "{#AddInProgId}"; Flags:; Tasks: outlookaddin
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueData: "mscoree.dll"; Flags:; Tasks: outlookaddin
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Flags:; Tasks: outlookaddin
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Class"; ValueData: "{#AddInClass}"; Flags:; Tasks: outlookaddin
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Assembly"; ValueData: "{#AddInAssembly}, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"; Flags:; Tasks: outlookaddin
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "RuntimeVersion"; ValueData: "v4.0.30319"; Flags:; Tasks: outlookaddin
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "CodeBase"; ValueData: "{code:AddInCodeBase}"; Flags:; Tasks: outlookaddin
+Root: HKCU32; Subkey: "Software\Classes\{#AddInProgId}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
+Root: HKCU32; Subkey: "Software\Classes\{#AddInProgId}\CLSID"; ValueType: string; ValueData: "{{{#AddInClsid}}"; Flags:; Tasks: outlookaddin
 ; Outlook's own list of add-ins: LoadBehavior 3 loads it each time Outlook starts. Shared by 32-bit and 64-bit Outlook.
 Root: HKCU; Subkey: "Software\Microsoft\Office\Outlook\Addins\{#AddInProgId}"; ValueType: string; ValueName: "FriendlyName"; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
 Root: HKCU; Subkey: "Software\Microsoft\Office\Outlook\Addins\{#AddInProgId}"; ValueType: string; ValueName: "Description"; ValueData: "Starts a new {#MyAppName} task from the selected email. The email is saved on this computer only; nothing is sent anywhere."; Tasks: outlookaddin
