@@ -13,6 +13,10 @@
   #define LinkScheme "kanbantask-test"
   #define FileExt ".kanbantask-test"
   #define FileProgId "KanbanTaskBoard.Task.Test"
+  #define AddInProgId "KanbanTaskBoard.OutlookAddIn.Test"
+  #define AddInClsid "fc90a372-1410-428c-b460-df6dca442d91"
+  #define AddInAssembly "KanbanOutlookAddIn.Test"
+  #define AddInLabel "Add to Kanban (Test)"
 #else
   #define MyAppName "Kanban Task Board"
   #define MyAppId "4172C30A-F96E-4741-B3A1-B16770195903"
@@ -21,10 +25,22 @@
   #define LinkScheme "kanbantask"
   #define FileExt ".kanbantask"
   #define FileProgId "KanbanTaskBoard.Task"
+  #define AddInProgId "KanbanTaskBoard.OutlookAddIn"
+  #define AddInClsid "d72d3d5a-767f-4a8f-9449-9db338e22662"
+  #define AddInAssembly "KanbanOutlookAddIn"
+  #define AddInLabel "Add to Kanban"
 #endif
 
 #define MyAppPublisher "Jeremy Hillier Consulting Inc"
 #define MyAppExeName "KanbanApp.exe"
+
+; The Add to Kanban button for classic Outlook (src\KanbanOutlookAddIn). The class is the same in both builds; the ProgID, CLSID
+; and assembly name above tell the two builds apart, and must match src\KanbanOutlookAddIn\Identity.cs. The build script
+; passes AddInFolder: the version and a short hash of the signed DLL, so every build lands in a folder of its own.
+#define AddInClass "KanbanOutlookAddIn.Connect"
+#ifndef AddInFolder
+  #define AddInFolder MyAppVersion
+#endif
 
 ; While the app is in beta, Setup says so in its title bar, on its Welcome and Finished pages and in
 ; the Windows list of installed apps. Delete this line when the beta ends. MyAppName itself stays
@@ -79,8 +95,17 @@ WelcomeLabel1=Welcome to the [name]{#BetaSuffix} Setup Wizard
 FinishedHeadingLabel=Completing the [name]{#BetaSuffix} Setup Wizard
 #endif
 
+; Classic Outlook only (the new Outlook cannot load this kind of add-in). Ticked the first time; after that Setup remembers the
+; choice, and running it again with the box unticked takes the button away (CurStepChanged below).
+[Tasks]
+Name: "outlookaddin"; Description: "Add an Add to Kanban button to Outlook (classic Outlook)"; GroupDescription: "Outlook:"; Flags: checkedonce
+
 [Files]
 Source: "..\publish\{#Channel}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+; In a folder named for this build, so an update never has to close Outlook: Outlook keeps the DLL it has loaded locked, the
+; registry simply points at the new folder, and the old one is removed at a later install. The folder name holds a hash of
+; the file, so a file already there is this very file and is left alone, locked or not.
+Source: "..\publish\{#Channel}\OutlookAddIn\{#AddInAssembly}.dll"; DestDir: "{app}\OutlookAddIn\{#AddInFolder}"; Flags: ignoreversion onlyifdoesntexist uninsrestartdelete; Tasks: outlookaddin
 ; The release notes, rendered from CHANGELOG.md by render-whats-new.ps1 during the build. Carried
 ; inside the setup and read by [Code] below; never installed.
 Source: "Output\WhatsNew.txt"; Flags: dontcopy
@@ -106,6 +131,39 @@ Root: HKCU; Subkey: "Software\Classes\{#FileExt}"; ValueType: string; ValueData:
 Root: HKCU; Subkey: "Software\Classes\{#FileProgId}"; ValueType: string; ValueData: "{#MyAppName} task"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\{#FileProgId}\DefaultIcon"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"",0"
 Root: HKCU; Subkey: "Software\Classes\{#FileProgId}\shell\open\command"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+
+; The Outlook add-in, registered for this user only (no administrator rights). A .NET Framework add-in is loaded through
+; mscoree.dll, which finds the class by the name and the CodeBase written here. The class keys go in both registry views so
+; 32-bit Outlook finds them as well as 64-bit. Every key is removed on uninstall; if Outlook holds the DLL, the file goes at
+; the next install or restart, and uninstalling never fails over it.
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\ProgId"; ValueType: string; ValueData: "{#AddInProgId}"; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueData: "mscoree.dll"; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Class"; ValueData: "{#AddInClass}"; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Assembly"; ValueData: "{#AddInAssembly}, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "RuntimeVersion"; ValueData: "v4.0.30319"; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "CodeBase"; ValueData: "{code:AddInCodeBase}"; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\{#AddInProgId}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\{#AddInProgId}\CLSID"; ValueType: string; ValueData: "{{{#AddInClsid}}"; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey 32bit; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\ProgId"; ValueType: string; ValueData: "{#AddInProgId}"; Flags: 32bit; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueData: "mscoree.dll"; Flags: 32bit; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Flags: 32bit; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Class"; ValueData: "{#AddInClass}"; Flags: 32bit; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Assembly"; ValueData: "{#AddInAssembly}, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"; Flags: 32bit; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "RuntimeVersion"; ValueData: "v4.0.30319"; Flags: 32bit; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "CodeBase"; ValueData: "{code:AddInCodeBase}"; Flags: 32bit; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\{#AddInProgId}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey 32bit; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Classes\{#AddInProgId}\CLSID"; ValueType: string; ValueData: "{{{#AddInClsid}}"; Flags: 32bit; Tasks: outlookaddin
+; Outlook's own list of add-ins: LoadBehavior 3 loads it each time Outlook starts. Shared by 32-bit and 64-bit Outlook.
+Root: HKCU; Subkey: "Software\Microsoft\Office\Outlook\Addins\{#AddInProgId}"; ValueType: string; ValueName: "FriendlyName"; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Microsoft\Office\Outlook\Addins\{#AddInProgId}"; ValueType: string; ValueName: "Description"; ValueData: "Starts a new {#MyAppName} task from the selected email. The email is saved on this computer only; nothing is sent anywhere."; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Microsoft\Office\Outlook\Addins\{#AddInProgId}"; ValueType: dword; ValueName: "LoadBehavior"; ValueData: "3"; Tasks: outlookaddin
+
+; Older add-in folders that Outlook still held when they were replaced, and the whole folder on uninstall.
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\OutlookAddIn"
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--seed-data-folder ""{code:GetDataFolder}"""; Flags: runhidden nowait skipifsilent; StatusMsg: "Setting up data storage..."
@@ -250,11 +308,56 @@ begin
   LaunchCheck.Visible := not WizardForm.YesRadio.Visible;
 end;
 
+{ ----- The Outlook add-in ----- }
+
+{ Where Outlook loads the add-in from, as the file URL the .NET loader wants (forward slashes). }
+function AddInCodeBase(Param: String): String;
+begin
+  Result := 'file:///' + ExpandConstant('{app}\OutlookAddIn\{#AddInFolder}\{#AddInAssembly}.dll');
+  StringChangeEx(Result, '\', '/', True);
+end;
+
+{ Takes the button away: its registration in both registry views and Outlook's list, and its files. A file Outlook has
+  loaded cannot be deleted while it runs and is left for a later install; nothing here ever fails Setup. }
+procedure RemoveAddIn;
+begin
+  RegDeleteKeyIncludingSubkeys(HKCU64, 'Software\Classes\CLSID\{{#AddInClsid}}');
+  RegDeleteKeyIncludingSubkeys(HKCU32, 'Software\Classes\CLSID\{{#AddInClsid}}');
+  RegDeleteKeyIncludingSubkeys(HKCU64, 'Software\Classes\{#AddInProgId}');
+  RegDeleteKeyIncludingSubkeys(HKCU32, 'Software\Classes\{#AddInProgId}');
+  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Microsoft\Office\Outlook\Addins\{#AddInProgId}');
+  DelTree(ExpandConstant('{app}\OutlookAddIn'), True, True, True);
+end;
+
+{ Every add-in folder but this build's: older ones are no longer needed once the registry points at the new one. }
+procedure RemoveOldAddInFolders;
+var
+  Root: String;
+  Find: TFindRec;
+begin
+  Root := ExpandConstant('{app}\OutlookAddIn\');
+  if FindFirst(Root + '*', Find) then
+  try
+    repeat
+      if ((Find.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0) and (Find.Name <> '.') and (Find.Name <> '..')
+         and (CompareText(Find.Name, '{#AddInFolder}') <> 0) then
+        DelTree(Root + Find.Name, True, True, True);
+    until not FindNext(Find);
+  finally
+    FindClose(Find);
+  end;
+end;
+
 { Started once Finish is clicked, as the user who ran Setup, and not waited for. }
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ResultCode: Integer;
 begin
+  if CurStep = ssInstall then
+  begin
+    if not WizardIsTaskSelected('outlookaddin') then RemoveAddIn;
+  end;
+  if (CurStep = ssPostInstall) and WizardIsTaskSelected('outlookaddin') then RemoveOldAddInFolders;
   if (CurStep = ssDone) and (not WizardSilent) and LaunchCheck.Visible and LaunchCheck.Checked then
     ExecAsOriginalUser(ExpandConstant('{app}\{#MyAppExeName}'), '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
 end;

@@ -39,6 +39,9 @@ if ($signing) { Write-Output "Signing: on, with $($signing.SignTool)" } else { W
 
 $channels = $Channels
 
+# The folder each channel's Outlook add-in is installed into (version and a short hash of the file), set while building below.
+$addInFolders = @{}
+
 foreach ($channel in $channels) {
     $publishDir = Join-Path $repoRoot "publish\$channel"
     Write-Output "`n=== Publishing $channel to $publishDir ==="
@@ -51,6 +54,20 @@ foreach ($channel in $channels) {
         -o $publishDir
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for $channel channel" }
     if ($signing -and $channel -eq "Production") { Invoke-CodeSigning $signing (Join-Path $publishDir "KanbanApp.exe") }
+
+    # The Add to Kanban button for classic Outlook (src\KanbanOutlookAddIn). It is .NET Framework, which is what Outlook can
+    # load, so it is a plain build rather than the app's self-contained publish. Signed with the app.
+    $addInDir = Join-Path $publishDir "OutlookAddIn"
+    Write-Output "`n=== Building the Outlook add-in for $channel to $addInDir ==="
+    & dotnet build (Join-Path $repoRoot "src\KanbanOutlookAddIn\KanbanOutlookAddIn.csproj") `
+        -c Release -p:AppChannel=$channel -p:Version=$version -o $addInDir
+    if ($LASTEXITCODE -ne 0) { throw "dotnet build failed for the Outlook add-in ($channel channel)" }
+    $addInName = if ($channel -eq "Test") { "KanbanOutlookAddIn.Test.dll" } else { "KanbanOutlookAddIn.dll" }
+    $addInDll = Join-Path $addInDir $addInName
+    if (-not (Test-Path $addInDll)) { throw "The Outlook add-in was not built: $addInDll is missing" }
+    if ($signing -and $channel -eq "Production") { Invoke-CodeSigning $signing $addInDll }
+    # Setup installs it into a folder of its own, so an update never meets the copy Outlook has loaded.
+    $addInFolders[$channel] = "$version-" + (Get-FileHash $addInDll -Algorithm SHA256).Hash.Substring(0, 8).ToLowerInvariant()
 }
 
 New-Item -ItemType Directory -Force -Path (Join-Path $installerDir "Output") | Out-Null
@@ -63,12 +80,12 @@ New-Item -ItemType Directory -Force -Path (Join-Path $installerDir "Output") | O
 
 foreach ($channel in $channels) {
     Write-Output "`n=== Compiling installer for $channel ==="
-    $isccArgs = @("/DChannel=$channel", "/DMyAppVersion=$version")
+    $isccArgs = @("/DChannel=$channel", "/DMyAppVersion=$version", "/DAddInFolder=$($addInFolders[$channel])")
     if ($signing -and $channel -eq "Production") { $isccArgs += "/DSigned=1", (Get-InnoSignSwitch $signing) }
     & $iscc @isccArgs (Join-Path $installerDir "KanbanTaskBoard.iss")
     if ($LASTEXITCODE -ne 0) { throw "ISCC failed for $channel channel" }
     if ($signing -and $channel -eq "Production") {
-        Test-CodeSignatures $signing @((Join-Path $repoRoot "publish\Production\KanbanApp.exe"), (Join-Path $installerDir "Output\Kanban Task Board-Setup-$version.exe"))
+        Test-CodeSignatures $signing @((Join-Path $repoRoot "publish\Production\KanbanApp.exe"), (Join-Path $repoRoot "publish\Production\OutlookAddIn\KanbanOutlookAddIn.dll"), (Join-Path $installerDir "Output\Kanban Task Board-Setup-$version.exe"))
     }
 }
 
