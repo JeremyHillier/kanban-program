@@ -11,7 +11,9 @@
 #   • bullet                      one line per bullet
 #                                 a blank line between versions
 # Newest first, as in the changelog; the installer relies on that order (see WhatsNewSince).
-# Written as UTF-8 with a BOM, which is how Inno Setup's LoadStringsFromFile recognises UTF-8.
+# Written as UTF-8 with a BOM, but Setup shows the text through the Windows Western character set
+# (Windows-1252): anything outside it appears as "?" (a tick did, in 0.184.1). So a few symbols are
+# swapped for plain ones below, and any other such character stops the build, naming the line.
 
 param(
     [Parameter(Mandatory = $true)][string]$ChangelogPath,
@@ -37,9 +39,20 @@ $summary = New-Object System.Collections.Generic.List[string]
 $detail = New-Object System.Collections.Generic.List[string]
 $inVersion = $false
 
+# Symbols Setup cannot show, and what it shows instead.
+$plain = @{ ([string][char]0x2212) = '-'; ([string][char]0x25C0) = '<'; ([string][char]0x25B6) = '>' }
+$western = [Text.Encoding]::GetEncoding(1252, [Text.EncoderFallback]::ExceptionFallback, [Text.DecoderFallback]::ExceptionFallback)
+
+function Setup-Text([string]$text) {
+    foreach ($symbol in $plain.Keys) { $text = $text.Replace($symbol, $plain[$symbol]) }
+    try { [void]$western.GetBytes($text) }
+    catch { throw "Setup would show a '?' in this What's New line ($version). Use words or plain characters instead: $text" }
+    return $text
+}
+
 function Finish-Version {
     $items = if ($summary.Count -gt 0) { $summary } else { $detail }
-    foreach ($item in $items) { $out.Add("$bullet $(Clean-Markdown $item)") }
+    foreach ($item in $items) { $out.Add("$bullet $(Setup-Text (Clean-Markdown $item))") }
     $out.Add("")
     $summary.Clear()
     $detail.Clear()
