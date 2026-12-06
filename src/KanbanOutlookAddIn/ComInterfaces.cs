@@ -47,8 +47,9 @@ public interface IDTExtensibility2
     void OnBeginShutdown([In, MarshalAs(UnmanagedType.SafeArray, SafeArraySubType = VarEnum.VT_VARIANT)] ref Array custom);
 }
 
-// Office.IRibbonExtensibility: Outlook asks for the ribbon XML, one ribbon at a time.
-[ComImport, ComVisible(true), Guid("000C03A7-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsDual)]
+// Office.IRibbonExtensibility: Outlook asks for the ribbon XML, one ribbon at a time. The id is Office's own (MSO.DLL type
+// library); 000C03A7 next to it is IRibbonUI, and with that id Outlook loads the add-in but shows no button.
+[ComImport, ComVisible(true), Guid("000C0396-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsDual)]
 public interface IRibbonExtensibility
 {
     [DispId(1)]

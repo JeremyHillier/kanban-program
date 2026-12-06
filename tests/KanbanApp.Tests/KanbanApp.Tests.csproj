@@ -24,6 +24,7 @@
     <Compile Include="..\..\src\KanbanOutlookAddIn\AddInLogic.cs" Link="AddInLogic.cs" />
     <Compile Include="..\..\src\KanbanOutlookAddIn\Identity.cs" Link="AddInIdentity.cs" />
     <Compile Include="..\..\src\KanbanOutlookAddIn\RibbonXml.cs" Link="AddInRibbonXml.cs" />
+    <Compile Include="..\..\src\KanbanOutlookAddIn\ComInterfaces.cs" Link="AddInComInterfaces.cs" />
   </ItemGroup>
 
   <ItemGroup>
