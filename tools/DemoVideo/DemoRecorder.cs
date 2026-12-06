@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using KanbanApp.Services;
+using KanbanApp.Theming;
 using KanbanApp.ViewModels;
 using KanbanApp.Views;
 
@@ -242,6 +243,7 @@ internal static class DemoRecorder
             _main.Show();
             var vm = (MainViewModel)_main.DataContext;
             if (vm.IsDarkMode) vm.ToggleTheme();
+            ButtonColours.Apply("Colourful"); // the standard look, whatever this PC chose in Settings
             await Idle(600);
             foreach (var w in _main.OwnedWindows.OfType<Window>().ToList()) w.Close();
             _mainContent = (FrameworkElement)_main.Content;
