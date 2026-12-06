@@ -20,6 +20,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The Outlook add-in's logic that needs no Outlook. The add-in is .NET Framework, so its one plain file is compiled in here rather than referenced. -->
+    <Compile Include="..\..\src\KanbanOutlookAddIn\AddInLogic.cs" Link="AddInLogic.cs" />
+    <Compile Include="..\..\src\KanbanOutlookAddIn\Identity.cs" Link="AddInIdentity.cs" />
+    <Compile Include="..\..\src\KanbanOutlookAddIn\RibbonXml.cs" Link="AddInRibbonXml.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 

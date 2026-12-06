@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/KanbanApp/KanbanApp.csproj" />
+    <Project Path="src/KanbanOutlookAddIn/KanbanOutlookAddIn.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/KanbanApp.Tests/KanbanApp.Tests.csproj" />
