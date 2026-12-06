@@ -9,6 +9,7 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 ## 0.184.1 — 2026-12-06
 
 > - Improved: Help explains that running Setup with the Outlook box unticked removes the Add to Kanban button for good. Switching it off in Outlook lasts only until the next update.
+> - Improved: Help says that in the new Outlook, you drag the email onto the board to start a task from it.
 
 ## 0.184.0 — 2026-12-06
 

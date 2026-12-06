@@ -58,6 +58,7 @@
                 <local:BulletItem Text="The button is on the Home tab, on the right-click menu of one or several emails, and on an email opened in its own window. Several emails make one task."/>
                 <local:BulletItem Text="The New Task window opens at once, with no question first. You can still cancel there."/>
                 <local:BulletItem Text="It works with classic Outlook only, not the new Outlook. Setup's check box for Outlook adds it."/>
+                <local:BulletItem Text="In the new Outlook, drag the email onto the board instead."/>
                 <local:BulletItem Text="To remove it for good, run Setup again with the Outlook box unticked."/>
                 <local:BulletItem Text="Switching it off in Outlook's COM Add-ins list lasts only until the next update, which turns it back on."/>
                 <local:BulletItem Text="Each move button shows a letter from its column's name. The tick is always Done."/>
