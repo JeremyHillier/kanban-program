@@ -41,6 +41,9 @@ public partial class App : Application
         // A task link clicked in Outlook or an email: Windows starts this copy with the link as its argument.
         var taskLink = e.Args.FirstOrDefault(TaskLinks.IsLink) ?? e.Args.FirstOrDefault(TaskFileType.IsTaskFile); // a link, or an emailed task file opened from the email
 
+        // The emails saved by the Add to Kanban button in classic Outlook, to be made into one task (Services/AddTaskRequest).
+        var addTaskPaths = taskLink is null ? AddTaskRequest.FromArguments(e.Args) : [];
+
         _instanceMutex = new Mutex(true, $"KanbanTaskBoard-{AppChannel.Name}", out var createdNew);
         if (!createdNew)
         {
@@ -48,6 +51,17 @@ public partial class App : Application
             {
                 Shutdown(); // the open copy has it
                 return;
+            }
+
+            if (addTaskPaths.Count > 0)
+            {
+                // The open copy may still be starting, so this waits for it. Every path goes separately and the open copy gathers them.
+                if (TaskLinkForwarder.TrySendAll(addTaskPaths.Select(AddTaskRequest.Message).ToList(), AddTaskRequest.WaitForOpenCopy))
+                {
+                    Shutdown();
+                    return;
+                }
+                AddTaskRequest.Discard(addTaskPaths);
             }
 
             Dialogs.Tell(null, "Already Open", $"{AppChannel.DisplayName} is already open.\n\nLook for it on the taskbar.");
@@ -148,7 +162,7 @@ public partial class App : Application
 
         if (!showSplash)
         {
-            ShowBoard(db, taskLink);
+            ShowBoard(db, taskLink, addTaskPaths);
             return;
         }
 
@@ -160,7 +174,7 @@ public partial class App : Application
         {
             timer.Stop();
 
-            ShowBoard(db, taskLink);
+            ShowBoard(db, taskLink, addTaskPaths);
 
             splash.Close();
         };
@@ -168,13 +182,13 @@ public partial class App : Application
     }
 
     // The board becomes the main window, and closing it from now on ends the app.
-    private void ShowBoard(DatabaseService db, string? taskLink)
+    private void ShowBoard(DatabaseService db, string? taskLink, IReadOnlyList<string> addTaskPaths)
     {
         var main = new MainWindow(db);
         MainWindow = main;
         main.ShowBoard(); // full screen if it was left so in this file on this PC, or Settings says to start that way
         ShutdownMode = ShutdownMode.OnMainWindowClose;
-        OpenLinkWhenReady(main, taskLink);
+        OpenLinkWhenReady(main, taskLink, addTaskPaths);
     }
 
     // Another task file in place of the open one, without restarting: the board window is closed and a new
@@ -213,11 +227,16 @@ public partial class App : Application
         return true;
     }
 
-    // The link that started this copy opens its task once the board is up and idle.
-    private static void OpenLinkWhenReady(MainWindow main, string? taskLink)
+    // The link that started this copy opens its task once the board is up and idle; so do the emails that Outlook's
+    // Add to Kanban button started it with, which open the New Task window.
+    private static void OpenLinkWhenReady(MainWindow main, string? taskLink, IReadOnlyList<string> addTaskPaths)
     {
-        if (taskLink is null) return;
-        main.Dispatcher.BeginInvoke(() => main.OpenFromOutside(taskLink), DispatcherPriority.ApplicationIdle);
+        if (taskLink is null && addTaskPaths.Count == 0) return;
+        main.Dispatcher.BeginInvoke(() =>
+        {
+            if (taskLink is not null) main.OpenFromOutside(taskLink);
+            foreach (var path in addTaskPaths) main.QueueAddTaskFromOutlook(path);
+        }, DispatcherPriority.ApplicationIdle);
     }
 
     // A task file from before every task had a permanent ID is given them all, once, after a backup

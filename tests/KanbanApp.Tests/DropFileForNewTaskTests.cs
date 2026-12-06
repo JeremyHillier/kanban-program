@@ -23,7 +23,7 @@ public sealed class DropFileForNewTaskTests(WpfDispatcherFixture wpf) : IDisposa
 
     // The tests' application has none of App.xaml's styles, which a window needs: give it the same ones
     // (the inside of Application.Resources, read from the source file).
-    private static void EnsureAppResources()
+    internal static void EnsureAppResources()
     {
         if (Application.Current.Resources.Contains("HoverTextBoxStyle")) return;
 

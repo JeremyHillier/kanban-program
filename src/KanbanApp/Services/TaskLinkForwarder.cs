@@ -25,6 +25,25 @@ internal static class TaskLinkForwarder
         return false;
     }
 
+    // True when an open copy took every text. It waits up to `wait` for that copy to be ready: right after a first
+    // start the board is still loading and nothing answers yet, which is what a second click of Outlook's Add to
+    // Kanban button meets.
+    public static bool TrySendAll(IReadOnlyList<string> texts, TimeSpan wait)
+    {
+        var until = DateTime.UtcNow + wait;
+        var sent = 0;
+        foreach (var text in texts)
+        {
+            while (!TrySend(text))
+            {
+                if (DateTime.UtcNow >= until) return sent > 0;
+                Thread.Sleep(250);
+            }
+            sent++;
+        }
+        return sent > 0;
+    }
+
     private static bool Deliver(IntPtr window, string link)
     {
         var data = TaskLinkMessage.Allocate(link, out var text);

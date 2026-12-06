@@ -59,7 +59,8 @@ public sealed class MessageWindowTests(WpfDispatcherFixture wpf)
     });
 
     // Every message goes through Dialogs, so they all look and behave the same. The one exception is the
-    // crash prompt's fallback in App.xaml.cs, for when the app's own window cannot be shown.
+    // crash prompt's fallback in App.xaml.cs, for when the app's own window cannot be shown. The Outlook add-in is
+    // left out: it runs inside Outlook, where the app's message windows do not exist, so it uses a plain Windows message.
     [Fact]
     public void NoWindowsMessageBoxIsLeft_ExceptTheCrashFallback()
     {
@@ -67,7 +68,8 @@ public sealed class MessageWindowTests(WpfDispatcherFixture wpf)
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "KanbanApp.slnx"))) dir = dir.Parent;
         Assert.NotNull(dir);
         var offenders = Directory.EnumerateFiles(Path.Combine(dir.FullName, "src"), "*.cs", SearchOption.AllDirectories)
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}KanbanOutlookAddIn{Path.DirectorySeparatorChar}")
+                     && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                      && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .SelectMany(f => File.ReadLines(f).Select((line, i) => (File: Path.GetFileName(f), Line: i + 1, Text: line)))
             .Where(l => l.Text.Contains("MessageBox.Show("))

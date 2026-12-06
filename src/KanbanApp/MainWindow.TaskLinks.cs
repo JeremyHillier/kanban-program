@@ -34,10 +34,12 @@ public partial class MainWindow
         return (IntPtr)1; // tells the sending copy the link was taken, so it can exit
     }
 
-    // What reaches the board from outside: a task link, or the path of an emailed task file that was opened.
+    // What reaches the board from outside: a task link, the path of an emailed task file that was opened, or an email
+    // that Outlook's Add to Kanban button saved (Services/AddTaskRequest).
     internal void OpenFromOutside(string? text)
     {
-        if (TaskFileType.IsTaskFile(text)) OpenTaskFile(text!.Trim().Trim('"'));
+        if (AddTaskRequest.TryReadMessage(text, out var emailPath)) QueueAddTaskFromOutlook(emailPath);
+        else if (TaskFileType.IsTaskFile(text)) OpenTaskFile(text!.Trim().Trim('"'));
         else OpenTaskLink(text);
     }
 
