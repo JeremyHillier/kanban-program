@@ -65,7 +65,8 @@ public partial class AddTaskWindow
     private CustomControl AddCustomFieldRow(CustomFieldDef field)
     {
         var label = new TextBlock { Text = field.Name, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)FindResource("PrimaryTextBrush") };
-        var remove = new Button { Content = "−", Style = (Style)FindResource("DeleteLinkButtonStyle"), ToolTip = "Take this field off the task" };
+        var remove = new Button { Style = (Style)FindResource("DeleteLinkButtonStyle"), ToolTip = "Take this field off the task" };
+        ButtonGlyph.SetShape(remove, ButtonGlyphShape.Minus);
         var head = new StackPanel { Style = (Style)FindResource("FieldLabelRowStyle") };
         head.Children.Add(label);
         head.Children.Add(remove);

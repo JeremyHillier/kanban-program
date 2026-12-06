@@ -52,6 +52,7 @@ public sealed class DialogStandardTests
                     var label = A(button, "Content") ?? A(button, "x:Name") ?? "(button)";
                     if (A(button, "Style") is not null || button.Elements().Any(c => c.Name.LocalName == "Button.Template")) continue;
                     if (A(button, "Content") is { Length: > 0 } content && !char.IsLetter(content[0])) continue; // a symbol, such as Mark Done's tick
+                    if (button.Attributes().Any(a => a.Name.LocalName == "ButtonGlyph.Shape")) continue; // a drawn symbol (Views/ButtonGlyph), such as Mark Done's tick
                     var minWidth = double.TryParse(A(button, "MinWidth"), out var m) ? m : 0;
                     if (minWidth < 96 || A(button, "Padding") != "14,6" || A(button, "Width") is not null)
                         wrong.Add($"{name}: {label} is not MinWidth 96, Padding 14,6 with no Width");

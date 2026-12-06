@@ -66,13 +66,13 @@
                                         <DatePicker Width="130" Padding="4" Loaded="TargetPicker_Loaded" SelectedDate="{Binding StartDate, Mode=OneWay}"
                                                     SelectedDateChanged="Start_Changed"
                                                     ToolTip="When work begins (optional). On the Gantt view its bar starts here if that is before its first task."/>
-                                        <Button Content="&#x2715;" Padding="6,4" Margin="3,0,0,0" Click="ClearStart_Click" ToolTip="Take the start date off"
+                                        <Button views:ButtonGlyph.Shape="Cross" Padding="6,4" Margin="3,0,0,0" Click="ClearStart_Click" ToolTip="Take the start date off"
                                                 Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
                                         <TextBlock Text="Target" VerticalAlignment="Center" Margin="12,0,6,0" Foreground="{DynamicResource PrimaryTextBrush}"/>
                                         <DatePicker Width="130" Padding="4" Loaded="TargetPicker_Loaded" SelectedDate="{Binding TargetDate, Mode=OneWay}"
                                                     SelectedDateChanged="Target_Changed"
                                                     ToolTip="When this should be finished (optional). Shown on the Gantt view, which flags one whose open tasks run past it."/>
-                                        <Button Content="&#x2715;" Padding="6,4" Margin="3,0,0,0" Click="ClearTarget_Click" ToolTip="Take the target date off"
+                                        <Button views:ButtonGlyph.Shape="Cross" Padding="6,4" Margin="3,0,0,0" Click="ClearTarget_Click" ToolTip="Take the target date off"
                                                 Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
                                         <Button Content="Fields..." Padding="10,4" Margin="12,0,0,0" Click="ProjectFields_Click"
                                                 Visibility="{Binding FieldsVisibility, RelativeSource={RelativeSource AncestorType=Window}}"

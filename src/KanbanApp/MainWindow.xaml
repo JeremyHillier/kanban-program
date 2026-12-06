@@ -882,7 +882,7 @@
                                                                     Tag="Waiting" Visibility="{Binding Data.CardParts.MoveWaitingButton, Source={StaticResource Board}, Converter={StaticResource BooleanToVisibilityConverter}}" ToolTip="{Binding Data.WaitingColumn.MoveToolTip, Source={StaticResource Board}}" Click="QuickMove_Click">
                                                                 <Button.Style><StaticResource ResourceKey="CardMoveWaitingStyle"/></Button.Style>
                                                             </Button>
-                                                            <Button Content="&#x2713;" Background="{StaticResource QuickDoneBrush}" Foreground="{DynamicResource QuickDoneTextBrush}" views:CardButtonRowPanel.StartsGroup="True"
+                                                            <Button views:ButtonGlyph.Shape="Tick" Background="{StaticResource QuickDoneBrush}" Foreground="{DynamicResource QuickDoneTextBrush}" views:CardButtonRowPanel.StartsGroup="True"
                                                                     Tag="Done" Visibility="{Binding Data.CardParts.DoneButton, Source={StaticResource Board}, Converter={StaticResource BooleanToVisibilityConverter}}" ToolTip="{Binding Data.DoneColumn.MoveToolTip, Source={StaticResource Board}}" Click="QuickMove_Click">
                                                                 <Button.Style><StaticResource ResourceKey="CardMoveDoneStyle"/></Button.Style>
                                                             </Button>

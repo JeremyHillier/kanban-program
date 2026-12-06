@@ -81,7 +81,6 @@ public partial class AddTaskWindow
 
         var deleteButton = new Button
         {
-            Content = "×",
             Width = 22,
             Height = 22,
             Margin = new Thickness(6, 0, 0, 0),
@@ -90,6 +89,7 @@ public partial class AddTaskWindow
             Foreground = (Brush)FindResource("PrimaryTextBrush"),
             ToolTip = "Remove sub-task"
         };
+        ButtonGlyph.SetShape(deleteButton, ButtonGlyphShape.Cross);
         Grid.SetColumn(deleteButton, 3);
         deleteButton.Click += (_, _) =>
         {

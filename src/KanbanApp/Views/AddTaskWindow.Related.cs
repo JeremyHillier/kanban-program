@@ -81,9 +81,10 @@ public partial class AddTaskWindow
 
         var remove = new Button
         {
-            Content = "✕", Padding = new Thickness(5, 0, 5, 0), ToolTip = "Remove this link", IsTabStop = false,
+            Padding = new Thickness(5, 0, 5, 0), ToolTip = "Remove this link", IsTabStop = false,
             Background = (Brush)FindResource("ButtonBackgroundBrush"), Foreground = (Brush)FindResource("PrimaryTextBrush")
         };
+        ButtonGlyph.SetShape(remove, ButtonGlyphShape.Cross);
         AutomationProperties.SetName(remove, $"Remove link to {brief?.Title ?? "task"}");
         remove.Click += (_, _) =>
         {

@@ -64,14 +64,15 @@ public partial class AddTaskWindow
 
         var deleteButton = new Button
         {
-            Content = "×",
             Width = 26,
             Height = 26,
+            Padding = new Thickness(0), // the whole button, so the mark sits in its middle
             Margin = new Thickness(6, 0, 0, 0),
             Background = (Brush)FindResource("ButtonBackgroundBrush"),
             Foreground = (Brush)FindResource("PrimaryTextBrush"),
             ToolTip = "Remove attachment"
         };
+        ButtonGlyph.SetShape(deleteButton, ButtonGlyphShape.Cross);
         Grid.SetColumn(deleteButton, 2);
         deleteButton.Click += (_, _) => AttachmentsPanel.Children.Remove(row);
 

@@ -211,8 +211,8 @@
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Grid.Column="0" Style="{StaticResource FieldLabelRowStyle}" Margin="0,0,0,4">
                         <TextBlock Text="Project *" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" ToolTip="Required"/>
-                        <Button Content="+" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add new project" Click="NewProject_Click"/>
-                        <Button Content="−" Style="{StaticResource DeleteLinkButtonStyle}" ToolTip="Clear project" Click="DeleteProject_Click"/>
+                        <Button views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add new project" Click="NewProject_Click"/>
+                        <Button views:ButtonGlyph.Shape="Minus" Style="{StaticResource DeleteLinkButtonStyle}" ToolTip="Clear project" Click="DeleteProject_Click"/>
                     </StackPanel>
                     <ComboBox Grid.Row="1" Grid.Column="0" x:Name="ProjectComboBox" Padding="6"
                               DisplayMemberPath="Name" SelectedIndex="0"
@@ -220,8 +220,8 @@
                               BorderBrush="{DynamicResource CardBorderBrush}"/>
                     <StackPanel Grid.Row="0" Grid.Column="2" Style="{StaticResource FieldLabelRowStyle}" Margin="0,0,0,4">
                         <TextBlock Text="Goal" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
-                        <Button Content="+" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add new goal" Click="NewGoal_Click"/>
-                        <Button Content="−" Style="{StaticResource DeleteLinkButtonStyle}" ToolTip="Clear goal" Click="DeleteGoal_Click"/>
+                        <Button views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add new goal" Click="NewGoal_Click"/>
+                        <Button views:ButtonGlyph.Shape="Minus" Style="{StaticResource DeleteLinkButtonStyle}" ToolTip="Clear goal" Click="DeleteGoal_Click"/>
                     </StackPanel>
                     <ComboBox Grid.Row="1" Grid.Column="2" x:Name="GoalComboBox" Padding="6" SelectedIndex="-1"
                               DisplayMemberPath="Name"
@@ -258,13 +258,13 @@
                     <!-- Priority | Category | Who -->
                     <StackPanel Grid.Row="0" Grid.Column="0" Style="{StaticResource FieldLabelRowStyle}" Tag="FullOnly">
                         <TextBlock Text="Priority" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
-                        <Button Content="+" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add, rename or reorder priorities" Click="ManagePriorities_Click"/>
+                        <Button views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add, rename or reorder priorities" Click="ManagePriorities_Click"/>
                     </StackPanel>
                     <TextBlock Grid.Row="0" Grid.Column="2" Text="Category" Style="{StaticResource FieldLabelStyle}" Tag="FullOnly"/>
                     <StackPanel x:Name="WhoLabelRow" Grid.Row="0" Grid.Column="4" Style="{StaticResource FieldLabelRowStyle}">
                         <TextBlock Text="Who" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
-                        <Button Content="+" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add new person" Click="NewWho_Click"/>
-                        <Button Content="−" Style="{StaticResource DeleteLinkButtonStyle}" ToolTip="Clear everyone" Click="DeleteWho_Click"/>
+                        <Button views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add new person" Click="NewWho_Click"/>
+                        <Button views:ButtonGlyph.Shape="Minus" Style="{StaticResource DeleteLinkButtonStyle}" ToolTip="Clear everyone" Click="DeleteWho_Click"/>
                     </StackPanel>
                     <ComboBox Grid.Row="1" Grid.Column="0" x:Name="PriorityComboBox" Padding="6" Tag="FullOnly"
                               Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
@@ -565,14 +565,14 @@
                 <!-- Flags -->
                 <StackPanel Style="{StaticResource FieldLabelRowStyle}" Tag="FullOnly">
                     <TextBlock Text="Flags" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
-                    <Button Content="+" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add new flag" Click="NewFlag_Click"/>
+                    <Button views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add new flag" Click="NewFlag_Click"/>
                 </StackPanel>
                 <WrapPanel x:Name="FlagsPanel" VerticalAlignment="Top" Tag="FullOnly"/>
 
                 <!-- Sub-tasks -->
                 <StackPanel Style="{StaticResource FieldLabelRowStyle}" Tag="FullOnly">
                     <TextBlock Text="Sub-tasks" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
-                    <Button Content="+" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add sub-task" Click="AddSubTaskRow_Click"/>
+                    <Button views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add sub-task" Click="AddSubTaskRow_Click"/>
                     <TextBlock x:Name="SubTaskProgressLabel" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="11"
                                Foreground="{DynamicResource SecondaryTextBrush}"/>
                     <CheckBox x:Name="SubTasksPickOneCheckBox" Content="Pick one" VerticalAlignment="Center" Margin="14,0,0,0" FontSize="11"
@@ -592,7 +592,7 @@
                 <!-- Related tasks: links to other tasks, each a clickable title (AddTaskWindow.Related.cs). -->
                 <StackPanel Style="{StaticResource FieldLabelRowStyle}" Tag="FullOnly">
                     <TextBlock Text="Related tasks" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
-                    <Button Content="+" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Link this task to another: related to, depends on, blocks, child or parent" Click="AddRelated_Click"/>
+                    <Button views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Link this task to another: related to, depends on, blocks, child or parent" Click="AddRelated_Click"/>
                     <TextBlock x:Name="RelatedCountLabel" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
                 </StackPanel>
                 <StackPanel x:Name="RelatedPanel" Tag="FullOnly"/>
@@ -639,7 +639,7 @@
                     <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Custom fields" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <Button x:Name="AddCustomFieldButton" Content="+" Style="{StaticResource NewLinkButtonStyle}" Margin="8,0,0,0"
+                            <Button x:Name="AddCustomFieldButton" views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" Margin="8,0,0,0"
                                     ToolTip="Add one of your custom fields to this task" Click="AddCustomField_Click"/>
                         </StackPanel>
                     </Border>
@@ -700,7 +700,7 @@
             </DockPanel>
             <StackPanel Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal">
                 <!-- Edit mode only, and not for a task already in Done: saves what is on screen and finishes the task. -->
-                <Button x:Name="MarkDoneButton" Visibility="Collapsed" Content="&#x2714;" FontSize="20" FontWeight="Bold" MinWidth="60" Padding="12,2" Margin="0,0,8,0"
+                <Button x:Name="MarkDoneButton" Visibility="Collapsed" views:ButtonGlyph.Shape="Tick" FontSize="20" FontWeight="Bold" MinWidth="60" Padding="12,2" Margin="0,0,8,0"
                         Click="MarkDone_Click" Background="#FF2E7D32" Foreground="White" BorderBrush="#FF1B5E20"
                         ToolTip="Mark the task as done. Saves any changes first."/>
                 <!-- Switches this window between the full form and the short one (project, goal, task, due, recurring, who).
