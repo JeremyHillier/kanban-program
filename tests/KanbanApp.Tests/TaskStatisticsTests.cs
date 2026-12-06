@@ -215,7 +215,9 @@ public sealed class TaskStatisticsTests(WpfDispatcherFixture wpf) : IDisposable
         var result = ReportRunner.BuildStatistics(board, view, DateTime.Today);
 
         Assert.Equal((2, 1, 1, 1, 1), (result.Summary.Added, result.Summary.Finished, result.Summary.FinishedOnTime, result.Summary.OpenNow, result.Summary.OverdueNow));
-        Assert.Empty(result.ColumnTimes); // added and finished within the same second here: no time in any column
+        // Added and finished at once: no real time in any column. History is stamped to the second, so when the clock
+        // ticks between the two, To Do gets that one second and nothing more.
+        Assert.All(result.ColumnTimes, c => Assert.True(c.LongestDays * 86400 <= 2, $"{c.Column}: {c.LongestDays * 86400:0} seconds"));
 
         var document = ReportRunner.BuildDocument(board, view, DateTime.Today);
         Assert.True(document.Pages.Count >= 1);
