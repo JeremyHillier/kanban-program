@@ -11,7 +11,8 @@
         Title="{Binding WindowTitle}" Width="1700" Height="900" MinWidth="900" MinHeight="600"
         Icon="Assets/app.ico"
         Background="{DynamicResource WindowBackgroundBrush}"
-        PreviewKeyDown="MainWindow_PreviewKeyDown">
+        PreviewKeyDown="MainWindow_PreviewKeyDown"
+        AllowDrop="True" PreviewDragOver="Window_PreviewFileDragOver" PreviewDrop="Window_PreviewFileDrop">
     <Window.Resources>
         <!-- The board's view model for the card template, without each binding searching up the tree for the window (BindingProxy). -->
         <views:BindingProxy x:Key="Board" Data="{Binding}"/>

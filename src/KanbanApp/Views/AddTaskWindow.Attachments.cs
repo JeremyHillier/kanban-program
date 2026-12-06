@@ -183,6 +183,20 @@ public partial class AddTaskWindow
 
         if (OutlookDragDropHelper.ReadDroppedFiles(this, e.Data, _viewModel.AttachmentsDir) is not { } files) return;
 
+        AddDroppedRows(files);
+    }
+
+    // Files dropped on the board outside a card, for a new task (MainWindow.FileDrop): attached as if dropped here. The
+    // window changes to the full view, where attachments are listed; the Main tab stays in front for the task itself.
+    public void AttachDroppedFiles(IEnumerable<(string FilePath, string DisplayName, bool WasSaved)> files)
+    {
+        if (_simplified) ApplyViewMode(false);
+        AddDroppedRows(files);
+    }
+
+    // A copy the app made is removed again on close if the task is not saved (OnClosed).
+    private void AddDroppedRows(IEnumerable<(string FilePath, string DisplayName, bool WasSaved)> files)
+    {
         foreach (var file in files)
         {
             if (file.WasSaved)

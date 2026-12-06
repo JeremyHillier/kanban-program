@@ -10,6 +10,7 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 
 > - New: Choose the button colours in Settings. Colourful keeps each button its own colour; Blue, Slate, Green, Beige, Grey and Plum use shades of one colour for every button.
 > - New: The buttons change as you choose, so you can see each choice before saving it. Close and Delete stay red in every choice, and only the buttons change.
+> - New: Drop a file, or an email or attachment from Outlook, anywhere on the board outside a task card to add a new task with it attached. The program asks first, and the New Task window can still be cancelled.
 > - Improved: The Privacy Note now mentions that your button colour choice is kept in the small settings file on your computer.
 
 - Button colours are kept per PC in config.json and applied at start-up (Theming/ButtonColours). The single-colour choices are drawn solid rather than at three-quarter strength, so white text keeps a 4.5:1 contrast over either theme's panel.

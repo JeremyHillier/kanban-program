@@ -23,7 +23,8 @@ public partial class MainWindow
         e.Handled = true;
     }
 
-    private void OpenAddTaskDialog(MainViewModel viewModel, ColumnViewModel? initialColumn, KanbanApp.Models.TaskTemplate? template = null, LaneViewModel? lane = null)
+    private void OpenAddTaskDialog(MainViewModel viewModel, ColumnViewModel? initialColumn, KanbanApp.Models.TaskTemplate? template = null, LaneViewModel? lane = null,
+        IReadOnlyList<(string FilePath, string DisplayName, bool WasSaved)>? droppedFiles = null)
     {
         var dialog = new AddTaskWindow(viewModel) { Owner = this };
         if (initialColumn is not null) dialog.PreselectColumn(initialColumn);
@@ -34,6 +35,7 @@ public partial class MainWindow
             else if (lane.Mode == SwimlaneMode.Goal) dialog.PreselectPlan(null, viewModel.Goals.FirstOrDefault(g => g.Id == laneId));
         }
         if (template is not null) dialog.StartFromTemplate(template);
+        if (droppedFiles is not null) dialog.AttachDroppedFiles(droppedFiles); // files dropped on the board (MainWindow.FileDrop)
 
         if (dialog.ShowDialog() == true) dialog.AddTo(viewModel);
     }
