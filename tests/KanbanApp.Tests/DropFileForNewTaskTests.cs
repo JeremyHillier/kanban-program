@@ -67,6 +67,31 @@ public sealed class DropFileForNewTaskTests(WpfDispatcherFixture wpf) : IDisposa
     }
 
     [Fact]
+    public void AnEmail_GivesItsSubject_AndAnyOtherFileItsName()
+    {
+        var email = _temp.File("Quote for the deck.msg");
+        OutlookDragDropHelper.WriteMsgWithAttachments(email, [], subject: "RE: Quote for the deck: v2");
+        var noSubject = _temp.File("Lunch.msg");
+        OutlookDragDropHelper.WriteMsgWithAttachments(noSubject, []);
+
+        Assert.Equal("RE: Quote for the deck: v2", OutlookDragDropHelper.ReadMsgSubject(email));
+        Assert.Null(OutlookDragDropHelper.ReadMsgSubject(noSubject));
+        Assert.Equal("Quote for the deck: v2", DroppedFiles.TaskName(email, "Quote for the deck.msg"));
+        Assert.Equal("Lunch", DroppedFiles.TaskName(noSubject, "Lunch.msg"));
+        Assert.Equal("drawing", DroppedFiles.TaskName(_temp.File("drawing.pdf"), "drawing.pdf"));
+    }
+
+    [Theory]
+    [InlineData("RE: FW: Quote for the deck", "Quote for the deck")]
+    [InlineData("Fwd:  re: Invoice 42", "Invoice 42")]
+    [InlineData("Read me first", "Read me first")]
+    [InlineData("  Return the parts ", "Return the parts")]
+    public void ReplyAndForwardPrefixes_AreTakenOff(string subject, string expected)
+    {
+        Assert.Equal(expected, DroppedFiles.WithoutReplyPrefixes(subject));
+    }
+
+    [Fact]
     public void TheNewTaskWindow_AttachesTheFiles_InTheFullView() => wpf.Run(() =>
     {
         var board = OpenBoard();
@@ -80,6 +105,7 @@ public sealed class DropFileForNewTaskTests(WpfDispatcherFixture wpf) : IDisposa
         window.AttachDroppedFiles([(first, "Quote from Acme.msg", true), (second, "drawing.pdf", true)]);
 
         Assert.Equal(2, window.AttachmentsPanel.Children.Count);
+        Assert.Equal("Quote from Acme", window.DetailsTextBox.Text); // not a real email, so its name
         Assert.Equal("Simple View", window.ViewModeButton.Content); // switched to the full view, which lists attachments
         Assert.Same(window.MainTab, window.TaskTabs.SelectedItem);
     });

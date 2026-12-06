@@ -188,10 +188,18 @@ public partial class AddTaskWindow
 
     // Files dropped on the board outside a card, for a new task (MainWindow.FileDrop): attached as if dropped here. The
     // window changes to the full view, where attachments are listed; the Main tab stays in front for the task itself.
+    // The task starts with the first file's email subject or name (DroppedFiles.TaskName), ready to change. The opening
+    // state is taken on Loaded, after this, so cancelling straight away asks nothing.
     public void AttachDroppedFiles(IEnumerable<(string FilePath, string DisplayName, bool WasSaved)> files)
     {
+        var dropped = files.ToList();
         if (_simplified) ApplyViewMode(false);
-        AddDroppedRows(files);
+        if (dropped.Count > 0 && string.IsNullOrWhiteSpace(DetailsTextBox.Text))
+        {
+            DetailsTextBox.Text = DroppedFiles.TaskName(dropped[0].FilePath, dropped[0].DisplayName);
+            DetailsTextBox.CaretIndex = DetailsTextBox.Text.Length;
+        }
+        AddDroppedRows(dropped);
     }
 
     // A copy the app made is removed again on close if the task is not saved (OnClosed).

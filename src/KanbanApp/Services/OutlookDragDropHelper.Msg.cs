@@ -72,6 +72,30 @@ public static partial class OutlookDragDropHelper
         return results;
     }
 
+    // The subject of an Outlook .msg (MAPI property 0037), or null if the file is not one or has none.
+    public static string? ReadMsgSubject(string msgPath)
+    {
+        IStorage message;
+        try
+        {
+            NativeMethods.StgOpenStorage(msgPath, null, StgmRead | StgmShareDenyWrite, IntPtr.Zero, 0, out message);
+        }
+        catch (COMException)
+        {
+            return null;
+        }
+
+        try
+        {
+            var subject = ReadStringProperty(message, "0037")?.Trim();
+            return string.IsNullOrEmpty(subject) ? null : subject;
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(message);
+        }
+    }
+
     // Unicode (001F) messages are the norm; an ANSI (001E) one is read in the local code page.
     private static string? ReadStringProperty(IStorage storage, string propertyId)
     {
@@ -108,11 +132,12 @@ public static partial class OutlookDragDropHelper
 
     // Writes a minimal .msg with the given attachments - the same layout the reader above expects.
     // For the tests, which can't drag anything out of Outlook.
-    internal static void WriteMsgWithAttachments(string path, IEnumerable<(string Name, byte[] Bytes)> attachments)
+    internal static void WriteMsgWithAttachments(string path, IEnumerable<(string Name, byte[] Bytes)> attachments, string? subject = null)
     {
         NativeMethods.StgCreateDocfile(path, StgmCreate | StgmReadWrite | StgmShareExclusive, 0, out var message);
         try
         {
+            if (subject is not null) WriteStream(message, "__substg1.0_0037001F", Encoding.Unicode.GetBytes(subject));
             var i = 0;
             foreach (var (name, bytes) in attachments)
             {

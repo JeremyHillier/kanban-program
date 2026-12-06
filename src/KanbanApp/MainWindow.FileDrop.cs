@@ -14,6 +14,17 @@ namespace KanbanApp;
 // as it does any file it took in and did not save.
 public partial class MainWindow
 {
+    // A file dragged over any part of the board that shows brings the whole board to the front, so the drop can land
+    // where it is meant to. At most once every two seconds: the event comes again for every part the mouse crosses.
+    private DateTime _lastDragRaise;
+
+    private void Window_PreviewFileDragEnter(object sender, DragEventArgs e)
+    {
+        if (!OutlookDragDropHelper.HasDroppableFiles(e.Data) || IsActive || DateTime.Now - _lastDragRaise < TimeSpan.FromSeconds(2)) return;
+        _lastDragRaise = DateTime.Now;
+        BringToFront();
+    }
+
     private void Window_PreviewFileDragOver(object sender, DragEventArgs e)
     {
         if (!TakesFileDrop(e)) return;
@@ -45,6 +56,7 @@ public partial class MainWindow
 
     private void OfferTaskForDroppedFiles(MainViewModel viewModel, List<(string FilePath, string DisplayName, bool WasSaved)> files)
     {
+        BringToFront(); // the program the file came from may still be in front
         var question = DroppedFiles.Question(files.Select(f => f.DisplayName).ToList());
         if (Dialogs.Confirm(this, DialogMessage.Ask("Add a Task?", question, "Add Task")))
         {
