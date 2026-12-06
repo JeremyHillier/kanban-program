@@ -54,6 +54,11 @@
                 <local:BulletItem Text="Drop a file or an Outlook email anywhere on the board, outside a card, to add a new task with it attached. You are asked first."/>
                 <local:BulletItem Text="The new task is named after the email's subject, or the file's name. Change it before saving if you like."/>
                 <local:BulletItem Text="Dragging a file over the board brings it to the front. If the board is hidden, hold the file over its taskbar button for a moment first."/>
+                <local:BulletItem Text="In classic Outlook, the Add to Kanban button starts a new task from the selected email. The email is attached and the task is named after its subject."/>
+                <local:BulletItem Text="The button is on the Home tab, on the right-click menu of one or several emails, and on an email opened in its own window. Several emails make one task."/>
+                <local:BulletItem Text="The New Task window opens at once, with no question first. You can still cancel there."/>
+                <local:BulletItem Text="It works with classic Outlook only, not the new Outlook. Setup's check box for Outlook adds it."/>
+                <local:BulletItem Text="To remove it, run Setup again with the Outlook box unticked, or switch it off in Outlook's COM Add-ins list."/>
                 <local:BulletItem Text="Each move button shows a letter from its column's name. The tick is always Done."/>
                 <local:BulletItem Text="A column you add has no move button. Drag a card to it, or use Move To on the card's right-click menu."/>
 
@@ -335,6 +340,8 @@
                 <local:BulletItem Text="The original file is left untouched."/>
                 <local:BulletItem Text="Drag a file from Explorer, Outlook or an email onto a card or the attachments area."/>
                 <local:BulletItem Text="Dropped anywhere else on the board, a file offers a new task with it attached. Add Task opens New Task, where you can still cancel."/>
+                <local:BulletItem Text="In classic Outlook, the Add to Kanban button starts a new task with the selected email attached. The board topic has the details."/>
+                <local:BulletItem Text="The button saves a copy of the email on this computer only, to attach it. Nothing is sent anywhere."/>
                 <local:BulletItem Text="In the task window a file can be dropped anywhere outside the boxes you type in; it is attached and the Secondary tab shows it."/>
                 <local:BulletItem Text="Paste Screenshot attaches the picture on the clipboard."/>
                 <local:BulletItem Text="Click a thumbnail or file name to open it."/>

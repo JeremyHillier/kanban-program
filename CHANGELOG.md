@@ -6,6 +6,13 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > stay in 0.x while the app is still under active development; the next release after 1.2.0 was
 > renumbered 0.7.0 and versioning has continued from there.
 
+## 0.184.0 — 2026-12-06
+
+> - New: An Add to Kanban button in classic Outlook starts a new task from the selected email, with the email attached and the task named after its subject.
+> - New: The button is on the Home tab of the mail view, on the right-click menu of one or several emails, and on an email opened in its own window. Several emails make one task, with all of them attached.
+> - New: Setup offers the button in a check box that is ticked by default. It works with classic Outlook only, not the new Outlook.
+> - Improved: The Privacy Note now says that the button saves a copy of the selected email on your computer to attach it to the task, and that nothing is sent anywhere.
+
 ## 0.183.0 — 2026-12-05
 
 > - New: Choose the button colours in Settings. Colourful keeps each button its own colour; Blue, Slate, Green, Beige, Grey and Plum use shades of one colour for every button.

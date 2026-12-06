@@ -1,7 +1,7 @@
 KANBAN TASK BOARD
 PRIVACY NOTE
 
-Last updated: December 5, 2026
+Last updated: December 6, 2026
 
 The short version: everything you put into Kanban Task Board stays on your own computer. We never see it.
 
@@ -29,6 +29,8 @@ THINGS THAT HAPPEN ONLY WHEN YOU ASK
 Emailing a task or a report. When you choose to email a task, or a report as a PDF, the program hands the message to your own email program (such as Outlook). You see the message before it goes, and it is sent from your own email account. It never passes through us.
 
 Reporting a problem. The Report a Problem button prepares an email to our support address with the program's error log attached. The log records technical details of errors: the date and time, the program's version and the technical description of what went wrong. It may include the names of files or folders on your computer. You can read the message and the attachment before sending, and nothing is sent unless you press Send. We use what you send only to investigate the problem and reply to you.
+
+Adding an email to a task from Outlook. If you install the Add to Kanban button for classic Outlook, clicking it saves a copy of the selected email in a temporary folder on your computer and hands it to the program. The program attaches the copy to a new task, in the Attachments folder beside your task file, and deletes the temporary copy. The button sends nothing to us or to anyone else.
 
 Opening a website. If you add a web address to a task and click Open, the address opens in your own web browser.
 
