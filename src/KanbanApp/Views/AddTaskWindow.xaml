@@ -233,7 +233,7 @@
                 <TextBlock Text="Task" Style="{StaticResource FieldLabelStyle}"/>
                 <TextBox x:Name="DetailsTextBox" Height="54" Padding="6" MaxLength="255"
                           TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
-                          SpellCheck.IsEnabled="True" Language="en-CA"
+                          Language="en-CA"
                           Style="{StaticResource HoverTextBoxStyle}"
                           Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
                 <Thumb Style="{StaticResource ResizeGripStyle}" DragDelta="TaskGrip_DragDelta" DragCompleted="Grip_DragCompleted"

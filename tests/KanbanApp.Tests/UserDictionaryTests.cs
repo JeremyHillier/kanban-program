@@ -94,7 +94,7 @@ public sealed class UserDictionaryTests(WpfDispatcherFixture wpf) : IDisposable
         Assert.Equal([american], System.Windows.Controls.SpellCheck.GetCustomDictionaries(box).Cast<Uri>());
 
         dictionary.Set("zorbulax");                                             // a word added later reaches the box
-        Assert.Equal([american, new Uri(dictionary.FilePath)], System.Windows.Controls.SpellCheck.GetCustomDictionaries(box).Cast<Uri>());
+        Assert.Equal([new Uri(dictionary.CombinedPath([american]))], System.Windows.Controls.SpellCheck.GetCustomDictionaries(box).Cast<Uri>()); // one file with both
 
         dictionary.Set("");                                                     // all taken out again
         Assert.Equal([american], System.Windows.Controls.SpellCheck.GetCustomDictionaries(box).Cast<Uri>());

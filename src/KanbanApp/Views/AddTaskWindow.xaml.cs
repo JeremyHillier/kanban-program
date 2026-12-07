@@ -118,6 +118,11 @@ public partial class AddTaskWindow : Window
         // The user's own words come with the American spellings: Add to Dictionary on a flagged word's menu.
         viewModel.Dictionary.Attach(DetailsTextBox, americanVariantsDictionary);
         viewModel.Dictionary.AttachRich(NotesEditor.TextBox, americanVariantsDictionary);
+        // Spell check starts just after the window is drawn (StartSpellCheck), not while it is built: Windows takes
+        // about 0.2 s to set up each checked box, which made the window slow to appear. The lists above are attached
+        // while it is off, which costs nothing, and an edited task's notes are filled in before it starts, so the
+        // Notes box is set up once rather than twice.
+        ContentRendered += (_, _) => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, StartSpellCheck);
 
         var fixTaskEnd = AutoCorrectBox.Attach(DetailsTextBox, () => viewModel.AutoCorrectEnabled, () => viewModel.AutoCorrectOwn);
         var fixNotesEnd = AutoCorrectBox.AttachRich(NotesEditor.TextBox, () => viewModel.AutoCorrectEnabled, () => viewModel.AutoCorrectOwn);
@@ -144,6 +149,13 @@ public partial class AddTaskWindow : Window
         ProjectComboBox.Focus();
 
         Loaded += (_, _) => _openingSignature = BuildSignature();
+    }
+
+    // The Task and Notes boxes; each sub-task's starts when it is first clicked into (AddSubTaskRow).
+    internal void StartSpellCheck()
+    {
+        SpellCheck.SetIsEnabled(DetailsTextBox, true);
+        SpellCheck.SetIsEnabled(NotesEditor.TextBox, true);
     }
 
     // Everything the form would save, rendered as one comparable string. Built from the same

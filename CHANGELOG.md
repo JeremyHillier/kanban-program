@@ -11,6 +11,8 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - Improved: Help explains that running Setup with the Outlook box unticked removes the Add to Kanban button for good. Switching it off in Outlook lasts only until the next update.
 > - Improved: Help says that in the new Outlook, you drag the email onto the board to start a task from it.
 > - Fixed: The plus, minus, cross and tick marks on small buttons now sit exactly in the middle of their buttons. Before, they sat a little low, most of all the tick on the green Done button. This covers the New Task and Edit Task windows, the Done button on task cards, and clearing a project's or goal's dates.
+> - Improved: The New Task and Edit Task windows open much faster, most of all for a task with sub-tasks.
+> - Improved: Spelling is now checked a moment after the window appears, and in a sub-task once you click into it.
 
 ## 0.184.0 — 2026-12-06
 

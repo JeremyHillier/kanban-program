@@ -145,12 +145,66 @@ public sealed partial class UserDictionary
 
     // The box's dictionaries, in order: its own, then the user's words. The user's file is left out while
     // there are no words (or it could not be written), so WPF is never handed an empty or missing file.
+    // A box with a list of its own and the user's words is given one file holding both (CombinedPath): Windows
+    // takes about 0.2 s to set up each list of each box whenever spell check starts, so two lists made the
+    // task window slow to open. If that file cannot be written, the box is given the lists one by one.
     private void Apply(TextBoxBase box, Uri[] others)
     {
         var dictionaries = SpellCheck.GetCustomDictionaries(box);
         dictionaries.Clear();
+        var withWords = _words.Count > 0 && File.Exists(FilePath);
+        if (others.Length > 0 && withWords && WriteCombined(others) is { } combined)
+        {
+            dictionaries.Add(new Uri(combined));
+            return;
+        }
         foreach (var other in others) dictionaries.Add(other);
-        if (_words.Count > 0 && File.Exists(FilePath)) dictionaries.Add(new Uri(FilePath));
+        if (withWords) dictionaries.Add(new Uri(FilePath));
+    }
+
+    // One fixed name for each set of lists (UserDictionary+AmericanSpellingVariants.lex), so rewriting it and
+    // giving it to the boxes again makes WPF read it again, as with FilePath.
+    internal string CombinedPath(Uri[] others) =>
+        Path.Combine(_folder, "UserDictionary+" + string.Join("+", others.Select(o => Path.GetFileNameWithoutExtension(o.LocalPath))) + ".lex");
+
+    // The words of a box's own list (a file, or a resource in the app), read once a session. Comment and
+    // language lines (#) are left out, so the combined file applies to every language, as the user's does.
+    private static readonly Dictionary<Uri, string[]> OwnListWords = [];
+
+    private static string[] WordsOf(Uri list)
+    {
+        if (OwnListWords.TryGetValue(list, out var known)) return known;
+
+        string text;
+        if (list.IsFile) text = File.ReadAllText(list.LocalPath);
+        else
+        {
+            using var reader = new StreamReader(Application.GetResourceStream(list)!.Stream);
+            text = reader.ReadToEnd();
+        }
+        var words = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(line => !line.StartsWith('#')).ToArray();
+        OwnListWords[list] = words;
+        return words;
+    }
+
+    // Writes (only when it has changed) the file holding the box's own lists and the user's words. Null if a
+    // list cannot be read or the file cannot be written.
+    private string? WriteCombined(Uri[] others)
+    {
+        try
+        {
+            var path = CombinedPath(others);
+            var lines = others.SelectMany(WordsOf).Concat(FileLines(_words)).Distinct(StringComparer.Ordinal);
+            var text = string.Join("\r\n", lines) + "\r\n";
+            if (!File.Exists(path) || File.ReadAllText(path) != text)
+                File.WriteAllText(path, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            return path;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     // WPF reads a dictionary when spell check starts, so each live box is given the list again and

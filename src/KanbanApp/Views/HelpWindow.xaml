@@ -228,6 +228,7 @@
                 <local:BulletItem Text="Spell check accepts Canadian and American spellings."/>
                 <local:BulletItem Text="Right-click a flagged word for suggestions, Ignore All, or Add to Dictionary."/>
                 <local:BulletItem Text="Ignore All lasts only while that box is open. Add to Dictionary is kept for good."/>
+                <local:BulletItem Text="Spelling is checked a moment after a task window opens, and in a sub-task once you click into it."/>
                 <local:BulletItem Text="Your words are in Settings, General tab, one per line. Take one out to have it flagged again."/>
                 <local:BulletItem Text="They are kept in the task file, so every PC using it has them."/>
                 <local:BulletItem Text="A word added in lower case is accepted in any capitals; one with a capital only as written."/>
@@ -796,7 +797,7 @@
                 <TextBlock Text="On this PC only, in %LOCALAPPDATA%\KanbanApp" Style="{StaticResource HelpSubHeaderStyle}"/>
                 <local:BulletItem Text="config.json: which task file is open and which opens at startup, the task files on the list with their names, where templates are, and the button colours. About shows its location."/>
                 <local:BulletItem Text="Templates: your task-file templates, in a Templates folder here unless you chose another in Manage Task Files."/>
-                <local:BulletItem Text="UserDictionary.lex and UserDictionary.words: your spelling dictionary, for the spell checker on this PC."/>
+                <local:BulletItem Text="UserDictionary.lex, UserDictionary+AmericanSpellingVariants.lex and UserDictionary.words: your spelling dictionary, for the spell checker on this PC."/>
                 <local:BulletItem Text="Start when Windows starts adds an entry to your Windows startup list. It is not a file."/>
                 <local:BulletItem Text="Windows is told, for your sign-in only, that links to tasks and .kanbantask files open this app. Uninstalling removes both."/>
                 <TextBlock Text="Folders you choose" Style="{StaticResource HelpSubHeaderStyle}"/>

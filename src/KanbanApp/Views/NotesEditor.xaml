@@ -69,7 +69,7 @@
         </WrapPanel>
 
         <RichTextBox x:Name="Box" Height="150" Padding="4" AcceptsReturn="True" AcceptsTab="True" VerticalScrollBarVisibility="Auto"
-                     SpellCheck.IsEnabled="True" Language="en-CA" SelectionChanged="Box_SelectionChanged" PreviewKeyDown="Box_PreviewKeyDown"
+                     Language="en-CA" SelectionChanged="Box_SelectionChanged" PreviewKeyDown="Box_PreviewKeyDown"
                      Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
                      BorderBrush="{DynamicResource CardBorderBrush}"/>
     </DockPanel>

@@ -71,12 +71,19 @@ public partial class AddTaskWindow
             Style = (Style)FindResource("HoverTextBoxStyle"),
             Background = (Brush)FindResource("InputBackgroundBrush"),
             Foreground = (Brush)FindResource("PrimaryTextBrush"),
-            // Matches the Task and Notes fields' SpellCheck.IsEnabled="True" Language="en-US".
             // Set here rather than in XAML because these rows are built in code, one per sub-task.
             Language = System.Windows.Markup.XmlLanguage.GetLanguage("en-US")
         };
-        SpellCheck.SetIsEnabled(textBox, true);
+        // Spell check starts when the row is first clicked into, not when the window opens: Windows takes about
+        // 0.2 s to set up each checked box, so a task with many sub-tasks opened slowly. The list and the right-click
+        // menu are attached now, which costs nothing while it is off.
         _viewModel.Dictionary.Attach(textBox);
+        void StartSpellCheck(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
+        {
+            textBox.GotKeyboardFocus -= StartSpellCheck;
+            SpellCheck.SetIsEnabled(textBox, true);
+        }
+        textBox.GotKeyboardFocus += StartSpellCheck;
         Grid.SetColumn(textBox, 2);
 
         var deleteButton = new Button
