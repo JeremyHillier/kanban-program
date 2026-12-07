@@ -95,17 +95,18 @@ WelcomeLabel1=Welcome to the [name]{#BetaSuffix} Setup Wizard
 FinishedHeadingLabel=Completing the [name]{#BetaSuffix} Setup Wizard
 #endif
 
-; Classic Outlook only (the new Outlook cannot load this kind of add-in). Ticked the first time; after that Setup remembers the
-; choice, and running it again with the box unticked takes the button away (CurStepChanged below).
-[Tasks]
-Name: "outlookaddin"; Description: "Add an Add to Kanban button to Outlook (classic Outlook)"; GroupDescription: "Outlook:"; Flags: checkedonce
+; The Add to Kanban button for classic Outlook (the new Outlook cannot load this kind of add-in) is chosen with an ordinary
+; check box on Setup's Outlook page, ticked every time Setup runs (OutlookCheck in [Code]); the entries below use
+; Check: WantOutlookButton. Not a [Tasks] entry: Inno Setup's task list draws its check box clipped at 150% display scaling,
+; and it remembered an unticked box from an earlier run. Running Setup with the box unticked takes the button away
+; (CurStepChanged below).
 
 [Files]
 Source: "..\publish\{#Channel}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 ; In a folder named for this build, so an update never has to close Outlook: Outlook keeps the DLL it has loaded locked, the
 ; registry simply points at the new folder, and the old one is removed at a later install. The folder name holds a hash of
 ; the file, so a file already there is this very file and is left alone, locked or not.
-Source: "..\publish\{#Channel}\OutlookAddIn\{#AddInAssembly}.dll"; DestDir: "{app}\OutlookAddIn\{#AddInFolder}"; Flags: ignoreversion onlyifdoesntexist uninsrestartdelete; Tasks: outlookaddin
+Source: "..\publish\{#Channel}\OutlookAddIn\{#AddInAssembly}.dll"; DestDir: "{app}\OutlookAddIn\{#AddInFolder}"; Flags: ignoreversion onlyifdoesntexist uninsrestartdelete; Check: WantOutlookButton
 ; The release notes, rendered from CHANGELOG.md by render-whats-new.ps1 during the build. Carried
 ; inside the setup and read by [Code] below; never installed.
 Source: "Output\WhatsNew.txt"; Flags: dontcopy
@@ -136,30 +137,30 @@ Root: HKCU; Subkey: "Software\Classes\{#FileProgId}\shell\open\command"; ValueTy
 ; mscoree.dll, which finds the class by the name and the CodeBase written here. The class keys go in both registry views so
 ; 32-bit Outlook finds them as well as 64-bit. Every key is removed on uninstall; if Outlook holds the DLL, the file goes at
 ; the next install or restart, and uninstalling never fails over it.
-Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
-Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\ProgId"; ValueType: string; ValueData: "{#AddInProgId}"; Tasks: outlookaddin
-Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueData: "mscoree.dll"; Tasks: outlookaddin
-Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Tasks: outlookaddin
-Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Class"; ValueData: "{#AddInClass}"; Tasks: outlookaddin
-Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Assembly"; ValueData: "{#AddInAssembly}, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"; Tasks: outlookaddin
-Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "RuntimeVersion"; ValueData: "v4.0.30319"; Tasks: outlookaddin
-Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "CodeBase"; ValueData: "{code:AddInCodeBase}"; Tasks: outlookaddin
-Root: HKCU64; Subkey: "Software\Classes\{#AddInProgId}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
-Root: HKCU64; Subkey: "Software\Classes\{#AddInProgId}\CLSID"; ValueType: string; ValueData: "{{{#AddInClsid}}"; Tasks: outlookaddin
-Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
-Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\ProgId"; ValueType: string; ValueData: "{#AddInProgId}"; Flags:; Tasks: outlookaddin
-Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueData: "mscoree.dll"; Flags:; Tasks: outlookaddin
-Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Flags:; Tasks: outlookaddin
-Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Class"; ValueData: "{#AddInClass}"; Flags:; Tasks: outlookaddin
-Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Assembly"; ValueData: "{#AddInAssembly}, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"; Flags:; Tasks: outlookaddin
-Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "RuntimeVersion"; ValueData: "v4.0.30319"; Flags:; Tasks: outlookaddin
-Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "CodeBase"; ValueData: "{code:AddInCodeBase}"; Flags:; Tasks: outlookaddin
-Root: HKCU32; Subkey: "Software\Classes\{#AddInProgId}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
-Root: HKCU32; Subkey: "Software\Classes\{#AddInProgId}\CLSID"; ValueType: string; ValueData: "{{{#AddInClsid}}"; Flags:; Tasks: outlookaddin
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Check: WantOutlookButton
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\ProgId"; ValueType: string; ValueData: "{#AddInProgId}"; Check: WantOutlookButton
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueData: "mscoree.dll"; Check: WantOutlookButton
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Check: WantOutlookButton
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Class"; ValueData: "{#AddInClass}"; Check: WantOutlookButton
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Assembly"; ValueData: "{#AddInAssembly}, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"; Check: WantOutlookButton
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "RuntimeVersion"; ValueData: "v4.0.30319"; Check: WantOutlookButton
+Root: HKCU64; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "CodeBase"; ValueData: "{code:AddInCodeBase}"; Check: WantOutlookButton
+Root: HKCU64; Subkey: "Software\Classes\{#AddInProgId}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Check: WantOutlookButton
+Root: HKCU64; Subkey: "Software\Classes\{#AddInProgId}\CLSID"; ValueType: string; ValueData: "{{{#AddInClsid}}"; Check: WantOutlookButton
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Check: WantOutlookButton
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\ProgId"; ValueType: string; ValueData: "{#AddInProgId}"; Flags:; Check: WantOutlookButton
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueData: "mscoree.dll"; Flags:; Check: WantOutlookButton
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Flags:; Check: WantOutlookButton
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Class"; ValueData: "{#AddInClass}"; Flags:; Check: WantOutlookButton
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "Assembly"; ValueData: "{#AddInAssembly}, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"; Flags:; Check: WantOutlookButton
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "RuntimeVersion"; ValueData: "v4.0.30319"; Flags:; Check: WantOutlookButton
+Root: HKCU32; Subkey: "Software\Classes\CLSID\{{{#AddInClsid}}\InprocServer32"; ValueType: string; ValueName: "CodeBase"; ValueData: "{code:AddInCodeBase}"; Flags:; Check: WantOutlookButton
+Root: HKCU32; Subkey: "Software\Classes\{#AddInProgId}"; ValueType: string; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Check: WantOutlookButton
+Root: HKCU32; Subkey: "Software\Classes\{#AddInProgId}\CLSID"; ValueType: string; ValueData: "{{{#AddInClsid}}"; Flags:; Check: WantOutlookButton
 ; Outlook's own list of add-ins: LoadBehavior 3 loads it each time Outlook starts. Shared by 32-bit and 64-bit Outlook.
-Root: HKCU; Subkey: "Software\Microsoft\Office\Outlook\Addins\{#AddInProgId}"; ValueType: string; ValueName: "FriendlyName"; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Microsoft\Office\Outlook\Addins\{#AddInProgId}"; ValueType: string; ValueName: "Description"; ValueData: "Starts a new {#MyAppName} task from the selected email. The email is saved on this computer only; nothing is sent anywhere."; Tasks: outlookaddin
-Root: HKCU; Subkey: "Software\Microsoft\Office\Outlook\Addins\{#AddInProgId}"; ValueType: dword; ValueName: "LoadBehavior"; ValueData: "3"; Tasks: outlookaddin
+Root: HKCU; Subkey: "Software\Microsoft\Office\Outlook\Addins\{#AddInProgId}"; ValueType: string; ValueName: "FriendlyName"; ValueData: "{#AddInLabel}"; Flags: uninsdeletekey; Check: WantOutlookButton
+Root: HKCU; Subkey: "Software\Microsoft\Office\Outlook\Addins\{#AddInProgId}"; ValueType: string; ValueName: "Description"; ValueData: "Starts a new {#MyAppName} task from the selected email. The email is saved on this computer only; nothing is sent anywhere."; Check: WantOutlookButton
+Root: HKCU; Subkey: "Software\Microsoft\Office\Outlook\Addins\{#AddInProgId}"; ValueType: dword; ValueName: "LoadBehavior"; ValueData: "3"; Check: WantOutlookButton
 
 ; Older add-in folders that Outlook still held when they were replaced, and the whole folder on uninstall.
 [UninstallDelete]
@@ -176,6 +177,8 @@ Filename: "{app}\{#MyAppExeName}"; Parameters: "--seed-data-folder ""{code:GetDa
 var
   DataDirPage: TInputDirWizardPage;
   LaunchCheck: TNewCheckBox;
+  OutlookPage: TWizardPage;
+  OutlookCheck: TNewCheckBox;
   PreviousVersion: String;
   IsUpdate: Boolean;
 
@@ -251,6 +254,36 @@ begin
 #endif
 end;
 
+{ The Outlook page: what the button does, and the box, ticked every time Setup runs. An ordinary check box, as the
+  Finished page's Start box is, so it lines up at every display scaling. }
+procedure CreateOutlookPage;
+var
+  Info: TNewStaticText;
+begin
+  OutlookPage := CreateCustomPage(DataDirPage.ID, 'Outlook', 'Add a button to classic Outlook?');
+
+  Info := TNewStaticText.Create(OutlookPage);
+  Info.Parent := OutlookPage.Surface;
+  Info.Width := OutlookPage.SurfaceWidth;
+  Info.WordWrap := True;
+  Info.AutoSize := True;
+  Info.Caption := 'The Add to Kanban button starts a new {#MyAppName} task from the email selected in Outlook, with the email attached.' + #13#10#13#10 +
+                  'It works with classic Outlook only, not the new Outlook. The email is saved on this computer only; nothing is sent anywhere.';
+
+  OutlookCheck := TNewCheckBox.Create(OutlookPage);
+  OutlookCheck.Parent := OutlookPage.Surface;
+  OutlookCheck.Caption := '&Add an Add to Kanban button to Outlook';
+  OutlookCheck.Checked := True;
+  OutlookCheck.SetBounds(0, Info.Top + Info.Height + ScaleY(16), OutlookPage.SurfaceWidth, ScaleY(21));
+end;
+
+{ Whether to install the Outlook button: the box on the Outlook page (ticked unless unticked in this run, so a silent
+  install adds it too). }
+function WantOutlookButton(): Boolean;
+begin
+  Result := (OutlookCheck = nil) or OutlookCheck.Checked;
+end;
+
 procedure InitializeWizard;
 var
   Notes: String;
@@ -289,6 +322,8 @@ begin
     False, '');
   DataDirPage.Add('');
   DataDirPage.Values[0] := ExpandConstant('{localappdata}\{#DataFolderName}');
+
+  CreateOutlookPage;
 
   LaunchCheck := TNewCheckBox.Create(WizardForm);
   LaunchCheck.Parent := WizardForm.FinishedPage;
@@ -355,9 +390,9 @@ var
 begin
   if CurStep = ssInstall then
   begin
-    if not WizardIsTaskSelected('outlookaddin') then RemoveAddIn;
+    if not WantOutlookButton then RemoveAddIn;
   end;
-  if (CurStep = ssPostInstall) and WizardIsTaskSelected('outlookaddin') then RemoveOldAddInFolders;
+  if (CurStep = ssPostInstall) and WantOutlookButton then RemoveOldAddInFolders;
   if (CurStep = ssDone) and (not WizardSilent) and LaunchCheck.Visible and LaunchCheck.Checked then
     ExecAsOriginalUser(ExpandConstant('{app}\{#MyAppExeName}'), '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
 end;

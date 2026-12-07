@@ -161,6 +161,25 @@ public sealed class OutlookAddInLogicTests
         Assert.Contains("#define AddInClass \"KanbanOutlookAddIn.Connect\"", setup);
     }
 
+    // Setup's Outlook box is an ordinary check box on a page of its own, ticked every time Setup runs, and every add-in entry
+    // follows it. Not Inno Setup's [Tasks] list: its check box was clipped at 150% display scaling, and checkedonce kept an
+    // unticked box unticked in every later Setup.
+    [Fact]
+    public void SetupsOutlookBox_IsTickedEveryRun_AndEveryAddInEntryFollowsIt()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "KanbanApp.slnx"))) dir = dir.Parent;
+        var setup = File.ReadAllLines(Path.Combine(dir!.FullName, "installer", "KanbanTaskBoard.iss"));
+
+        Assert.DoesNotContain(setup, line => line.Trim() == "[Tasks]" || line.Contains("checkedonce") || line.Contains("WizardIsTaskSelected"));
+        Assert.Contains(setup, line => line.Trim() == "OutlookCheck.Checked := True;");
+        var addInEntries = setup.Where(line => !line.TrimStart().StartsWith(';')
+            && (line.Contains("{#AddInClsid}") || line.Contains("{#AddInProgId}") || line.Contains("{#AddInAssembly}.dll"))
+            && (line.StartsWith("Root:") || line.StartsWith("Source:"))).ToList();
+        Assert.True(addInEntries.Count >= 20, $"{addInEntries.Count} add-in entries");
+        Assert.All(addInEntries, line => Assert.Contains("Check: WantOutlookButton", line));
+    }
+
     // The add-in and the app each spell these out, since they cannot share code across .NET Framework and .NET 10.
     [Fact]
     public void TheAddInAndTheApp_AgreeOnTheNamesTheyShare()

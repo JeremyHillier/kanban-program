@@ -59,7 +59,8 @@
                 <local:BulletItem Text="The New Task window opens at once, with no question first. You can still cancel there."/>
                 <local:BulletItem Text="It works with classic Outlook only, not the new Outlook. Setup's check box for Outlook adds it."/>
                 <local:BulletItem Text="In the new Outlook, drag the email onto the board instead."/>
-                <local:BulletItem Text="To remove it for good, run Setup again with the Outlook box unticked."/>
+                <local:BulletItem Text="To remove it, run Setup again and untick the Outlook box."/>
+                <local:BulletItem Text="The box is ticked each time Setup runs, so untick it with each update to keep the button off."/>
                 <local:BulletItem Text="Switching it off in Outlook's COM Add-ins list lasts only until the next update, which turns it back on."/>
                 <local:BulletItem Text="Each move button shows a letter from its column's name. The tick is always Done."/>
                 <local:BulletItem Text="A column you add has no move button. Drag a card to it, or use Move To on the card's right-click menu."/>
