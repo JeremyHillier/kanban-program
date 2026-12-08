@@ -96,6 +96,8 @@ public partial class AddTaskWindow : Window
     {
         InitializeComponent();
         AccessKeys.Bind(this);
+        // The task's words, quietly in the title band after NEW TASK or EDIT TASK, following the Task box as it changes.
+        SetBinding(Theming.DialogBand.WordsProperty, new System.Windows.Data.Binding(nameof(TextBox.Text)) { Source = DetailsTextBox });
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key != Key.S || Keyboard.Modifiers != ModifierKeys.Control) return;

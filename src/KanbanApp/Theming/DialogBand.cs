@@ -11,7 +11,9 @@ namespace KanbanApp.Theming;
 //
 // Added around each dialog's own content when it loads, as the copyright line is, so no dialog draws a band of its own and
 // a new dialog gets one without doing anything. Title says more than the window's title where a dialog needs it ("Import
-// Tasks from Excel" on Import Tasks); Note puts a short line at the band's right, such as the version on Help.
+// Tasks from Excel" on Import Tasks); Note puts a short line at the band's right, such as the version on Help. Words puts
+// a quieter line after the title, past a thin divider: the task window shows the task's own words there. Only its first
+// line shows, trimmed with "..." when it runs out of room; the whole text is the tooltip. Nothing shows while it is blank.
 public static class DialogBand
 {
     public static readonly DependencyProperty TitleProperty =
@@ -26,6 +28,12 @@ public static class DialogBand
     public static void SetNote(DependencyObject element, string? value) => element.SetValue(NoteProperty, value);
     public static string? GetNote(DependencyObject element) => (string?)element.GetValue(NoteProperty);
 
+    public static readonly DependencyProperty WordsProperty =
+        DependencyProperty.RegisterAttached("Words", typeof(string), typeof(DialogBand), new PropertyMetadata(null));
+
+    public static void SetWords(DependencyObject element, string? value) => element.SetValue(WordsProperty, value);
+    public static string? GetWords(DependencyObject element) => (string?)element.GetValue(WordsProperty);
+
     // Set once a window has its band, so a window shown a second time is not given another.
     private static readonly DependencyProperty AddedProperty =
         DependencyProperty.RegisterAttached("Added", typeof(bool), typeof(DialogBand), new PropertyMetadata(false));
@@ -39,6 +47,9 @@ public static class DialogBand
     internal static readonly Thickness RuleThickness = new(0, 0, 0, 2);
     internal const double CornerSize = 4;
     internal const double TitleSize = 17;
+    internal const double WordsSize = 13;
+    internal static readonly Color WordsColour = Color.FromRgb(0xC3, 0xD1, 0xE3);
+    internal static readonly Color DividerColour = Color.FromRgb(0x7F, 0x98, 0xB8);
 
     public static void Register()
     {
@@ -76,6 +87,7 @@ public static class DialogBand
     {
         var title = new TextBlock
         {
+            Name = "BandTitle",
             Foreground = Brushes.White,
             FontSize = TitleSize,
             FontWeight = FontWeights.Bold,
@@ -101,9 +113,38 @@ public static class DialogBand
         note.SetBinding(TextBlock.TextProperty, new Binding { Source = window, Path = new PropertyPath(NoteProperty) });
         DockPanel.SetDock(note, Dock.Right);
 
+        // The window's words, quieter than the title: smaller, regular weight, a pale blue. They give way before the title.
+        var words = new TextBlock
+        {
+            Name = "BandWords",
+            Foreground = new SolidColorBrush(WordsColour),
+            FontSize = WordsSize,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 2, 0, 0), // sits on the title's baseline rather than its middle
+            TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+        words.SetBinding(TextBlock.TextProperty, new Binding { Source = window, Path = new PropertyPath(WordsProperty), Converter = FirstLine.Instance });
+        words.SetBinding(FrameworkElement.ToolTipProperty, new Binding { Source = window, Path = new PropertyPath(WordsProperty), Converter = WholeText.Instance });
+        words.SetBinding(UIElement.VisibilityProperty, new Binding { Source = window, Path = new PropertyPath(WordsProperty), Converter = ShownWhenAny.Instance });
+
+        var divider = new Border
+        {
+            Name = "BandDivider",
+            Width = 1,
+            Height = 14,
+            Margin = new Thickness(12, 2, 12, 0),
+            Background = new SolidColorBrush(DividerColour),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        divider.SetBinding(UIElement.VisibilityProperty, new Binding { Source = window, Path = new PropertyPath(WordsProperty), Converter = ShownWhenAny.Instance });
+        DockPanel.SetDock(title, Dock.Left);
+        DockPanel.SetDock(divider, Dock.Left);
+
         var row = new DockPanel { LastChildFill = true };
         row.Children.Add(note);
         row.Children.Add(title);
+        row.Children.Add(divider);
+        row.Children.Add(words);
 
         var band = new Border
         {
@@ -118,6 +159,39 @@ public static class DialogBand
         band.SetResourceReference(Border.BackgroundProperty, "DialogBandBrush");
         band.SetResourceReference(Border.BorderBrushProperty, "DialogBandRuleBrush");
         return band;
+    }
+
+    // A part of the band by its name (BandTitle, BandDivider, BandWords), for the tests.
+    internal static T Part<T>(Border band, string name) where T : FrameworkElement =>
+        ((DockPanel)band.Child).Children.OfType<T>().Single(e => e.Name == name);
+
+    // The first line of the words that has any text, its spaces run together: a task's text can run to several lines.
+    internal static string FirstLineOf(string? words) =>
+        (words ?? string.Empty).Split('\n').Select(line => string.Join(' ', line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)))
+            .FirstOrDefault(line => line.Length > 0) ?? string.Empty;
+
+    private sealed class FirstLine : IValueConverter
+    {
+        public static readonly FirstLine Instance = new();
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => FirstLineOf(value as string);
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+    }
+
+    // The whole text as the tooltip, or none when there is nothing to show.
+    private sealed class WholeText : IValueConverter
+    {
+        public static readonly WholeText Instance = new();
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+            value is string text && !string.IsNullOrWhiteSpace(text) ? text.Trim() : null;
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+    }
+
+    private sealed class ShownWhenAny : IValueConverter
+    {
+        public static readonly ShownWhenAny Instance = new();
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+            FirstLineOf(value as string).Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
     }
 
     // The first of the values that has any text, in capitals.

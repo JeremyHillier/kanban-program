@@ -12,6 +12,7 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - New: Right-click a column's name to hide it from the board. Its tasks are kept, still count and can still be moved to it, and the columns left share its room.
 > - New: Right-click any column's name to show a hidden column again. Each task file remembers which columns are hidden.
 > - New: When columns you added make more rows of blocks, a cross sits on each line between the rows. Drag one to make the rows above and below it taller or shorter.
+> - Improved: The New Task and Edit Task windows show the task's words in the blue band at the top, smaller and quieter than the window's name. They follow the Task box as you type.
 > - Improved: Setup's Outlook box now has a page of its own, lines up properly at every display scaling, and is ticked each time Setup runs.
 > - Improved: Help explains that running Setup with the Outlook box unticked removes the Add to Kanban button. To keep it off, untick the box with each update; switching it off in Outlook lasts only until the next update.
 > - Improved: Help says that in the new Outlook, you drag the email onto the board to start a task from it.

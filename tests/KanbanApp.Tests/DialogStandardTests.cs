@@ -5,6 +5,8 @@ using System.Windows.Media;
 using System.Xml.Linq;
 using KanbanApp.Services;
 using KanbanApp.Theming;
+using KanbanApp.ViewModels;
+using KanbanApp.Views;
 
 namespace KanbanApp.Tests;
 
@@ -160,7 +162,7 @@ public sealed class DialogBandTests(WpfDispatcherFixture wpf)
     {
         var window = new Window { Title = "Import Tasks" };
         var band = DialogBand.Build(window);
-        var title = ((DockPanel)band.Child).Children.OfType<TextBlock>().Last();
+        var title = DialogBand.Part<TextBlock>(band, "BandTitle");
 
         Assert.Equal(new Thickness(12, 12, 12, 0), band.Margin);
         Assert.Equal(new Thickness(16, 10, 16, 10), band.Padding);
@@ -174,6 +176,60 @@ public sealed class DialogBandTests(WpfDispatcherFixture wpf)
         Assert.Equal("IMPORT TASKS FROM EXCEL", title.Text);
         DialogBand.SetTitle(window, null);
         Assert.Equal("IMPORT TASKS", title.Text);
+    });
+
+    [Fact]
+    public void TheWords_ShowQuietly_AfterTheTitle_FirstLineOnly_AndHideWhenBlank() => wpf.Run(() =>
+    {
+        var window = new Window { Title = "Edit Task" };
+        var band = DialogBand.Build(window);
+        var title = DialogBand.Part<TextBlock>(band, "BandTitle");
+        var divider = DialogBand.Part<Border>(band, "BandDivider");
+        var words = DialogBand.Part<TextBlock>(band, "BandWords");
+
+        Assert.Equal(Visibility.Collapsed, words.Visibility);
+        Assert.Equal(Visibility.Collapsed, divider.Visibility);
+
+        DialogBand.SetWords(window, "  Call the bank   about the renewal\r\nConfirm the rate");
+        Assert.Equal("Call the bank about the renewal", words.Text);
+        Assert.Equal("Call the bank   about the renewal\r\nConfirm the rate", words.ToolTip);
+        Assert.Equal(Visibility.Visible, words.Visibility);
+        Assert.Equal(Visibility.Visible, divider.Visibility);
+        Assert.True(words.FontSize < title.FontSize);
+        Assert.Equal(FontWeights.Normal, words.FontWeight);
+        Assert.Equal(TextTrimming.CharacterEllipsis, words.TextTrimming);
+        Assert.Equal("EDIT TASK", title.Text);
+
+        DialogBand.SetWords(window, " \r\n ");
+        Assert.Equal(Visibility.Collapsed, words.Visibility);
+        Assert.Null(words.ToolTip);
+    });
+
+    [Theory]
+    [InlineData(null, "")]
+    [InlineData("", "")]
+    [InlineData("One line", "One line")]
+    [InlineData("\n\n  Second\tline  here \nThird", "Second line here")]
+    public void FirstLineOf_SkipsBlankLines_AndRunsSpacesTogether(string? words, string expected) =>
+        Assert.Equal(expected, DialogBand.FirstLineOf(words));
+
+    [Fact]
+    public void TheTaskWindows_PutTheTasksWords_InTheBand_AndFollowTheTaskBox() => wpf.Run(() =>
+    {
+        DropFileForNewTaskTests.EnsureAppResources();
+        using var temp = new TempFolder();
+        var board = new MainViewModel(new DatabaseService(temp.File("board.db")));
+
+        var adding = new AddTaskWindow(board);
+        Assert.True(string.IsNullOrEmpty(DialogBand.GetWords(adding)));
+        adding.DetailsTextBox.Text = "Draft the budget";
+        Assert.Equal("Draft the budget", DialogBand.GetWords(adding));
+
+        var card = board.AddCard("Order parts", board.Columns.First(), board.Projects.First(), "High", null, null, false, null, null);
+        var editing = new AddTaskWindow(board, card, board.Columns.First());
+        Assert.Equal("Order parts", DialogBand.GetWords(editing));
+        editing.DetailsTextBox.Text = "Order parts from the new supplier";
+        Assert.Equal("Order parts from the new supplier", DialogBand.GetWords(editing));
     });
 
     [Fact]
