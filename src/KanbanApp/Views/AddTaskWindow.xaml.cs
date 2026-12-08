@@ -231,7 +231,9 @@ public partial class AddTaskWindow : Window
     {
         Loaded += (_, _) =>
         {
-            ShowSecondaryTab(); // Waiting On is on the second page
+            if (_simplified) ApplyViewMode(false); // Waiting On is in the full view only
+            ShowMainTab(); // Waiting On is under Category
+            RefreshWaitingOnRow();
             WaitingOnTextBox.Focus();
             WaitingOnTextBox.SelectAll();
         };
@@ -285,6 +287,7 @@ public partial class AddTaskWindow : Window
         NotesEditor.Blocks = viewModel.RichNotesOf(cardToEdit) ?? RichNotes.FromPlainText(cardToEdit.Notes);
         WebsiteUrlTextBox.Text = cardToEdit.WebsiteUrl ?? string.Empty;
         WaitingOnTextBox.Text = cardToEdit.WaitingOn ?? string.Empty;
+        RefreshWaitingOnRow();
         ForceEditOnCompleteCheckBox.IsChecked = cardToEdit.ForceEditOnComplete;
         ShowColour(cardToEdit.Color);
         LoadRelated(cardToEdit);

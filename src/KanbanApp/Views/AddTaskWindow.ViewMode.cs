@@ -54,6 +54,7 @@ public partial class AddTaskWindow
             : "Show only project, goal, task, due date, recurring and who. Other fields keep what they hold. Settings chooses which view this window starts in.";
 
         RefreshTemplatePanel();
+        RefreshWaitingOnRow();
     }
 
     private void ViewMode_Click(object sender, RoutedEventArgs e) => ApplyViewMode(!_simplified);

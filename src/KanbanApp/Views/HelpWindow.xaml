@@ -195,7 +195,8 @@
                 <local:BulletItem Text="Double-click a card to edit it."/>
                 <local:BulletItem Text="Project is required. Everything else is optional."/>
                 <local:BulletItem Text="The task screen has two tabs. Main holds the essentials: project, goal, task, priority, category, who, dates, repeating and notes."/>
-                <local:BulletItem Text="Secondary holds the rest: edit on completion, colour, link, waiting on, flags, sub-tasks, related tasks, attachments and the custom fields you add to the task."/>
+                <local:BulletItem Text="Secondary holds the rest: edit on completion, colour, link, flags, sub-tasks, related tasks, attachments and the custom fields you add to the task."/>
+                <local:BulletItem Text="Waiting On sits under Category. It shows when the category is Waiting, or when the task already waits on something."/>
                 <local:BulletItem Text="Simple View, beside Add Task, shows only project, goal, task, due date, recurring and who."/>
                 <local:BulletItem Text="Full View brings every field back. Nothing hidden is lost or changed by switching."/>
                 <local:BulletItem Text="Settings, General tab, chooses which view the window opens in."/>
@@ -441,6 +442,7 @@
                 <TextBlock x:Name="HelpSection_WaitingOn" Text="Waiting On" Style="{StaticResource HelpSectionHeaderStyle}"/>
                 <local:BulletItem Text="Say who or what a task is held up by, such as Sam's quote."/>
                 <local:BulletItem Text="Leave it empty when nothing is holding it up."/>
+                <local:BulletItem Text="In the task window it sits under Category, and shows when the category is Waiting or the task already waits on something."/>
                 <local:BulletItem Text="The card shows it in a highlighted line. Click the line to change it."/>
                 <local:BulletItem Text="Right-click cards and choose Waiting On to set or clear it without opening them."/>
                 <local:BulletItem Text="Moving a task into Waiting asks what it is waiting on, unless it already says."/>

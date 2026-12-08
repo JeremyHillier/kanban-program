@@ -45,7 +45,7 @@
         </Style>
         <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Margin" Value="0,12,0,4"/>
+            <Setter Property="Margin" Value="0,8,0,3"/>
             <!-- One height for every label, with or without + / - buttons beside it, so the rows line up. -->
             <Setter Property="LineHeight" Value="22"/>
             <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
@@ -54,7 +54,7 @@
         <Style x:Key="FieldLabelRowStyle" TargetType="StackPanel">
             <Setter Property="Orientation" Value="Horizontal"/>
             <Setter Property="MinHeight" Value="22"/>
-            <Setter Property="Margin" Value="0,12,0,4"/>
+            <Setter Property="Margin" Value="0,8,0,3"/>
         </Style>
         <!-- The Who drop-down button: looks like the dialog's other drop-downs, open or closed,
              rather than taking the theme's bright "checked" look while its list is open. -->
@@ -165,7 +165,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TabControl x:Name="TaskTabs" Grid.Row="0" Margin="16,0,16,6" Padding="0" BorderThickness="0,0,0,1"
+            <TabControl x:Name="TaskTabs" Grid.Row="0" Margin="16,0,16,4" Padding="0" BorderThickness="0,0,0,1"
                         SelectionChanged="TaskTabs_SelectionChanged">
                 <TabItem Header="Main" x:Name="MainTab" IsSelected="True"/>
                 <TabItem Header="Secondary" x:Name="SecondaryTab"/>
@@ -175,7 +175,7 @@
             <StackPanel Margin="12,0,12,0">
                 <!-- New tasks only: start from a saved template. Choosing one fills in the fields
                      below; everything can still be changed before saving. -->
-                <Border x:Name="TemplatePanel" Margin="0,0,0,12" Padding="8,6" CornerRadius="4"
+                <Border x:Name="TemplatePanel" Margin="0,0,0,8" Padding="8,6" CornerRadius="4"
                         BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -269,7 +269,7 @@
                     <ComboBox Grid.Row="1" Grid.Column="0" x:Name="PriorityComboBox" Padding="6" Tag="FullOnly"
                               Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
                               BorderBrush="{DynamicResource CardBorderBrush}"/>
-                    <ComboBox Grid.Row="1" Grid.Column="2" x:Name="CategoryComboBox" Padding="6" Tag="FullOnly"
+                    <ComboBox Grid.Row="1" Grid.Column="2" x:Name="CategoryComboBox" Padding="6" Tag="FullOnly" SelectionChanged="CategoryComboBox_SelectionChanged"
                               DisplayMemberPath="DisplayName" SelectedIndex="0"
                               Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
                               BorderBrush="{DynamicResource CardBorderBrush}"/>
@@ -299,10 +299,33 @@
                         </Popup>
                     </Grid>
 
+                    <!-- Waiting On, under Category and as wide as Category and Who: shown when the category is Waiting, or when
+                         the task already waits on something (AddTaskWindow.WaitingOn.cs). -->
+                    <StackPanel x:Name="WaitingOnRow" Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" Visibility="Collapsed">
+                        <TextBlock Text="Waiting On" Style="{StaticResource FieldLabelStyle}"
+                                   ToolTip="Who or what is holding this task up. Leave it empty if nothing is."/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" x:Name="WaitingOnTextBox" Padding="6" MaxLength="200"
+                                     Style="{StaticResource HoverTextBoxStyle}"
+                                     ToolTip="Who or what is holding this task up, e.g. Sam's quote, or the client's sign-off. Leave it empty if nothing is. The card shows it, and the Waiting On button on the main screen lists every task that has one. It is cleared when the task is finished."
+                                     Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <Button Grid.Column="1" Content="Clear" Padding="10,4" Margin="6,0,0,0" Click="ClearWaitingOn_Click" ToolTip="Nothing is holding this task up" IsTabStop="False"
+                                    Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <Button Grid.Column="2" Content="_List..." Padding="10,4" Margin="6,0,0,0" Click="ManageWaitingOn_Click" IsTabStop="False"
+                                    ToolTip="Add to, reword or prune the answers suggested here"
+                                    Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                        </Grid>
+                    </StackPanel>
+
                     <!-- The dates box (Start, Due / Recurring, Time), then Force edit -->
                     <!-- Everything about when: the dates on the first line, how it repeats and its
                          alert time on the second. Boxed so it reads as one group. -->
-                    <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="5" Margin="0,12,0,0" Padding="10,8"
+                    <Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="5" Margin="0,8,0,0" Padding="10,6"
                             BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="4">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -312,7 +335,7 @@
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="10"/>
+                                <RowDefinition Height="6"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
@@ -500,17 +523,17 @@
             <StackPanel Margin="12,0,12,0">
                 <!-- Force edit on completion (left) and the card colour (right) -->
                 <Grid>
-                    <CheckBox x:Name="ForceEditOnCompleteCheckBox" Content="Force edit upon completion" Margin="0,12,0,4" HorizontalAlignment="Left" Tag="FullOnly"
+                    <CheckBox x:Name="ForceEditOnCompleteCheckBox" Content="Force edit upon completion" Margin="0,8,0,3" HorizontalAlignment="Left" Tag="FullOnly"
                               Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"
                               ToolTip="When on, marking this task Done will automatically open it for editing instead of just moving it."/>
                     <!-- The card's background colour: None, then each card colour as a swatch (filled in by AddTaskWindow.Colour.cs). -->
                     <StackPanel x:Name="ColourPanel" Orientation="Horizontal" HorizontalAlignment="Right" Tag="FullOnly"
-                                Margin="0,10,0,4" VerticalAlignment="Center" ToolTip="The colour of this task's card on the board. None is the ordinary card.">
+                                Margin="0,6,0,3" VerticalAlignment="Center" ToolTip="The colour of this task's card on the board. None is the ordinary card.">
                         <TextBlock Text="Colour" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource PrimaryTextBrush}"/>
                     </StackPanel>
                 </Grid>
 
-                <!-- Website | Waiting On -->
+                <!-- Link -->
                 <Grid Tag="FullOnly">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -521,9 +544,9 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Link" Style="{StaticResource FieldLabelStyle}"
+                    <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Text="Link" Style="{StaticResource FieldLabelStyle}"
                                ToolTip="A web address, an email address, or a file or folder on this PC or a network share"/>
-                    <Grid Grid.Row="1" Grid.Column="0">
+                    <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
@@ -542,24 +565,6 @@
                                 Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
                     </Grid>
 
-                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Waiting On" Style="{StaticResource FieldLabelStyle}"
-                               ToolTip="Who or what is holding this task up. Leave it empty if nothing is."/>
-                    <Grid Grid.Row="1" Grid.Column="2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" x:Name="WaitingOnTextBox" Padding="6" MaxLength="200"
-                                 Style="{StaticResource HoverTextBoxStyle}"
-                                 ToolTip="Who or what is holding this task up, e.g. Sam's quote, or the client's sign-off. Leave it empty if nothing is. The card shows it, and the Waiting On button on the main screen lists every task that has one. It is cleared when the task is finished."
-                                 Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <Button Grid.Column="1" Content="Clear" Padding="10,4" Margin="6,0,0,0" Click="ClearWaitingOn_Click" ToolTip="Nothing is holding this task up" IsTabStop="False"
-                                Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <Button Grid.Column="2" Content="_List..." Padding="10,4" Margin="6,0,0,0" Click="ManageWaitingOn_Click" IsTabStop="False"
-                                ToolTip="Add to, reword or prune the answers suggested here"
-                                Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                    </Grid>
                 </Grid>
 
                 <!-- Flags -->
@@ -600,7 +605,7 @@
                 <!-- Attachments -->
                 <Border Tag="FullOnly" AllowDrop="True" DragOver="AttachmentsDropZone_DragOver" Drop="AttachmentsDropZone_Drop"
                         BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="4"
-                        Margin="0,12,0,0" Padding="8,6">
+                        Margin="0,8,0,0" Padding="8,6">
                     <StackPanel>
                         <StackPanel Style="{StaticResource FieldLabelRowStyle}" Margin="0,0,0,4">
                             <TextBlock Text="Attachments" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
@@ -635,7 +640,7 @@
                     </StackPanel>
                 </Border>
                 <!-- The task file's custom fields. A task has the ones it chooses with the + (AddTaskWindow.CustomFields.cs). -->
-                <StackPanel x:Name="CustomFieldsSection" Margin="0,16,0,0" Visibility="Collapsed">
+                <StackPanel x:Name="CustomFieldsSection" Margin="0,10,0,0" Visibility="Collapsed">
                     <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Custom fields" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}"/>
