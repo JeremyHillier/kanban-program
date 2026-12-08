@@ -14,6 +14,9 @@ internal static class AddInLogic
     // The start-up argument the app takes a hand-over file with (Services/AddTaskRequest.Argument in the app).
     public const string AddTaskArgument = "--add-task-from";
 
+    // Put first on the command line when Ctrl was held: the task starts in the Waiting column (Services/AddTaskRequest in the app).
+    public const string WaitingArgument = "--waiting";
+
     public const string NotInstalledMessage = "Kanban Task Board is not installed, or has not been started since it was installed.";
 
     // Outlook's OlObjectClass values the button takes: an email, a meeting request (and the replies and cancellations
@@ -117,6 +120,6 @@ internal static class AddInLogic
 
     // One start for every email: the program takes any number of these, so it is started once rather than once per
     // email, and a second copy never races the first while it is still loading. A path never holds a quote, so quoting is all it needs.
-    public static string BuildArguments(IEnumerable<string> paths) =>
-        string.Join(" ", paths.Select(path => AddTaskArgument + " \"" + path + "\""));
+    public static string BuildArguments(IEnumerable<string> paths, bool waiting = false) =>
+        (waiting ? WaitingArgument + " " : string.Empty) + string.Join(" ", paths.Select(path => AddTaskArgument + " \"" + path + "\""));
 }

@@ -182,10 +182,19 @@ public sealed class OutlookAddInLogicTests
 
     // The add-in and the app each spell these out, since they cannot share code across .NET Framework and .NET 10.
     [Fact]
+    public void ACtrlClick_PutsTheWaitingMarkFirst_AndTheTooltipSaysSo()
+    {
+        Assert.Equal(@"--waiting --add-task-from ""C:\T\One.msg""", AddInLogic.BuildArguments([@"C:\T\One.msg"], waiting: true));
+        Assert.Contains("Hold Ctrl and click", RibbonXml.For("Microsoft.Outlook.Explorer"));
+        Assert.Contains("Hold Ctrl and click", RibbonXml.For("Microsoft.Outlook.Mail.Read"));
+    }
+
+    [Fact]
     public void TheAddInAndTheApp_AgreeOnTheNamesTheyShare()
     {
         Assert.Equal(AddInLogic.HandOverFolderName(AppChannel.IsTest), Path.GetFileName(AddTaskRequest.HandOverFolder));
         Assert.Equal(AddInLogic.LinkSchemeFor(AppChannel.IsTest), TaskLinks.Scheme);
         Assert.Equal(AddInLogic.AddTaskArgument, AddTaskRequest.Argument);
+        Assert.Equal(AddInLogic.WaitingArgument, AddTaskRequest.WaitingArgument);
     }
 }

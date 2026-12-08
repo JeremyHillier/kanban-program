@@ -171,4 +171,98 @@ public sealed class AddTaskFromOutlookTests(WpfDispatcherFixture wpf) : IDisposa
 
         Assert.All(files, f => Assert.False(File.Exists(f.FilePath)));
     });
+
+    [Fact]
+    public void TheOpenCopy_TakesOnlyWhatIsForThisBuild()
+    {
+        var path = Email("One.msg");
+        var link = TaskLinks.Build(new string('a', 32), new string('b', 32));
+        var otherBuildsLink = (AppChannel.IsTest ? "kanbantask" : "kanbantask-test") + link[TaskLinks.Scheme.Length..];
+
+        Assert.True(MainWindow.TakesFromOutside(AddTaskRequest.Message(path), HandOver));
+        Assert.True(MainWindow.TakesFromOutside(AddTaskRequest.Message(path, waiting: true), HandOver));
+        Assert.True(MainWindow.TakesFromOutside(link, HandOver));
+
+        Assert.False(MainWindow.TakesFromOutside(AddTaskRequest.Message(path), _temp.File("The other build's hand-over")));
+        Assert.False(MainWindow.TakesFromOutside(otherBuildsLink, HandOver));
+        Assert.False(MainWindow.TakesFromOutside("nonsense", HandOver));
+        Assert.False(MainWindow.TakesFromOutside(null, HandOver));
+    }
+
+    [Fact]
+    public void ASecondCopy_SendsOnlyToACopyOfItsOwnBuild()
+    {
+        Assert.True(TaskLinkForwarder.IsSameBuild(AppChannel.DisplayName));
+        Assert.True(TaskLinkForwarder.IsSameBuild(AppChannel.DisplayName + " - kanban"));
+        Assert.False(TaskLinkForwarder.IsSameBuild(AppChannel.IsTest ? "Kanban Task Board - KANBAN" : "Kanban Task Board (Test) - kanban"));
+        Assert.False(TaskLinkForwarder.IsSameBuild(null));
+    }
+
+    [Fact]
+    public void TheWaitingMark_IsReadFromTheArguments_AndIsNeverTakenForAnEmail()
+    {
+        var path = Email("One.msg");
+
+        Assert.True(AddTaskRequest.WaitingFromArguments(["--waiting", "--add-task-from", path]));
+        Assert.True(AddTaskRequest.WaitingFromArguments(["--WAITING", "--add-task-from", path]));
+        Assert.False(AddTaskRequest.WaitingFromArguments(["--add-task-from", path]));
+        Assert.Equal([path], AddTaskRequest.FromArguments(["--waiting", "--add-task-from", path], HandOver));
+    }
+
+    [Fact]
+    public void AForwardedPath_CarriesTheWaitingMark()
+    {
+        var path = Email("One.msg");
+
+        Assert.True(AddTaskRequest.TryReadMessage(AddTaskRequest.Message(path, waiting: true), out var read, out var waiting));
+        Assert.Equal(path, read);
+        Assert.True(waiting);
+
+        Assert.True(AddTaskRequest.TryReadMessage(AddTaskRequest.Message(path), out read, out waiting));
+        Assert.Equal(path, read);
+        Assert.False(waiting);
+
+        Assert.False(TaskLinks.IsLink(AddTaskRequest.Message(path, waiting: true)));
+        Assert.False(TaskFileType.IsTaskFile(AddTaskRequest.Message(path, waiting: true)));
+    }
+
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, false)]
+    public void TheFirstClick_DecidesWhetherTheTaskStartsInWaiting(bool first, bool second, bool expected)
+    {
+        var gathering = new AddTaskGathering();
+        gathering.Add(@"C:\T\One.msg", first);
+        gathering.Add(@"C:\T\Two.msg", second);
+        gathering.Add(@"C:\T\one.msg", second); // the same file again is not added twice
+
+        var (paths, waiting) = gathering.Take();
+
+        Assert.Equal(expected, waiting);
+        Assert.Equal([@"C:\T\One.msg", @"C:\T\Two.msg"], paths);
+        Assert.False(gathering.Waiting); // the next click starts afresh
+        Assert.Empty(gathering.Take().Paths);
+    }
+
+    [Fact]
+    public void ACtrlClick_OpensNewTask_InWaiting_WithTheCursorInWaitingOn() => wpf.Run(() =>
+    {
+        DropFileForNewTaskTests.EnsureAppResources();
+        var board = new MainViewModel(new DatabaseService(_temp.File("board.db")));
+        Assert.NotNull(board.WaitingColumn);
+        var files = AddTaskRequest.TakeIn([Email("Quote.msg", subject: "Quote")], board.AttachmentsDir, HandOver, out _);
+
+        // What MainWindow.AddTaskFromOutlook does for a Ctrl+click (OpenAddTaskDialog).
+        var window = new AddTaskWindow(board);
+        window.PreselectColumn(board.WaitingColumn!);
+        window.AttachDroppedFiles(files);
+        window.FocusWaitingOnField();
+        window.Show();
+
+        Assert.Same(board.WaitingColumn, window.CategoryComboBox.SelectedItem);
+        Assert.Same(window.WaitingOnTextBox, System.Windows.Input.FocusManager.GetFocusedElement(window));
+        Assert.Equal("Quote", window.DetailsTextBox.Text);
+        window.Close();
+    });
 }

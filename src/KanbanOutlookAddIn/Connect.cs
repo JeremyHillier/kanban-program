@@ -16,6 +16,11 @@ public sealed class Connect : IDTExtensibility2, IRibbonExtensibility
 {
     private object? _application;
 
+    private const int VkControl = 0x11;
+
+    [DllImport("user32.dll")]
+    private static extern short GetKeyState(int virtualKey);
+
     void IDTExtensibility2.OnConnection(object application, ext_ConnectMode connectMode, object addInInst, ref Array custom) => _application = application;
 
     void IDTExtensibility2.OnDisconnection(ext_DisconnectMode removeMode, ref Array custom) => _application = null;
@@ -47,6 +52,9 @@ public sealed class Connect : IDTExtensibility2, IRibbonExtensibility
     // The button, wherever it was clicked.
     public void OnAddToKanban(object control)
     {
+        // Office passes no modifier keys to a ribbon callback, but this call comes straight from the click, so the key is
+        // still down: Ctrl+click starts the task in the Waiting column.
+        var waiting = (GetKeyState(VkControl) & 0x8000) != 0;
         try
         {
             object? context = null;
@@ -58,7 +66,7 @@ public sealed class Connect : IDTExtensibility2, IRibbonExtensibility
             {
                 // The active window is used instead.
             }
-            AddToKanban.Run(context, _application);
+            AddToKanban.Run(context, _application, waiting);
         }
         catch (Exception ex)
         {

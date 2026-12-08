@@ -8,7 +8,7 @@ internal static class RibbonXml
 {
     private const string Namespace = "http://schemas.microsoft.com/office/2009/07/customui";
 
-    private const string Tip = "Starts a new Kanban task from the selected email. The email is attached to the task and the task is named after its subject. Nothing is sent anywhere.";
+    private const string Tip = "Starts a new Kanban task from the selected email. The email is attached to the task and the task is named after its subject. Nothing is sent anywhere. Hold Ctrl and click to start the task in Waiting.";
 
     public static string? For(string? ribbonId)
     {

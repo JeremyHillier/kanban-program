@@ -48,13 +48,13 @@ internal static class Launcher
     }
 
     // The app is started once with every saved email. It may let the board come in front of Outlook, which is in front now.
-    public static void Start(string exe, IEnumerable<string> paths)
+    public static void Start(string exe, IEnumerable<string> paths, bool waiting)
     {
         AllowSetForegroundWindow(-1); // ASFW_ANY
         var info = new ProcessStartInfo
         {
             FileName = exe,
-            Arguments = AddInLogic.BuildArguments(paths),
+            Arguments = AddInLogic.BuildArguments(paths, waiting),
             UseShellExecute = false,
             WorkingDirectory = Path.GetDirectoryName(exe) ?? string.Empty,
         };

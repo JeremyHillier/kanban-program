@@ -6,8 +6,9 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > stay in 0.x while the app is still under active development; the next release after 1.2.0 was
 > renumbered 0.7.0 and versioning has continued from there.
 
-## 0.184.1 — 2026-12-06
+## 0.185.0 — 2026-12-08
 
+> - New: Hold Ctrl and click Add to Kanban in classic Outlook to start the task in Waiting, with the cursor in Waiting On.
 > - Improved: Setup's Outlook box now has a page of its own, lines up properly at every display scaling, and is ticked each time Setup runs.
 > - Improved: Help explains that running Setup with the Outlook box unticked removes the Add to Kanban button. To keep it off, untick the box with each update; switching it off in Outlook lasts only until the next update.
 > - Improved: Help says that in the new Outlook, you drag the email onto the board to start a task from it.

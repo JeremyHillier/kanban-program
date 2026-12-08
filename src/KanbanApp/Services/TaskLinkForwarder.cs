@@ -19,6 +19,9 @@ internal static class TaskLinkForwarder
             using (other)
             {
                 if (other.Id == me.Id || other.MainWindowHandle == IntPtr.Zero) continue;
+                // Only a copy of this same build: a Test and a Production copy can be open together, and an older copy
+                // says it took whatever it is sent, even what it cannot use.
+                if (!IsSameBuild(other.MainWindowTitle)) continue;
                 if (Deliver(other.MainWindowHandle, link)) return true;
             }
         }
@@ -43,6 +46,10 @@ internal static class TaskLinkForwarder
         }
         return sent > 0;
     }
+
+    // The board's title is this build's name, alone or followed by " - " and the task file's name (MainViewModel.WindowTitle).
+    internal static bool IsSameBuild(string? windowTitle) =>
+        windowTitle is not null && (windowTitle == AppChannel.DisplayName || windowTitle.StartsWith(AppChannel.DisplayName + " - ", StringComparison.Ordinal));
 
     private static bool Deliver(IntPtr window, string link)
     {

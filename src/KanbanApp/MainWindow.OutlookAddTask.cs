@@ -8,17 +8,18 @@ namespace KanbanApp;
 // from this copy's own start-up or from a second copy that handed them over (MainWindow.TaskLinks.OpenFromOutside).
 // Paths that arrive within a moment of each other are gathered into one task. The New Task window opens straight away,
 // with the emails attached and the task named after the first: the button was clicked on purpose, so there is no
-// question first (a drop asks, because a drop can be an accident), and the window can still be cancelled.
+// question first (a drop asks, because a drop can be an accident), and the window can still be cancelled. Ctrl+click
+// starts the task in the Waiting column with the cursor in Waiting On; a board without a Waiting column opens as usual.
 public partial class MainWindow
 {
-    private readonly List<string> _outlookPaths = [];
+    private readonly AddTaskGathering _outlookGathering = new();
     private DispatcherTimer? _outlookGatherTimer;
 
     // One more email to add. The task opens once no more have arrived for a moment.
-    internal void QueueAddTaskFromOutlook(string? path)
+    internal void QueueAddTaskFromOutlook(string? path, bool waiting = false)
     {
         if (AddTaskRequest.Accept(path) is not { } accepted) return;
-        if (!_outlookPaths.Contains(accepted, StringComparer.OrdinalIgnoreCase)) _outlookPaths.Add(accepted);
+        _outlookGathering.Add(accepted, waiting);
 
         _outlookGatherTimer ??= CreateGatherTimer();
         _outlookGatherTimer.Stop();
@@ -31,16 +32,15 @@ public partial class MainWindow
         timer.Tick += (_, _) =>
         {
             timer.Stop();
-            var paths = _outlookPaths.ToList();
-            _outlookPaths.Clear();
-            AddTaskFromOutlook(paths);
+            var (paths, waiting) = _outlookGathering.Take();
+            AddTaskFromOutlook(paths, waiting);
         };
         return timer;
     }
 
     // Never while a task or another window is open: the new window would stack on top of that work. The copies are
     // deleted and the user clicks the button again, as for an emailed task file (OpenTaskFile).
-    internal void AddTaskFromOutlook(IReadOnlyList<string> paths)
+    internal void AddTaskFromOutlook(IReadOnlyList<string> paths, bool waiting = false)
     {
         if (paths.Count == 0) return;
         if (DataContext is not MainViewModel viewModel)
@@ -71,6 +71,7 @@ public partial class MainWindow
                 $"{failed} of the {paths.Count} emails could not be copied.\n\nThe new task has the others. Add the rest to it yourself, or cancel the task and try again.", DialogTone.Warning);
         }
 
-        OpenAddTaskDialog(viewModel, null, droppedFiles: files);
+        var waitingColumn = waiting ? viewModel.WaitingColumn : null;
+        OpenAddTaskDialog(viewModel, waitingColumn, droppedFiles: files, focusWaitingOn: waitingColumn is not null);
     }
 }

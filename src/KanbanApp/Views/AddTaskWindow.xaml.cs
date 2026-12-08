@@ -224,6 +224,17 @@ public partial class AddTaskWindow : Window
         CategoryComboBox.SelectedItem = column;
     }
 
+    // A task started in Waiting from Outlook: the cursor starts in Waiting On, to say who or what it waits for.
+    public void FocusWaitingOnField()
+    {
+        Loaded += (_, _) =>
+        {
+            ShowSecondaryTab(); // Waiting On is on the second page
+            WaitingOnTextBox.Focus();
+            WaitingOnTextBox.SelectAll();
+        };
+    }
+
     public void FocusNotesField()
     {
         Loaded += (_, _) =>

@@ -12,8 +12,12 @@ public static class AddTaskRequest
 {
     public const string Argument = "--add-task-from";
 
+    // Given as well when Ctrl was held on the button: the task starts in the Waiting column, with the cursor in Waiting On.
+    public const string WaitingArgument = "--waiting";
+
     // Marks a forwarded path, so MainWindow.OpenFromOutside can tell it from a task link or a task file.
     private const string MessagePrefix = "add-task-from:";
+    private const string WaitingMessagePrefix = "add-task-waiting:";
 
     // How long a second copy waits for the open copy to finish starting before it gives up.
     public static readonly TimeSpan WaitForOpenCopy = TimeSpan.FromSeconds(20);
@@ -60,16 +64,24 @@ public static class AddTaskRequest
         return paths;
     }
 
-    // What a second copy sends the open one for each path.
-    public static string Message(string path) => MessagePrefix + path;
+    // True when the add-in asked for the task to start in Waiting.
+    public static bool WaitingFromArguments(IReadOnlyList<string> args) =>
+        args.Any(arg => string.Equals(arg, WaitingArgument, StringComparison.OrdinalIgnoreCase));
+
+    // What a second copy sends the open one for each path, saying whether the task starts in Waiting.
+    public static string Message(string path, bool waiting = false) => (waiting ? WaitingMessagePrefix : MessagePrefix) + path;
 
     // True when forwarded text is one of these (whatever the path after it turns out to be: it is checked again on arrival).
-    public static bool TryReadMessage(string? text, out string path)
+    public static bool TryReadMessage(string? text, out string path) => TryReadMessage(text, out path, out _);
+
+    public static bool TryReadMessage(string? text, out string path, out bool waiting)
     {
         path = string.Empty;
-        if (text is null || !text.StartsWith(MessagePrefix, StringComparison.Ordinal)) return false;
+        waiting = text is not null && text.StartsWith(WaitingMessagePrefix, StringComparison.Ordinal);
+        var prefix = waiting ? WaitingMessagePrefix : MessagePrefix;
+        if (text is null || !text.StartsWith(prefix, StringComparison.Ordinal)) return false;
 
-        path = text[MessagePrefix.Length..];
+        path = text[prefix.Length..];
         return true;
     }
 

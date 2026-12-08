@@ -24,7 +24,7 @@ public partial class MainWindow
     }
 
     private void OpenAddTaskDialog(MainViewModel viewModel, ColumnViewModel? initialColumn, KanbanApp.Models.TaskTemplate? template = null, LaneViewModel? lane = null,
-        IReadOnlyList<(string FilePath, string DisplayName, bool WasSaved)>? droppedFiles = null)
+        IReadOnlyList<(string FilePath, string DisplayName, bool WasSaved)>? droppedFiles = null, bool focusWaitingOn = false)
     {
         var dialog = new AddTaskWindow(viewModel) { Owner = this };
         if (initialColumn is not null) dialog.PreselectColumn(initialColumn);
@@ -36,6 +36,7 @@ public partial class MainWindow
         }
         if (template is not null) dialog.StartFromTemplate(template);
         if (droppedFiles is not null) dialog.AttachDroppedFiles(droppedFiles); // files dropped on the board (MainWindow.FileDrop)
+        if (focusWaitingOn) dialog.FocusWaitingOnField(); // Ctrl+click on Outlook's Add to Kanban button
 
         if (dialog.ShowDialog() == true) dialog.AddTo(viewModel);
     }

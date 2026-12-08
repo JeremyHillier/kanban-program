@@ -43,6 +43,7 @@ public partial class App : Application
 
         // The emails saved by the Add to Kanban button in classic Outlook, to be made into one task (Services/AddTaskRequest).
         var addTaskPaths = taskLink is null ? AddTaskRequest.FromArguments(e.Args) : [];
+        var addTaskWaiting = addTaskPaths.Count > 0 && AddTaskRequest.WaitingFromArguments(e.Args); // Ctrl was held: the task starts in Waiting
 
         _instanceMutex = new Mutex(true, $"KanbanTaskBoard-{AppChannel.Name}", out var createdNew);
         if (!createdNew)
@@ -56,7 +57,7 @@ public partial class App : Application
             if (addTaskPaths.Count > 0)
             {
                 // The open copy may still be starting, so this waits for it. Every path goes separately and the open copy gathers them.
-                if (TaskLinkForwarder.TrySendAll(addTaskPaths.Select(AddTaskRequest.Message).ToList(), AddTaskRequest.WaitForOpenCopy))
+                if (TaskLinkForwarder.TrySendAll(addTaskPaths.Select(path => AddTaskRequest.Message(path, addTaskWaiting)).ToList(), AddTaskRequest.WaitForOpenCopy))
                 {
                     Shutdown();
                     return;
@@ -162,7 +163,7 @@ public partial class App : Application
 
         if (!showSplash)
         {
-            ShowBoard(db, taskLink, addTaskPaths);
+            ShowBoard(db, taskLink, addTaskPaths, addTaskWaiting);
             return;
         }
 
@@ -174,7 +175,7 @@ public partial class App : Application
         {
             timer.Stop();
 
-            ShowBoard(db, taskLink, addTaskPaths);
+            ShowBoard(db, taskLink, addTaskPaths, addTaskWaiting);
 
             splash.Close();
         };
@@ -182,13 +183,13 @@ public partial class App : Application
     }
 
     // The board becomes the main window, and closing it from now on ends the app.
-    private void ShowBoard(DatabaseService db, string? taskLink, IReadOnlyList<string> addTaskPaths)
+    private void ShowBoard(DatabaseService db, string? taskLink, IReadOnlyList<string> addTaskPaths, bool addTaskWaiting)
     {
         var main = new MainWindow(db);
         MainWindow = main;
         main.ShowBoard(); // full screen if it was left so in this file on this PC, or Settings says to start that way
         ShutdownMode = ShutdownMode.OnMainWindowClose;
-        OpenLinkWhenReady(main, taskLink, addTaskPaths);
+        OpenLinkWhenReady(main, taskLink, addTaskPaths, addTaskWaiting);
     }
 
     // Another task file in place of the open one, without restarting: the board window is closed and a new
@@ -229,13 +230,13 @@ public partial class App : Application
 
     // The link that started this copy opens its task once the board is up and idle; so do the emails that Outlook's
     // Add to Kanban button started it with, which open the New Task window.
-    private static void OpenLinkWhenReady(MainWindow main, string? taskLink, IReadOnlyList<string> addTaskPaths)
+    private static void OpenLinkWhenReady(MainWindow main, string? taskLink, IReadOnlyList<string> addTaskPaths, bool addTaskWaiting)
     {
         if (taskLink is null && addTaskPaths.Count == 0) return;
         main.Dispatcher.BeginInvoke(() =>
         {
             if (taskLink is not null) main.OpenFromOutside(taskLink);
-            foreach (var path in addTaskPaths) main.QueueAddTaskFromOutlook(path);
+            foreach (var path in addTaskPaths) main.QueueAddTaskFromOutlook(path, addTaskWaiting);
         }, DispatcherPriority.ApplicationIdle);
     }
 

@@ -26,6 +26,7 @@ public partial class MainWindow
     private IntPtr TaskLinkHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
         if (msg != TaskLinkMessage.WmCopyData || !TaskLinkMessage.TryRead(lParam, out var text)) return IntPtr.Zero;
+        if (!TakesFromOutside(text)) return IntPtr.Zero; // not taken: the sending copy tries the next open copy
 
         handled = true;
 
@@ -34,11 +35,21 @@ public partial class MainWindow
         return (IntPtr)1; // tells the sending copy the link was taken, so it can exit
     }
 
+    // What this build takes from another copy: an email that the Add to Kanban button saved for this build, an emailed
+    // task file, or a link for this build. Anything else is answered "not taken", so the sender tries the next open copy:
+    // a Test and a Production copy can be open together.
+    internal static bool TakesFromOutside(string? text) => TakesFromOutside(text, AddTaskRequest.HandOverFolder);
+
+    internal static bool TakesFromOutside(string? text, string handOverFolder) =>
+        AddTaskRequest.TryReadMessage(text, out var path, out _)
+            ? AddTaskRequest.Accept(path, handOverFolder) is not null
+            : TaskFileType.IsTaskFile(text) || TaskLinks.IsLink(text);
+
     // What reaches the board from outside: a task link, the path of an emailed task file that was opened, or an email
     // that Outlook's Add to Kanban button saved (Services/AddTaskRequest).
     internal void OpenFromOutside(string? text)
     {
-        if (AddTaskRequest.TryReadMessage(text, out var emailPath)) QueueAddTaskFromOutlook(emailPath);
+        if (AddTaskRequest.TryReadMessage(text, out var emailPath, out var waiting)) QueueAddTaskFromOutlook(emailPath, waiting);
         else if (TaskFileType.IsTaskFile(text)) OpenTaskFile(text!.Trim().Trim('"'));
         else OpenTaskLink(text);
     }

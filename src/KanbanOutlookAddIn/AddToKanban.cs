@@ -7,7 +7,7 @@ namespace KanbanOutlookAddIn;
 // What one click of the button does. Never throws: every problem becomes a plain message.
 internal static class AddToKanban
 {
-    public static void Run(object? context, object? application)
+    public static void Run(object? context, object? application, bool waiting)
     {
         var picked = OutlookItems.Pick(context, application);
         string? batch = null;
@@ -50,7 +50,7 @@ internal static class AddToKanban
                 return;
             }
 
-            Launcher.Start(exe, saved);
+            Launcher.Start(exe, saved, waiting);
             batch = null; // the app takes the copies from here and removes them
 
             if (saved.Count < usable.Count)
