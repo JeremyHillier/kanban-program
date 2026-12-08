@@ -8,10 +8,18 @@ namespace KanbanApp.ViewModels;
 // (RecurrencesLeft 1) creates nothing - see CardViewModel.HasNextOccurrence.
 public partial class MainViewModel
 {
-    private void SpawnNextOccurrence(CardViewModel completedCard)
+    // The next copy starts in the column the task left: finishing a task from On Hold or a column you added starts the next
+    // one there too, so a category you chose carries on. Only when that column is not known, is Done, or is gone does it
+    // start in To Do.
+    internal ColumnViewModel? NextOccurrenceColumn(ColumnViewModel? leftColumn) =>
+        leftColumn is not null && leftColumn.Name != "Done" && Columns.Contains(leftColumn)
+            ? leftColumn
+            : Columns.FirstOrDefault(c => c.Name == "To Do");
+
+    private void SpawnNextOccurrence(CardViewModel completedCard, ColumnViewModel? leftColumn)
     {
-        var toDoColumn = Columns.FirstOrDefault(c => c.Name == "To Do");
-        if (toDoColumn is null) return;
+        var startColumn = NextOccurrenceColumn(leftColumn);
+        if (startColumn is null) return;
 
         var range = MonthDayRange.Parse(completedCard.RecurrencePattern);
         var nextDueDate = range is not null
@@ -43,7 +51,7 @@ public partial class MainViewModel
             .Select(s => new SubTaskViewModel(new SubTaskItem { Title = s.Title, IsDone = false }))
             .ToList();
 
-        AddCard(completedCard.Title, toDoColumn, project, completedCard.Priority, nextDueDate, who,
+        AddCard(completedCard.Title, startColumn, project, completedCard.Priority, nextDueDate, who,
             true, completedCard.RecurrencePattern, goal, completedCard.Flags, freshSubTasks, completedCard.Notes,
             forceEditOnComplete: completedCard.ForceEditOnComplete, websiteUrl: completedCard.WebsiteUrl, dueTime: completedCard.DueTime,
             startDate: nextStartDate, people: [.. completedCard.People], recurrencesLeft: recurrencesLeft, customValues: NextOccurrenceCustomValues(completedCard),

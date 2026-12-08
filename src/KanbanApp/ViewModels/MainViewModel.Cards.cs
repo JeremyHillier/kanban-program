@@ -303,12 +303,12 @@ public partial class MainViewModel
 
         using var undo = RecordUndo(DescribeAction("Delete", [card]), [card]);
 
+        var column = Columns.FirstOrDefault(c => c.Cards.Contains(card));
+
         if (spawnNextOccurrence && card.HasNextOccurrence)
         {
-            SpawnNextOccurrence(card);
+            SpawnNextOccurrence(card, column); // skipped: the next one starts where this one was
         }
-
-        var column = Columns.FirstOrDefault(c => c.Cards.Contains(card));
         ReconcileAttachmentLocations(card, "Deleted");
         column?.Cards.Remove(card);
         _recording?.Removed.TryAdd(card.Id, card);
@@ -366,7 +366,7 @@ public partial class MainViewModel
 
         if (targetColumn.Name == "Done" && card.HasNextOccurrence)
         {
-            SpawnNextOccurrence(card);
+            SpawnNextOccurrence(card, sourceColumn); // the next one starts in the column this one left
             card.NextOccurrenceSpawned = true;
             _db.MarkNextOccurrenceSpawned(card.Id);
         }

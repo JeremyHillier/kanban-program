@@ -368,7 +368,8 @@
                 <local:BulletItem Text="To stop after a number of times, enter it under the pattern, counting this task."/>
                 <local:BulletItem Text="Leave it empty, shown as ∞, to repeat with no end."/>
                 <local:BulletItem Text="The card shows how many are still to come."/>
-                <local:BulletItem Text="Moving a recurring task to Done creates the next one in To Do, with sub-tasks unticked and no choice picked."/>
+                <local:BulletItem Text="Moving a recurring task to Done creates the next one in the column it left, with sub-tasks unticked and no choice picked."/>
+                <local:BulletItem Text="So a task you moved to On Hold or a column you added starts its next one there. Finished from Done itself, the next one starts in To Do."/>
                 <local:BulletItem Text="Each task creates its next occurrence only once, even if finished again later."/>
                 <local:BulletItem Text="Deleting an unfinished recurring task asks: blue keeps the series going, red ends it."/>
                 <TextBlock Text="Days of month" Style="{StaticResource HelpSubHeaderStyle}"/>
