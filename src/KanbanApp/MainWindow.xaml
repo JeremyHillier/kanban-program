@@ -925,11 +925,12 @@
                                     <Border Grid.Row="0" Height="3" Margin="-10,-10,-10,0" VerticalAlignment="Top" CornerRadius="5,5,0,0"
                                             Background="{Binding Stripe}" IsHitTestVisible="False"/>
                                     <!-- A line under the column's name, so the heading reads as a heading and not
-                                         as the first thing in the list. It stays put while the cards scroll. -->
+                                         as the first thing in the list. It stays put while the cards scroll. A right-click
+                                         anywhere on it hides the column or shows a hidden one (MainWindow.ColumnMenu.cs). -->
                                     <Border Grid.Row="0" BorderBrush="{DynamicResource ColumnHeaderLineBrush}" BorderThickness="0,0,0,1"
-                                            Padding="0,0,0,6" Margin="0,0,0,8">
+                                            Padding="0,0,0,6" Margin="0,0,0,8" Background="Transparent" MouseRightButtonUp="ColumnHeader_MouseRightButtonUp">
                                         <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource ColumnHeaderTextBrush}"
-                                                   Background="Transparent" Cursor="Hand" ToolTip="Double-click to add a new task in this column"
+                                                   Background="Transparent" Cursor="Hand" ToolTip="Double-click to add a new task in this column. Right-click to hide the column."
                                                    MouseLeftButtonDown="ColumnHeader_MouseLeftButtonDown"/>
                                     </Border>
 
@@ -1601,7 +1602,7 @@
                           HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
                           Background="{DynamicResource BoardAreaBrush}">
                 <Grid>
-                    <!-- The plain board: one column per workflow status. -->
+                    <!-- The plain board: one column per workflow status, leaving out any the user hid. -->
                     <!-- Holds its cards only while it is the layout on screen. -->
                     <ItemsControl ItemTemplate="{StaticResource ColumnTemplate}"
                                   Visibility="{Binding IsPlainBoardOn, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -1609,7 +1610,7 @@
                             <Style TargetType="ItemsControl">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsPlainBoardOn}" Value="True">
-                                        <Setter Property="ItemsSource" Value="{Binding Columns}"/>
+                                        <Setter Property="ItemsSource" Value="{Binding ShownColumns}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -1624,9 +1625,10 @@
                     <!-- Blocks (Settings, Board tab): the columns before Done two to a row, filling the height, and Done down the
                          right at an ordinary column's width (MainViewModel.Blocks.cs). -->
                     <DockPanel HorizontalAlignment="Left" Visibility="{Binding IsBlocksOn, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <!-- The blocks two to a row (BlockGridPanel), with a cross over the middle where they meet: drag it to resize them,
-                             double-click to even them (MainWindow.Blocks.cs). Its place comes from the same rules as the blocks' sizes. -->
-                        <Grid Width="{Binding BlocksWidth}">
+                        <!-- The blocks two to a row (BlockGridPanel), with a cross on each line between rows where they meet: drag one to
+                             resize them, double-click to put them back (MainWindow.Blocks.cs). The crosses' places come from the same
+                             rules as the blocks' sizes. -->
+                        <Grid x:Name="BlocksArea" Width="{Binding BlocksWidth}">
                             <ItemsControl ItemTemplate="{StaticResource ColumnTemplate}">
                                 <ItemsControl.Style>
                                     <Style TargetType="ItemsControl">
@@ -1639,7 +1641,7 @@
                                 </ItemsControl.Style>
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <views:BlockGridPanel SplitX="{Binding BlocksSplitX}" SplitY="{Binding BlocksSplitY}"/>
+                                        <views:BlockGridPanel SplitX="{Binding BlocksSplitX}" RowSplits="{Binding BlocksRowSplits}"/>
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemContainerStyle>
@@ -1648,22 +1650,38 @@
                                     </Style>
                                 </ItemsControl.ItemContainerStyle>
                             </ItemsControl>
-                            <Thumb x:Name="BlocksCross" Style="{StaticResource BlockCrossStyle}" Width="28" Height="28" HorizontalAlignment="Left" VerticalAlignment="Top"
-                                   Cursor="SizeAll" Focusable="False"
-                                   ToolTip="Drag to make the blocks wider, narrower, taller or shorter. Hold Shift to move only across or only up and down. Double-click to make them even."
-                                   DragStarted="BlocksCross_DragStarted" DragDelta="BlocksCross_DragDelta" DragCompleted="BlocksCross_DragCompleted" MouseDoubleClick="BlocksCross_MouseDoubleClick">
-                                <Thumb.Margin>
-                                    <MultiBinding Converter="{StaticResource BlockCrossPlacementConverter}">
-                                        <Binding Path="ActualWidth" RelativeSource="{RelativeSource AncestorType=Grid}"/>
-                                        <Binding Path="ActualHeight" RelativeSource="{RelativeSource AncestorType=Grid}"/>
-                                        <Binding Path="BlocksSplitX"/>
-                                        <Binding Path="BlocksSplitY"/>
-                                        <Binding Path="BlockColumns.Count"/>
-                                    </MultiBinding>
-                                </Thumb.Margin>
-                            </Thumb>
+                            <!-- The crosses: one on each line between rows of blocks, or one under two blocks side by side (BoardBlocks.CrossCount).
+                                 Each item is the number of the line its cross sits on. Not part of the blocks' own panel: an items panel
+                                 may not hold anything of its own. -->
+                            <ItemsControl ItemsSource="{Binding BlockCrossRows}" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <Grid/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Thumb Style="{StaticResource BlockCrossStyle}" Width="28" Height="28" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                               Cursor="SizeAll" Focusable="False"
+                                               ToolTip="Drag to make the blocks wider, narrower, taller or shorter. Hold Shift to move only across or only up and down. Double-click to put them back as they started."
+                                               DragStarted="BlocksCross_DragStarted" DragDelta="BlocksCross_DragDelta" DragCompleted="BlocksCross_DragCompleted" MouseDoubleClick="BlocksCross_MouseDoubleClick">
+                                            <Thumb.Margin>
+                                                <MultiBinding Converter="{StaticResource BlockCrossPlacementConverter}">
+                                                    <Binding Path="ActualWidth" RelativeSource="{RelativeSource AncestorType=ItemsControl}"/>
+                                                    <Binding Path="ActualHeight" RelativeSource="{RelativeSource AncestorType=ItemsControl}"/>
+                                                    <Binding Path="Data.BlocksSplitX" Source="{StaticResource Board}"/>
+                                                    <Binding Path="Data.BlocksRowSplits" Source="{StaticResource Board}"/>
+                                                    <Binding Path="Data.BlockCount" Source="{StaticResource Board}"/>
+                                                    <Binding/>
+                                                </MultiBinding>
+                                            </Thumb.Margin>
+                                        </Thumb>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </Grid>
-                        <ContentControl ContentTemplate="{StaticResource ColumnTemplate}" Width="{Binding BlocksDoneSlotWidth}" Focusable="False">
+                        <ContentControl ContentTemplate="{StaticResource ColumnTemplate}" Width="{Binding BlocksDoneSlotWidth}" Focusable="False"
+                                        Visibility="{Binding IsDoneShownInBlocks, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <ContentControl.Style>
                                 <Style TargetType="ContentControl">
                                     <Style.Triggers>

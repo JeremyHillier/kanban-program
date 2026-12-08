@@ -65,6 +65,9 @@
                 <local:BulletItem Text="Switching it off in Outlook's COM Add-ins list lasts only until the next update, which turns it back on."/>
                 <local:BulletItem Text="Each move button shows a letter from its column's name. The tick is always Done."/>
                 <local:BulletItem Text="A column you add has no move button. Drag a card to it, or use Move To on the card's right-click menu."/>
+                <local:BulletItem Text="Right-click a column's name to hide it. Its tasks are kept, still count and can still be moved to it."/>
+                <local:BulletItem Text="The columns left share its room. Ctrl+A does not pick the tasks in a hidden column."/>
+                <local:BulletItem Text="Right-click any column's name to show a hidden column again. Each task file remembers which are hidden."/>
 
                 <TextBlock Text="Quick keys" Style="{StaticResource HelpSectionHeaderStyle}" Margin="0,2,0,4"/>
                 <Border Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12,8" Margin="0,0,0,12">
@@ -382,6 +385,7 @@
                 <TextBlock x:Name="HelpSection_Swimlanes" Text="Swimlanes" Style="{StaticResource HelpSectionHeaderStyle}"/>
                 <local:BulletItem Text="The Swim lanes button, under Compact Cards, draws the board as horizontal lanes. Click it to choose Project, Goal or Assigned To, or Off for the board as it was. Right-click it to clear the lanes."/>
                 <local:BulletItem Text="Each lane has the same columns across it. The last lane holds the tasks with no project, no goal or nobody assigned. Assigned To shows a task in the lane of every person on it, and in the Unassigned lane when it has nobody."/>
+                <local:BulletItem Text="A column hidden on the board is left out of every lane too."/>
                 <local:BulletItem Text="Each lane is a title with a small arrow, and a line under it across the board. Click the title to collapse or expand it, with its task count beside it. Expand All and Collapse All are in the button's menu."/>
                 <local:BulletItem Text="Filters, sorting, colours and everything on a card work as before. The board scrolls down when the lanes do not fit."/>
                 <local:BulletItem Text="A lane with no tasks showing is left out, whether it has none at all or a filter hides them. It comes back when a task is added to it."/>
@@ -734,9 +738,11 @@
                 <local:BulletItem Text="Columns you added go in further blocks below. Swimlanes keep their own layout."/>
                 <local:BulletItem Text="Drag tasks between blocks, or within a block to put them in order, as on the plain board."/>
                 <local:BulletItem Text="Drag the cross where the blocks meet to make them wider, narrower, taller or shorter."/>
-                <local:BulletItem Text="Hold Shift while dragging to move the cross only across, or only up and down."/>
-                <local:BulletItem Text="Double-click the cross to make the blocks even again."/>
-                <local:BulletItem Text="Each task file remembers where you left the cross."/>
+                <local:BulletItem Text="With more rows of blocks, a cross sits on each line between rows. Drag one to make the rows above and below it taller or shorter."/>
+                <local:BulletItem Text="Hold Shift while dragging to move a cross only across, or only up and down."/>
+                <local:BulletItem Text="Double-click any cross to put the blocks back as they started."/>
+                <local:BulletItem Text="Right-click a block's name to hide it. The other blocks share its room. Hide Done and the blocks take its strip too."/>
+                <local:BulletItem Text="Each task file remembers where you left the crosses."/>
                 <TextBlock Text="Small screens" Style="{StaticResource HelpSubHeaderStyle}"/>
                 <local:BulletItem Text="Columns fit the window down to 240 pixels each, then the board scrolls sideways."/>
                 <local:BulletItem Text="In Settings, Board tab, lower the narrowest a fitted column can get, down to 160, to fit more on."/>
@@ -756,6 +762,7 @@
                 <local:BulletItem Text="Fit the columns to the window, or set a fixed width of at least 240 pixels."/>
                 <local:BulletItem Text="Show the task columns as blocks: a square of four, with Done down the right. Off at first."/>
                 <local:BulletItem Text="Rename any column. The last column still works as Done."/>
+                <local:BulletItem Text="To hide a column from the board, right-click its name there. Its tasks are kept."/>
                 <local:BulletItem Text="Add Column makes a column of your own, ten in all. It sits before Done."/>
                 <local:BulletItem Text="Use the arrows to move a column you added, or the cross to remove it. Its tasks go to the first column."/>
                 <local:BulletItem Text="The letters on each card's move buttons follow the column names."/>

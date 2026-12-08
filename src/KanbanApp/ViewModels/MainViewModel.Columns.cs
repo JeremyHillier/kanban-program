@@ -96,6 +96,7 @@ public partial class MainViewModel
         }
 
         Columns.Remove(column);
+        ForgetRemovedColumn(column);
         ClearUndoHistory(); // its saved steps may point at the column that has gone
         ApplySort();
         ColumnsChanged();
@@ -107,6 +108,8 @@ public partial class MainViewModel
     {
         ApplyColumnPalette();
         NotifyColumnWidthChanged(); // the columns share the board's width
+        OnPropertyChanged(nameof(ShownColumnCount));
+        NotifyBlockCountChanged();
         RefreshColumnLetters();
         OnPropertyChanged(nameof(CanAddColumn));
         if (IsSwimlanesOn) RebuildLanes(); // each lane has every column across it

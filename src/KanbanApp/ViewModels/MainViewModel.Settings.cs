@@ -172,7 +172,7 @@ public partial class MainViewModel
 
     // What the board actually draws each column at. A pixel is kept back so rounding on a scaled
     // display can't tip the row over the edge and bring up a scrollbar for nothing.
-    public double EffectiveColumnWidth => FittedColumnWidth(IsFitColumnsToWindow, _boardWidth, Columns.Count, ColumnWidth, MinFittedColumnWidth);
+    public double EffectiveColumnWidth => FittedColumnWidth(IsFitColumnsToWindow, _boardWidth, ShownColumnCount, ColumnWidth, MinFittedColumnWidth);
 
     internal static double FittedColumnWidth(bool fit, double boardWidth, int columnCount, int fixedWidth, int minWidth = DefaultMinFittedColumnWidth)
     {

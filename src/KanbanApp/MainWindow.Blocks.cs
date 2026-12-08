@@ -1,5 +1,4 @@
 ﻿using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using KanbanApp.ViewModels;
@@ -7,22 +6,26 @@ using KanbanApp.Views;
 
 namespace KanbanApp;
 
-// The cross over the middle of the blocks: dragging it moves where the blocks meet, holding Shift keeps the drag to one
-// direction, and where it was left is kept in the task file.
+// The crosses where the blocks meet, one on each line between rows of blocks (BoardBlocks.CrossCount): dragging one moves
+// where the blocks meet across and its own line up or down, holding Shift keeps the drag to one direction, and where they
+// were left is kept in the task file.
 public partial class MainWindow
 {
-    // The blocks area the drag is in, where in it the drag began, and the splits then: the splits follow the pointer from there.
-    private Grid? _crossArea;
+    // The cross being dragged (the number of its line from the top), where in the blocks area the drag began, and the
+    // splits then: the splits follow the pointer from there.
+    private bool _crossDragging;
+    private int _crossLine;
     private Point _crossDragStart;
-    private (double X, double Y) _crossSplitsAtStart;
+    private (double X, IReadOnlyList<double> RowSplits) _crossSplitsAtStart;
 
     private void BlocksCross_DragStarted(object sender, DragStartedEventArgs e)
     {
-        if (DataContext is not MainViewModel viewModel || sender is not FrameworkElement { Parent: Grid area }) return;
+        if (DataContext is not MainViewModel viewModel || sender is not FrameworkElement { DataContext: int line }) return;
 
-        _crossArea = area;
-        _crossDragStart = Mouse.GetPosition(area);
-        _crossSplitsAtStart = (viewModel.BlocksSplitX, viewModel.BlocksSplitY);
+        _crossDragging = true;
+        _crossLine = line;
+        _crossDragStart = Mouse.GetPosition(BlocksArea);
+        _crossSplitsAtStart = (viewModel.BlocksSplitX, viewModel.BlocksRowSplits);
         PreviewKeyDown += CrossDrag_KeyChanged;
         PreviewKeyUp += CrossDrag_KeyChanged;
     }
@@ -37,19 +40,19 @@ public partial class MainWindow
 
     private void FollowCrossDrag()
     {
-        if (_crossArea is not { ActualWidth: > 0, ActualHeight: > 0 } area || DataContext is not MainViewModel viewModel) return;
+        if (!_crossDragging || BlocksArea is not { ActualWidth: > 0, ActualHeight: > 0 } area || DataContext is not MainViewModel viewModel) return;
 
-        var (x, y) = BoardBlocks.DragSplits(_crossSplitsAtStart, Mouse.GetPosition(area) - _crossDragStart,
-            Keyboard.Modifiers.HasFlag(ModifierKeys.Shift), area.ActualWidth, area.ActualHeight, viewModel.BlockColumns.Count);
+        var (x, rowSplits) = BoardBlocks.DragCross(_crossLine, _crossSplitsAtStart, Mouse.GetPosition(area) - _crossDragStart,
+            Keyboard.Modifiers.HasFlag(ModifierKeys.Shift), area.ActualWidth, area.ActualHeight, viewModel.BlockCount);
         viewModel.BlocksSplitX = x;
-        viewModel.BlocksSplitY = y;
+        viewModel.BlocksRowSplits = rowSplits;
     }
 
     private void BlocksCross_DragCompleted(object sender, DragCompletedEventArgs e)
     {
         PreviewKeyDown -= CrossDrag_KeyChanged;
         PreviewKeyUp -= CrossDrag_KeyChanged;
-        _crossArea = null;
+        _crossDragging = false;
         (DataContext as MainViewModel)?.SaveBlocksSplit();
     }
 

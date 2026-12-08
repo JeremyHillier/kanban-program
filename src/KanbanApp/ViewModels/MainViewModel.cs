@@ -209,6 +209,7 @@ public partial class MainViewModel : ObservableObject
             }
             Columns.Add(columnVm);
         }
+        LoadHiddenColumns();
         ApplyColumnPalette();
         NotifyColumnWidthChanged(); // it divides the board by the number of columns
         RefreshColumnLetters();

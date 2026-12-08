@@ -82,7 +82,7 @@ public partial class MainViewModel
         Lanes.Clear();
         foreach (var (id, title) in DesiredLanes())
         {
-            Lanes.Add(new LaneViewModel(SwimlaneMode, id, title, Columns, isExpanded: !_collapsedLanes.Contains(LaneViewModel.KeyOf(SwimlaneMode, id)), OnLaneExpandedChanged));
+            Lanes.Add(new LaneViewModel(SwimlaneMode, id, title, Columns.Where(c => !c.IsHidden), isExpanded: !_collapsedLanes.Contains(LaneViewModel.KeyOf(SwimlaneMode, id)), OnLaneExpandedChanged));
         }
         RefreshLaneCounts();
     }
@@ -108,7 +108,7 @@ public partial class MainViewModel
     private bool _laneDragActive;
 
     // The width of the board's columns side by side: how far a lane's rule runs.
-    public double LaneRuleWidth => Math.Max(0, Columns.Count * (EffectiveColumnWidth + 12) - 12);
+    public double LaneRuleWidth => Math.Max(0, ShownColumnCount * (EffectiveColumnWidth + 12) - 12);
 
     public void SetLaneDragActive(bool active)
     {

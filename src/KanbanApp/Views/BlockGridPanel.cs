@@ -4,8 +4,9 @@ using System.Windows.Controls;
 namespace KanbanApp.Views;
 
 // The blocks on the board (Settings, Board tab): the columns two to a row. SplitX is the left blocks' share of the width and
-// SplitY the top row's share of the height; BoardBlocks.Cells works out the cells and keeps every block big enough. The cross
-// the user drags to change the split is a separate element over the blocks (MainWindow.xaml), placed from the same rules.
+// RowSplits where each line between rows is, as a share of the height (without them, SplitY places the first line);
+// BoardBlocks.Cells works out the cells and keeps every block big enough. The crosses the user drags to change them are
+// separate elements over the blocks (MainWindow.xaml), placed from the same rules.
 public sealed class BlockGridPanel : Panel
 {
     public static readonly DependencyProperty SplitXProperty = DependencyProperty.Register(nameof(SplitX), typeof(double), typeof(BlockGridPanel),
@@ -18,6 +19,11 @@ public sealed class BlockGridPanel : Panel
 
     public double SplitY { get => (double)GetValue(SplitYProperty); set => SetValue(SplitYProperty, value); }
 
+    public static readonly DependencyProperty RowSplitsProperty = DependencyProperty.Register(nameof(RowSplits), typeof(IReadOnlyList<double>), typeof(BlockGridPanel),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+
+    public IReadOnlyList<double>? RowSplits { get => (IReadOnlyList<double>?)GetValue(RowSplitsProperty); set => SetValue(RowSplitsProperty, value); }
+
     private (double[] Columns, double[] Rows) _cells = ([0], [0]);
 
     protected override Size MeasureOverride(Size availableSize)
@@ -26,7 +32,7 @@ public sealed class BlockGridPanel : Panel
         var height = double.IsInfinity(availableSize.Height) ? 480 : availableSize.Height;
         var count = InternalChildren.Count;
 
-        _cells = BoardBlocks.Cells(count, width, height, SplitX, SplitY);
+        _cells = BoardBlocks.Cells(count, width, height, SplitX, RowSplits is { Count: > 0 } rowSplits ? rowSplits : new[] { SplitY });
         for (var i = 0; i < count; i++)
         {
             InternalChildren[i].Measure(new Size(_cells.Columns[Math.Min(i % 2, _cells.Columns.Length - 1)], _cells.Rows[i / 2]));

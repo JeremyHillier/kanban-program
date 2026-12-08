@@ -30,6 +30,15 @@ public class ColumnViewModel(KanbanColumn model, Brush background) : ObservableO
     // One of the columns the user added, rather than one of the five standard ones.
     public bool IsCustom => Model.IsCustom;
 
+    // Taken off the board by a right-click on its name (MainViewModel.HiddenColumns.cs). Still a column: its tasks are
+    // kept, counted and can be moved to it; only the board leaves it out.
+    private bool _isHidden;
+    public bool IsHidden
+    {
+        get => _isHidden;
+        set => SetField(ref _isHidden, value);
+    }
+
     public string Name
     {
         get => Model.Name;

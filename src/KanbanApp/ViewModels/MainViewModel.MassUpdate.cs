@@ -67,7 +67,8 @@ public partial class MainViewModel
 {
     public void SelectAllVisible()
     {
-        foreach (var card in Columns.SelectMany(c => c.Cards).Where(c => c.IsVisible)) card.IsSelected = true;
+        // Not the tasks in a hidden column: they are out of sight.
+        foreach (var card in Columns.Where(c => !c.IsHidden).SelectMany(c => c.Cards).Where(c => c.IsVisible)) card.IsSelected = true;
         NotifySelectionChanged();
     }
 

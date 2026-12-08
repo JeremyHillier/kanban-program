@@ -9,9 +9,10 @@ public partial class MainViewModel
     private CardViewModel? _selectionAnchor;
 
     // Selected cards in board order (column by column, top to bottom). Only cards currently shown
-    // count - ApplyFilters deselects anything it hides, so this is belt and braces.
+    // count - ApplyFilters deselects anything it hides, and hiding a column deselects its cards, so
+    // this is belt and braces.
     public List<CardViewModel> SelectedCards =>
-        Columns.SelectMany(c => c.Cards).Where(c => c.IsSelected && c.IsVisible).ToList();
+        Columns.Where(c => !c.IsHidden).SelectMany(c => c.Cards).Where(c => c.IsSelected && c.IsVisible).ToList();
 
     public int SelectedCardCount => SelectedCards.Count;
 
