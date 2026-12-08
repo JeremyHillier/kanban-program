@@ -347,6 +347,13 @@ public partial class MainViewModel
         var sourceColumn = Columns.FirstOrDefault(c => c.Cards.Contains(card));
         if (sourceColumn is null || sourceColumn == targetColumn) return;
 
+        // Waiting on a task that is still open: not finished, and the board is told why (MainViewModel.BlockedDone.cs).
+        if (RefusesDone(card, targetColumn))
+        {
+            DoneRefused?.Invoke(card);
+            return;
+        }
+
         using var undo = RecordUndo(DescribeAction("Move", [card], $"to {targetColumn.DisplayName}"), [card]);
 
         sourceColumn.Cards.Remove(card);

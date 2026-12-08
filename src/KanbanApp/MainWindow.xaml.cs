@@ -24,6 +24,7 @@ public partial class MainWindow : Window
         var mainViewModel = new MainViewModel(db);
         DataContext = mainViewModel;
         mainViewModel.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.IsSwimlanesOn)) ApplyBoardScroll(); };
+        mainViewModel.DoneRefused += QueueDoneRefused; // a task waiting on an open task can't be finished: say why
         ApplyBoardScroll();
 
         // Anything whose time had already passed before the app opened is left to the startup

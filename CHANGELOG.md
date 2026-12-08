@@ -18,6 +18,8 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - Fixed: The next copy of a recurring task now starts in the column the task left when it was finished, so a category you changed carries on. Before, every copy went back to To Do.
 > - Improved: A task that other open tasks are waiting on now says Blocking in red on its card, as a blocked task already did. In the task window and the card's Related Tasks menu, Blocks shows in red while the task it blocks is still open.
 > - Changed: The Within a Week filter button is now This Week. It shows tasks due by the end of this week, overdue tasks, and tasks starting this week. Weeks start on Monday, or on Sunday if you choose it in Settings. A saved filter that used Within a Week now uses This Week.
+> - New: A task that depends on a task still open can't be marked Done, whichever way you finish it. A message names the task it is waiting on.
+> - Changed: The This Week count at the top of the board now counts the same tasks as the This Week button, leaving out Done: due by the end of this week, overdue, or starting this week.
 > - Improved: Setup's Outlook box now has a page of its own, lines up properly at every display scaling, and is ticked each time Setup runs.
 > - Improved: Help explains that running Setup with the Outlook box unticked removes the Add to Kanban button. To keep it off, untick the box with each update; switching it off in Outlook lasts only until the next update.
 > - Improved: Help says that in the new Outlook, you drag the email onto the board to start a task from it.

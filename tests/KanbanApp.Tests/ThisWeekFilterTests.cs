@@ -43,6 +43,24 @@ public sealed class ThisWeekFilterTests(WpfDispatcherFixture wpf) : IDisposable
     });
 
     [Fact]
+    public void TheThisWeekCount_CountsWhatTheButtonShows_LeavingOutDone() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        var today = DateTime.Today;
+        var end = ReportService.EndOfWeek(today, DayOfWeek.Monday);
+        Add(board, "Overdue", today.AddDays(-3));
+        Add(board, "Due at the week's end", end);
+        Add(board, "Due next week", end.AddDays(1));
+        Add(board, "Starts at the week's end", end.AddDays(30), start: end);
+        board.AddCard("Finished", board.DoneColumn!, board.Projects.First(), "Normal", today, null, false, null, null);
+
+        Assert.Equal(3, board.DueThisWeekCount);
+
+        board.ShowDueFilterOnly(MainViewModel.ThisWeekFilter);
+        Assert.Equal(3, board.Columns.Where(c => c.Name != "Done").SelectMany(c => c.Cards).Count(c => c.IsVisible));
+    });
+
+    [Fact]
     public void AWeekStartingOnSunday_EndsOnSaturday() => wpf.Run(() =>
     {
         var board = OpenBoard();

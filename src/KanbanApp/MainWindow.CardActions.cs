@@ -309,6 +309,7 @@ public partial class MainWindow
         Dispatcher.BeginInvoke(new Action(() =>
         {
             viewModel.MoveCardCommand.Execute((card, targetColumn));
+            if (!targetColumn.Cards.Contains(card)) { afterwards?.Invoke(); return; } // refused: it waits on an open task
             MaybePromptCompletionNote(card, targetColumn, viewModel);
             MaybePromptWaitingOn([card], targetColumn, viewModel);
             MaybePromptNotifySender([card], targetColumn, viewModel);

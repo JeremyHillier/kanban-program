@@ -14,8 +14,16 @@ public partial class MainViewModel
     public int DueTodayCount => Columns.Where(c => c.Name != "Done").SelectMany(c => c.Cards)
         .Count(c => c.DueDate?.Date == DateTime.Today);
 
-    public int DueThisWeekCount => Columns.Where(c => c.Name != "Done").SelectMany(c => c.Cards)
-        .Count(c => c.DueDate is not null && c.DueDate.Value.Date >= DateTime.Today && c.DueDate.Value.Date <= DateTime.Today.AddDays(7));
+    // The tasks the This Week button shows, outside Done: due by the end of this week (overdue too), or starting this week.
+    public int DueThisWeekCount
+    {
+        get
+        {
+            var today = DateTime.Today;
+            var endOfWeek = KanbanApp.Services.ReportService.EndOfWeek(today, FirstDayOfWeek);
+            return Columns.Where(c => c.Name != "Done").SelectMany(c => c.Cards).Count(c => IsThisWeek(c, today, endOfWeek));
+        }
+    }
 
     public List<(CardViewModel Card, string ColumnName)> GetArchivedReportRows()
     {

@@ -129,7 +129,7 @@ public sealed class RelatedTaskBoardTests(WpfDispatcherFixture wpf) : IDisposabl
     });
 
     [Fact]
-    public void ATaskOthersWaitOn_IsBlocking_UntilTheyAreDone() => wpf.Run(() =>
+    public void ATaskOthersWaitOn_IsBlocking_UntilTheLinkGoes() => wpf.Run(() =>
     {
         var (board, a, b, _) = Board();
         board.SetCardLinks(a, [CardLinkRules.FromPerspective(a.Id, RelationType.DependsOn, b.Id)]);
@@ -138,7 +138,7 @@ public sealed class RelatedTaskBoardTests(WpfDispatcherFixture wpf) : IDisposabl
         Assert.False(a.IsBlocking);
         Assert.Contains("Blocking", b.RelatedDisplay);
 
-        board.MoveCardCommand.Execute((a, board.DoneColumn!));
+        board.SetCardLinks(a, []); // a no longer waits on b
 
         Assert.False(b.IsBlocking);
     });
@@ -159,9 +159,6 @@ public sealed class RelatedTaskBoardTests(WpfDispatcherFixture wpf) : IDisposabl
 
         Assert.Equal(red, LabelColour(b)); // b blocks a, still open
         Assert.NotEqual(red, LabelColour(a)); // a depends on b
-
-        board.MoveCardCommand.Execute((a, board.DoneColumn!));
-        Assert.NotEqual(red, LabelColour(b)); // a is done: nothing is held up any more
     });
 
     [Fact]

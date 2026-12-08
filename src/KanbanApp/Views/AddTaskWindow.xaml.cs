@@ -475,6 +475,17 @@ public partial class AddTaskWindow : Window
             return;
         }
 
+        // Finishing it - Mark Done, or saving it into Done - while it waits on a task still open is refused.
+        var alreadyDone = _cardToEdit is not null && (_viewModel.DoneColumn?.Cards.Contains(_cardToEdit) ?? false);
+        if ((MarkDoneRequested || (column.Name == "Done" && !alreadyDone)) && OpenTasksThisWaitsOn() is { Count: > 0 } waitingOn)
+        {
+            ShowSecondaryTab(); // Related tasks
+            Dialogs.Tell(this, "Waiting on Another Task",
+                $"This task can't be marked Done yet. It is waiting on {MainViewModel.QuoteTitles(waitingOn)}.\n\n"
+                + $"Finish {(waitingOn.Count == 1 ? "that task" : "those tasks")} first, or remove the link under Related tasks.", DialogTone.Warning);
+            return;
+        }
+
         TaskDetails = details;
         SelectedCustomValues = customValues;
         SelectedDueTime = dueTime;

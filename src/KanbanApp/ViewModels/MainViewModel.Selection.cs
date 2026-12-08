@@ -62,7 +62,7 @@ public partial class MainViewModel
 
         using var undo = RecordUndo(DescribeAction("Move", moving, $"to {targetColumn.DisplayName}"), moving);
         foreach (var card in moving) MoveCard(card, targetColumn);
-        return moving;
+        return moving.Where(targetColumn.Cards.Contains).ToList(); // not one refused Done for waiting on an open task
     }
 
     // Drag-reorder within a column for one or more cards: they end up together, in their current

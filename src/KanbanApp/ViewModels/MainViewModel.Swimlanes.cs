@@ -184,7 +184,7 @@ public partial class MainViewModel
     {
         using var undo = RecordUndo(DescribeAction("Move", cards, $"to {target.Lane.Title}"), cards);
         var moved = MoveCards(cards, target.Source);
-        AssignToLane(target.Lane, cards, from);
+        AssignToLane(target.Lane, cards.Where(target.Source.Cards.Contains).ToList(), from); // a task refused Done keeps its lane
         if (reorderIndex is { } index && cards.All(target.Source.Cards.Contains)) ReorderCardsWithinColumn(cards, target.Source, index);
         return moved;
     }

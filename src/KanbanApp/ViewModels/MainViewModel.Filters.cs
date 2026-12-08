@@ -332,6 +332,11 @@ public partial class MainViewModel
     internal static bool StartsBetween(CardViewModel card, DateTime from, DateTime to) =>
         card.StartDate is { } start && start.Date >= from && start.Date <= to;
 
+    // This Week: due by the week's last day (overdue too), or starting before it ends. The button and the count at the top
+    // of the board share it.
+    internal static bool IsThisWeek(CardViewModel card, DateTime today, DateTime endOfWeek) =>
+        (card.DueDate is not null && card.DueDate.Value.Date <= endOfWeek) || StartsBetween(card, today, endOfWeek);
+
     private static bool Matches(CardViewModel card, in FilterCriteria criteria)
     {
         // A view setting rather than a filter (Clear Filters leaves it alone): tasks whose start date
@@ -389,7 +394,7 @@ public partial class MainViewModel
                 // This Week is the reports' week: due by its last day (overdue too), or starting before it ends. The week
                 // starts on Monday or Sunday (Settings). Within a Week, the next seven days, was the button before it; a
                 // saved filter holding it is read as This Week (BoardDueFilter), but the rule stays for anything setting it.
-                ThisWeekFilter => (card.DueDate is not null && card.DueDate.Value.Date <= criteria.EndOfWeek) || StartsBetween(card, today, criteria.EndOfWeek),
+                ThisWeekFilter => IsThisWeek(card, today, criteria.EndOfWeek),
                 "Within a Week" => (card.DueDate is not null && card.DueDate.Value.Date <= today.AddDays(7)) || StartsBetween(card, today, today.AddDays(7)),
                 "No Due Date" => card.DueDate is null,
                 WaitingOnFilter => card.IsWaiting,

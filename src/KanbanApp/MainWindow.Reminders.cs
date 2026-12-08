@@ -69,6 +69,7 @@ public partial class MainWindow
         if (doneColumn is null) return;
 
         viewModel.MoveCardCommand.Execute((card, doneColumn));
+        if (!doneColumn.Cards.Contains(card)) return; // refused: it waits on an open task
         MaybePromptCompletionNote(card, doneColumn, viewModel);
         MaybePromptNotifySender([card], doneColumn, viewModel);
     }

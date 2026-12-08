@@ -419,6 +419,8 @@
                 <local:BulletItem Text="Links that would make a circle, link a task to itself or repeat a link are refused, with the reason."/>
                 <local:BulletItem Text="A card with links shows a line: how many related tasks, or in red Blocking or Blocked while the task waiting, or waited on, is not yet Done."/>
                 <local:BulletItem Text="In the task window and the card's Related Tasks menu, Blocks is red while the task it blocks is still open."/>
+                <local:BulletItem Text="A task that depends on a task still open can't be marked Done. You are told what it is waiting on."/>
+                <local:BulletItem Text="Finish that task first, or remove the link under Related tasks."/>
                 <local:BulletItem Text="Right-click a card, Related Tasks, opens a linked task. If a filter is hiding it, you are asked whether to clear the filters."/>
                 <local:BulletItem Text="A linked task that was archived or deleted keeps its link and shows that. Deleting a task for good removes its links."/>
 
@@ -545,6 +547,7 @@
                 <local:BulletItem Text="Today, Tomorrow, This Week and No Due Date clear the other filters first."/>
                 <local:BulletItem Text="Right-click one of these, or Waiting On, while it is on to turn it off. The other filters stay as they are."/>
                 <local:BulletItem Text="Today and This Week include overdue tasks."/>
+                <local:BulletItem Text="The This Week count at the top of the board counts the same tasks, leaving out Done."/>
                 <local:BulletItem Text="This Week runs to the end of this week. Weeks start on Monday, or on Sunday if you choose it in Settings, General tab."/>
                 <local:BulletItem Text="These buttons also show tasks starting in that period."/>
                 <local:BulletItem Text="From and To set a due date range. Leave either end blank to leave it open."/>
@@ -656,7 +659,7 @@
                 <local:BulletItem Text="Reset all fields puts everything back to the defaults."/>
 
                 <TextBlock x:Name="HelpSection_Dashboard" Text="Dashboard" Style="{StaticResource HelpSectionHeaderStyle}"/>
-                <local:BulletItem Text="The banner shows Open, Overdue, Due Today and Due This Week."/>
+                <local:BulletItem Text="The banner shows Open, Overdue, Due Today and This Week."/>
                 <local:BulletItem Text="Double-click the banner for the full Dashboard."/>
                 <local:BulletItem Text="Seven tiles and six charts cover status, due dates, completions, stalled work, projects and people."/>
                 <local:BulletItem Text="Hover over a bar for its numbers."/>

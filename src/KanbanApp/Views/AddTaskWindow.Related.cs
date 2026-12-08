@@ -22,6 +22,15 @@ public partial class AddTaskWindow
     // Tasks that have a task screen open right now, so following a link never opens a second window for one task.
     private static readonly Dictionary<int, AddTaskWindow> OpenEditors = [];
 
+    // The open tasks this one depends on, as the links stand in this window (so removing one here lets the task be
+    // finished): while there are any, saving it into Done or Mark Done is refused.
+    internal IReadOnlyList<string> OpenTasksThisWaitsOn() =>
+        _related.Where(r => r.Type == RelationType.DependsOn)
+            .Select(r => _viewModel.BriefOf(r.OtherId))
+            .Where(b => b is { OnBoard: true, IsDone: false })
+            .Select(b => b!.Title)
+            .ToList();
+
     // The rows as the links to store for this task.
     private List<CardLink> LinksFor(int cardId) => _related.Select(r => CardLinkRules.FromPerspective(cardId, r.Type, r.OtherId)).ToList();
 

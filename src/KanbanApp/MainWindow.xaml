@@ -1034,7 +1034,7 @@
                     </StackPanel>
                     <StackPanel Style="{StaticResource StatChipStyle}">
                         <TextBlock Text="{Binding DueThisWeekCount}" Style="{StaticResource StatNumberStyle}" Foreground="#FFFFEE58"/>
-                        <TextBlock Text="Due This Week" Style="{StaticResource StatLabelStyle}"/>
+                        <TextBlock Text="This Week" Style="{StaticResource StatLabelStyle}"/>
                     </StackPanel>
                     <!-- Only while cards are picked for a multi-card drag. -->
                     <StackPanel Style="{StaticResource StatChipStyle}" Background="Transparent"
