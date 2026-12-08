@@ -44,7 +44,7 @@ public partial class AddTaskWindow
         }
         else
         {
-            preview = new TextBlock { Text = "📄", FontSize = 20, Width = 40, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+            preview = new TextBlock { Text = AttachmentPaths.IsFolder(attachment.FilePath) ? "📁" : "📄", FontSize = 20, Width = 40, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
         }
         Grid.SetColumn(preview, 0);
         preview.Cursor = Cursors.Hand;
@@ -85,14 +85,15 @@ public partial class AddTaskWindow
 
     private static void OpenAttachment(string path)
     {
-        if (!File.Exists(path))
+        if (!AttachmentPaths.Exists(path))
         {
             Dialogs.Tell(ActiveWindow, "File Not Found",
                 "This attachment can no longer be found.\n\nIt may have been moved, renamed or deleted, or be on a drive that is not connected.", DialogTone.Warning, path);
             return;
         }
 
-        if (AttachmentFiles.CanRunAProgram(path)
+        // A folder opens in Explorer; only a file can be a program.
+        if (!AttachmentPaths.IsFolder(path) && AttachmentFiles.CanRunAProgram(path)
             && !Dialogs.Confirm(ActiveWindow, AttachmentFiles.ProgramQuestion(path)))
         {
             return;
@@ -279,7 +280,7 @@ public partial class AddTaskWindow
         foreach (var path in _sessionPastedFilePaths)
         {
             if (survivingPaths.Contains(path)) continue;
-            try { if (File.Exists(path)) File.Delete(path); } catch { /* best effort */ }
+            try { AttachmentPaths.Delete(path); } catch { /* best effort */ }
         }
     }
 }

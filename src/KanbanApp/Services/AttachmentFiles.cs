@@ -99,6 +99,16 @@ public static class AttachmentFiles
             : $"{extension.TrimStart('.').ToUpperInvariant()} File (*{extension})|*{extension}|All Files (*.*)|*.*";
     }
 
+    // An attached folder, copied with everything in it into the chosen folder. A name already used there gets " (2)".
+    public static string SaveFolderCopy(string source, string destinationParent)
+    {
+        var name = AttachmentPaths.FolderName(source);
+        var destination = Path.Combine(destinationParent, name);
+        for (var n = 2; AttachmentPaths.Exists(destination); n++) destination = Path.Combine(destinationParent, $"{name} ({n})");
+        AttachmentPaths.CopyFolder(source, destination);
+        return destination;
+    }
+
     // False when the chosen place is the attachment itself, where there is nothing to do.
     public static bool SaveCopy(string source, string destination)
     {

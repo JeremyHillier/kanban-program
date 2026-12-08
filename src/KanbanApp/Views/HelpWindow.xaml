@@ -357,6 +357,8 @@
                 <local:BulletItem Text="The button saves a copy of the email on this computer only, to attach it. Nothing is sent anywhere."/>
                 <local:BulletItem Text="In the task window, drop a file or an email anywhere, the Task and Notes boxes included. It is attached and the Secondary tab shows it."/>
                 <local:BulletItem Text="Only the Link box takes a file or folder from Explorer as the task's link instead."/>
+                <local:BulletItem Text="Drop a folder to attach a copy of it with everything inside. Click it to open it in Explorer."/>
+                <local:BulletItem Text="Emailing the task, or adding it to the calendar, sends an attached folder as a .zip file."/>
                 <local:BulletItem Text="Paste Screenshot attaches the picture on the clipboard."/>
                 <local:BulletItem Text="Click a thumbnail or file name to open it."/>
                 <local:BulletItem Text="A program or script asks before it opens. Enter leaves it unopened."/>

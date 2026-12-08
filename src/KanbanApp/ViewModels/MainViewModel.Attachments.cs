@@ -25,7 +25,7 @@ public partial class MainViewModel
         {
             var currentPath = attachment.FilePath;
 
-            if (!File.Exists(currentPath) || _db.IsAttachmentPathReferencedElsewhere(currentPath, card.Id))
+            if (!KanbanApp.Services.AttachmentPaths.Exists(currentPath) || _db.IsAttachmentPathReferencedElsewhere(currentPath, card.Id))
             {
                 updated.Add((attachment.FilePath, attachment.DisplayName, attachment.AddedDate));
                 continue;
@@ -60,7 +60,7 @@ public partial class MainViewModel
 
         Directory.CreateDirectory(destinationDir);
 
-        if (File.Exists(destPath))
+        if (KanbanApp.Services.AttachmentPaths.Exists(destPath))
         {
             var nameOnly = Path.GetFileNameWithoutExtension(destPath);
             var ext = Path.GetExtension(destPath);
@@ -69,10 +69,10 @@ public partial class MainViewModel
             {
                 destPath = Path.Combine(destinationDir, $"{nameOnly}_{counter}{ext}");
                 counter++;
-            } while (File.Exists(destPath));
+            } while (KanbanApp.Services.AttachmentPaths.Exists(destPath));
         }
 
-        File.Move(currentPath, destPath);
+        KanbanApp.Services.AttachmentPaths.Move(currentPath, destPath);
         return destPath;
     }
 
@@ -86,11 +86,11 @@ public partial class MainViewModel
             try
             {
                 var fullPath = Path.GetFullPath(attachment.FilePath);
-                if (!fullPath.StartsWith(attachmentsDir, StringComparison.OrdinalIgnoreCase)) continue;
-                if (!File.Exists(fullPath)) continue;
+                if (!KanbanApp.Services.AttachmentPaths.IsInside(fullPath, attachmentsDir)) continue;
+                if (!KanbanApp.Services.AttachmentPaths.Exists(fullPath)) continue;
                 if (_db.IsAttachmentPathReferencedElsewhere(fullPath, cardId)) continue;
 
-                File.Delete(fullPath);
+                KanbanApp.Services.AttachmentPaths.Delete(fullPath);
             }
             catch
             {

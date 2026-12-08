@@ -70,11 +70,11 @@ public static class OutlookCalendarHelper
 
         // A file that can't be attached (moved, locked) shouldn't cost the user the appointment.
         string? attachProblem = null;
-        foreach (var attachment in card.Attachments.Where(a => File.Exists(a.FilePath)))
+        foreach (var path in AttachmentPaths.ForSending(card.Attachments.Select(a => a.FilePath), AttachmentPaths.ZipRoot))
         {
             try
             {
-                item.Attachments.Add(attachment.FilePath);
+                item.Attachments.Add(path);
             }
             catch (Exception ex)
             {

@@ -51,9 +51,9 @@ public partial class MainViewModel
             try
             {
                 var fullPath = Path.GetFullPath(filePath);
-                if (!fullPath.StartsWith(attachmentsDir, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!KanbanApp.Services.AttachmentPaths.IsInside(fullPath, attachmentsDir)) continue;
                 if (_db.IsAttachmentPathReferencedElsewhere(fullPath, cardId)) continue;
-                if (File.Exists(fullPath)) File.Delete(fullPath);
+                KanbanApp.Services.AttachmentPaths.Delete(fullPath);
             }
             catch
             {

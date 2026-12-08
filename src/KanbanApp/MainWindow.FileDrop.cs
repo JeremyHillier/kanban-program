@@ -66,7 +66,7 @@ public partial class MainWindow
 
         foreach (var file in files.Where(f => f.WasSaved))
         {
-            try { if (File.Exists(file.FilePath)) File.Delete(file.FilePath); } catch { /* best effort, as the task window does */ }
+            try { AttachmentPaths.Delete(file.FilePath); } catch { /* best effort, as the task window does */ }
         }
     }
 }

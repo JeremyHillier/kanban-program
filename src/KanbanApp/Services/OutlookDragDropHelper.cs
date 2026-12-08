@@ -57,9 +57,25 @@ public static partial class OutlookDragDropHelper
 
     // Shared by drag-and-drop above and by "+ File..." (AddTaskWindow.AddFile_Click), so a
     // manually-picked file gets the same "copied and owned by the app" treatment as a dropped one.
+    // A dropped folder is copied whole, with everything in it; a copy that fails part way is taken away again.
     public static string CopyFileIntoAttachmentsDir(string sourcePath, string attachmentsDir)
     {
         Directory.CreateDirectory(attachmentsDir);
+        if (Directory.Exists(sourcePath))
+        {
+            var folderPath = UniquePath(Path.Combine(attachmentsDir, AttachmentPaths.FolderName(sourcePath)));
+            try
+            {
+                AttachmentPaths.CopyFolder(sourcePath, folderPath);
+            }
+            catch
+            {
+                try { AttachmentPaths.Delete(folderPath); } catch { /* best effort */ }
+                throw;
+            }
+            return folderPath;
+        }
+
         var destPath = UniquePath(Path.Combine(attachmentsDir, Path.GetFileName(sourcePath)));
         File.Copy(sourcePath, destPath);
         return destPath;
@@ -313,7 +329,7 @@ public static partial class OutlookDragDropHelper
 
     private static string UniquePath(string path)
     {
-        if (!File.Exists(path)) return path;
+        if (!AttachmentPaths.Exists(path)) return path;
 
         var dir = Path.GetDirectoryName(path)!;
         var name = Path.GetFileNameWithoutExtension(path);
@@ -324,7 +340,7 @@ public static partial class OutlookDragDropHelper
         {
             candidate = Path.Combine(dir, $"{name} ({i}){ext}");
             i++;
-        } while (File.Exists(candidate));
+        } while (AttachmentPaths.Exists(candidate));
         return candidate;
     }
 

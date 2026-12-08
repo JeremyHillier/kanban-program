@@ -60,12 +60,10 @@ public static partial class OutlookEmailHelper
 
             mailItem.HTMLBody = InsertAfterBodyTag(outlookHtml, content);
 
-            foreach (var attachment in card.Attachments)
+            // A folder goes in as a .zip of it.
+            foreach (var path in AttachmentPaths.ForSending(card.Attachments.Select(a => a.FilePath), AttachmentPaths.ZipRoot))
             {
-                if (File.Exists(attachment.FilePath))
-                {
-                    mailItem.Attachments.Add(attachment.FilePath);
-                }
+                mailItem.Attachments.Add(path);
             }
 
             AttachImportFile(mailItem, card, viewModel);
@@ -82,7 +80,7 @@ public static partial class OutlookEmailHelper
 
     private static void ComposeInDefaultMailApp(Window owner, CardViewModel card, string recipientEmail, MainViewModel viewModel)
     {
-        var attachmentPaths = card.Attachments.Select(a => a.FilePath).Where(File.Exists).ToList();
+        var attachmentPaths = AttachmentPaths.ForSending(card.Attachments.Select(a => a.FilePath), AttachmentPaths.ZipRoot);
 
         // Once per run: after the first time the user knows why a folder opens alongside the email.
         if (!_defaultMailAppNoticeShown)

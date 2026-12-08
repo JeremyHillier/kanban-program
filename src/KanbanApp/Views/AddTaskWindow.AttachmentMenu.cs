@@ -23,7 +23,7 @@ public partial class AddTaskWindow
     {
         menu.Items.Clear();
         var path = attachment.FilePath;
-        var exists = File.Exists(path);
+        var exists = AttachmentPaths.Exists(path);
 
         if (!exists)
         {
@@ -50,8 +50,17 @@ public partial class AddTaskWindow
         menu.Items.Add(item);
     }
 
+    // A folder is copied into a folder the user picks; a file is saved under a name, as Save As does.
     private void SaveAttachmentCopy(AttachmentViewModel attachment)
     {
+        if (AttachmentPaths.IsFolder(attachment.FilePath))
+        {
+            var picker = new Microsoft.Win32.OpenFolderDialog { Title = "Choose Where to Save a Copy of the Folder" };
+            if (picker.ShowDialog(this) != true) return;
+            Try("save the copy", () => AttachmentFiles.SaveFolderCopy(attachment.FilePath, picker.FolderName));
+            return;
+        }
+
         var fileName = string.IsNullOrWhiteSpace(attachment.DisplayName) ? Path.GetFileName(attachment.FilePath) : attachment.DisplayName;
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
