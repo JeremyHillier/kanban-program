@@ -417,7 +417,8 @@
                 <local:BulletItem Text="Each link shows the other task's title, in blue, and where it is now. Click the title to open that task over this one. Nothing you have typed here is lost."/>
                 <local:BulletItem Text="The X on a row removes the link. The links are saved with Save, like sub-tasks."/>
                 <local:BulletItem Text="Links that would make a circle, link a task to itself or repeat a link are refused, with the reason."/>
-                <local:BulletItem Text="A card with links shows a line: how many related tasks, Blocking, or in red Blocked while a task it depends on is not yet Done."/>
+                <local:BulletItem Text="A card with links shows a line: how many related tasks, or in red Blocking or Blocked while the task waiting, or waited on, is not yet Done."/>
+                <local:BulletItem Text="In the task window and the card's Related Tasks menu, Blocks is red while the task it blocks is still open."/>
                 <local:BulletItem Text="Right-click a card, Related Tasks, opens a linked task. If a filter is hiding it, you are asked whether to clear the filters."/>
                 <local:BulletItem Text="A linked task that was archived or deleted keeps its link and shows that. Deleting a task for good removes its links."/>
 

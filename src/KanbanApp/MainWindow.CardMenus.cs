@@ -187,7 +187,11 @@ public partial class MainWindow
             var relatedMenu = AddSubmenu(menu, "Related Tasks");
             foreach (var other in related)
             {
-                AddMenuItem(relatedMenu, $"{CardLinkRules.Label(other.Type)}: {MenuText(other.Title)}  ({other.Status})", () => OpenRelatedTask(other.OtherId, viewModel), isEnabled: other.OnBoard);
+                var item = AddMenuItem(relatedMenu, $"{CardLinkRules.Label(other.Type)}: {MenuText(other.Title)}  ({other.Status})", () => OpenRelatedTask(other.OtherId, viewModel), isEnabled: other.OnBoard);
+                if (other.Type == RelationType.Blocks && other.OnBoard && other.Status != "Done") // still waiting on this task
+                {
+                    item.Foreground = (System.Windows.Media.Brush)FindResource("BlockingTextBrush");
+                }
             }
         }
 

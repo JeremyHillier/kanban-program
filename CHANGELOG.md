@@ -16,6 +16,7 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - Improved: In the New Task and Edit Task windows, Waiting On now sits on the Main tab under Category. It shows when the category is Waiting, or when the task is already waiting on something.
 > - Improved: The New Task and Edit Task windows are more compact, with less space between their fields.
 > - Fixed: The next copy of a recurring task now starts in the column the task left when it was finished, so a category you changed carries on. Before, every copy went back to To Do.
+> - Improved: A task that other open tasks are waiting on now says Blocking in red on its card, as a blocked task already did. In the task window and the card's Related Tasks menu, Blocks shows in red while the task it blocks is still open.
 > - Improved: Setup's Outlook box now has a page of its own, lines up properly at every display scaling, and is ticked each time Setup runs.
 > - Improved: Help explains that running Setup with the Outlook box unticked removes the Add to Kanban button. To keep it off, untick the box with each update; switching it off in Outlook lasts only until the next update.
 > - Improved: Help says that in the new Outlook, you drag the email onto the board to start a task from it.

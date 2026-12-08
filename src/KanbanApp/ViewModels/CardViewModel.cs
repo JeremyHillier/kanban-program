@@ -539,6 +539,7 @@ public class CardViewModel(CardItem model) : ObservableObject
     public int BlockingCount { get; private set; }
     public bool HasRelated => RelatedCount > 0;
     public bool IsBlocked => WaitingOnTasksCount > 0;
+    public bool IsBlocking => BlockingCount > 0; // open tasks are waiting on this one: the card says so in red
 
     public string RelatedDisplay =>
         IsBlocked ? $"\U0001F517 Blocked: waiting on {WaitingOnTasksCount} task{(WaitingOnTasksCount == 1 ? "" : "s")}"
@@ -556,6 +557,7 @@ public class CardViewModel(CardItem model) : ObservableObject
         OnPropertyChanged(nameof(RelatedCount));
         OnPropertyChanged(nameof(HasRelated));
         OnPropertyChanged(nameof(IsBlocked));
+        OnPropertyChanged(nameof(IsBlocking));
         OnPropertyChanged(nameof(RelatedDisplay));
     }
 

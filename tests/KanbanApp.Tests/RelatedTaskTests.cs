@@ -129,6 +129,42 @@ public sealed class RelatedTaskBoardTests(WpfDispatcherFixture wpf) : IDisposabl
     });
 
     [Fact]
+    public void ATaskOthersWaitOn_IsBlocking_UntilTheyAreDone() => wpf.Run(() =>
+    {
+        var (board, a, b, _) = Board();
+        board.SetCardLinks(a, [CardLinkRules.FromPerspective(a.Id, RelationType.DependsOn, b.Id)]);
+
+        Assert.True(b.IsBlocking);
+        Assert.False(a.IsBlocking);
+        Assert.Contains("Blocking", b.RelatedDisplay);
+
+        board.MoveCardCommand.Execute((a, board.DoneColumn!));
+
+        Assert.False(b.IsBlocking);
+    });
+
+    [Fact]
+    public void TheTaskWindow_ShowsBlocksInRed_WhileTheBlockedTaskIsOpen_AndDependsOnInGrey() => wpf.Run(() =>
+    {
+        DropFileForNewTaskTests.EnsureAppResources();
+        var (board, a, b, _) = Board();
+        board.SetCardLinks(a, [CardLinkRules.FromPerspective(a.Id, RelationType.DependsOn, b.Id)]);
+        var red = ((System.Windows.Media.SolidColorBrush)System.Windows.Application.Current.Resources["BlockingTextBrush"]).Color;
+        System.Windows.Media.Color LabelColour(CardViewModel card)
+        {
+            var window = new KanbanApp.Views.AddTaskWindow(board, card, board.Columns.First(c => c.Cards.Contains(card)));
+            var row = (System.Windows.Controls.Grid)window.RelatedPanel.Children[0];
+            return ((System.Windows.Media.SolidColorBrush)row.Children.OfType<System.Windows.Controls.TextBlock>().First().Foreground).Color;
+        }
+
+        Assert.Equal(red, LabelColour(b)); // b blocks a, still open
+        Assert.NotEqual(red, LabelColour(a)); // a depends on b
+
+        board.MoveCardCommand.Execute((a, board.DoneColumn!));
+        Assert.NotEqual(red, LabelColour(b)); // a is done: nothing is held up any more
+    });
+
+    [Fact]
     public void ARefusedLink_IsLeftOut_AndNothingElseChanges() => wpf.Run(() =>
     {
         var (board, a, b, c) = Board();

@@ -20,6 +20,9 @@
             <GradientStop Color="#FF4B6D96" Offset="1"/>
         </LinearGradientBrush>
         <SolidColorBrush x:Key="DialogBandRuleBrush" Color="#FFC9A24B"/>
+        <!-- Links that hold work up, in red: a card blocked by an open task, or blocking one, and "Blocks" in the task
+             window and the card's Related Tasks menu while the task it blocks is still open. The same in both themes. -->
+        <SolidColorBrush x:Key="BlockingTextBrush" Color="#FFD32F2F"/>
         <!-- The project name on each task card, and the letters on the card's half-strength move, done and delete buttons.
              ThemeManager sets both themes. -->
         <SolidColorBrush x:Key="CardProjectBrush" Color="#FF2E4C73"/>

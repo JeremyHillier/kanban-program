@@ -519,8 +519,11 @@
                                                                                 <DataTrigger Binding="{Binding HasRelated}" Value="True">
                                                                                     <Setter Property="Visibility" Value="Visible"/>
                                                                                 </DataTrigger>
+                                                                                <DataTrigger Binding="{Binding IsBlocking}" Value="True">
+                                                                                    <Setter Property="Foreground" Value="{DynamicResource BlockingTextBrush}"/>
+                                                                                </DataTrigger>
                                                                                 <DataTrigger Binding="{Binding IsBlocked}" Value="True">
-                                                                                    <Setter Property="Foreground" Value="#FFD32F2F"/>
+                                                                                    <Setter Property="Foreground" Value="{DynamicResource BlockingTextBrush}"/>
                                                                                 </DataTrigger>
                                                                             </Style.Triggers>
                                                                         </Style>

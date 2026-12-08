@@ -49,10 +49,13 @@ public partial class AddTaskWindow
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
+        // "Blocks" in red while the task it blocks is still open on the board, as the card says "Blocking" in red.
+        var blocking = entry.Type == RelationType.Blocks && brief is { OnBoard: true, IsDone: false };
         var type = new TextBlock
         {
             Text = CardLinkRules.Label(entry.Type), VerticalAlignment = VerticalAlignment.Center, FontSize = 11,
-            Foreground = (Brush)FindResource("SecondaryTextBrush")
+            Foreground = (Brush)FindResource(blocking ? "BlockingTextBrush" : "SecondaryTextBrush"),
+            ToolTip = blocking ? "That task is waiting on this one" : null
         };
         row.Children.Add(type);
 
