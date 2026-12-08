@@ -26,6 +26,8 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - Fixed: The plus, minus, cross and tick marks on small buttons now sit exactly in the middle of their buttons. Before, they sat a little low, most of all the tick on the green Done button. This covers the New Task and Edit Task windows, the Done button on task cards, and clearing a project's or goal's dates.
 > - Improved: The New Task and Edit Task windows open much faster, most of all for a task with sub-tasks.
 > - Improved: Spelling is now checked a moment after the window appears, and in a sub-task once you click into it.
+> - Changed: An email or file dropped on the Task or Notes box in the task window is now attached, as anywhere else in the window. Before, an email's sender, subject and other details were pasted into the box as text.
+> - New: The task window now opens where you last left it, for every task.
 
 ## 0.184.0 — 2026-12-06
 

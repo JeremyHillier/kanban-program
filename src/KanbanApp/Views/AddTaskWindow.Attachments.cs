@@ -145,16 +145,17 @@ public partial class AddTaskWindow
         AddAttachmentRow(attachment);
     }
 
-    // A file dropped anywhere on the window that nothing else took (the Link box and the sub-task list have their own)
-    // is attached, as if it had been dropped on the Attachments box. The box lights up while it is dragged, and the
-    // Secondary tab, where attachments are listed, comes forward afterwards so the new row can be seen.
+    // A file or an email dragged anywhere on the window is attached, as if dropped on the Attachments box. That includes
+    // the Task and Notes boxes, which would otherwise paste an email's From, Subject and other lines in as text, so these
+    // are the window's Preview handlers and act before any box does. Only the Link box keeps a real file or folder from
+    // Explorer, as the task's link (LinkTextBox_PreviewDrop). Simple View hides the attachments, so there nothing is taken.
+    // The Attachments box lights up while a file is held over the window, and the Secondary tab, where attachments are
+    // listed, comes forward afterwards so the new row can be seen.
     private void Window_FileDragOver(object sender, DragEventArgs e)
     {
-        if (e.Handled) return;
-        // Simple View hides the attachments, so a file is not taken in where it could not be seen.
-        var canDrop = !_simplified && OutlookDragDropHelper.HasDroppableFiles(e.Data);
-        e.Effects = canDrop ? DragDropEffects.Copy : DragDropEffects.None;
-        AttachmentsDropTarget.Tag = canDrop ? "Over" : null;
+        if (!TakesAsAttachment(e)) return;
+        e.Effects = _simplified ? DragDropEffects.None : DragDropEffects.Copy;
+        AttachmentsDropTarget.Tag = _simplified ? null : "Over";
         e.Handled = true;
     }
 
@@ -163,28 +164,30 @@ public partial class AddTaskWindow
     private void Window_FileDrop(object sender, DragEventArgs e)
     {
         AttachmentsDropTarget.Tag = null;
-        if (e.Handled || _simplified) return;
-        AttachmentsDropZone_Drop(sender, e);
-        ShowSecondaryTab();
-    }
-
-    private void AttachmentsDropZone_DragOver(object sender, DragEventArgs e)
-    {
-        var canDrop = OutlookDragDropHelper.HasDroppableFiles(e.Data);
-        e.Effects = canDrop ? DragDropEffects.Copy : DragDropEffects.None;
-        AttachmentsDropTarget.Tag = canDrop ? "Over" : null;
+        if (!TakesAsAttachment(e)) return;
         e.Handled = true;
-    }
-
-    private void AttachmentsDropZone_Drop(object sender, DragEventArgs e)
-    {
-        e.Handled = true;
-        AttachmentsDropTarget.Tag = null;
-        if (!OutlookDragDropHelper.HasDroppableFiles(e.Data)) return;
-
+        if (_simplified) return;
         if (OutlookDragDropHelper.ReadDroppedFiles(this, e.Data, _viewModel.AttachmentsDir) is not { } files) return;
 
         AddDroppedRows(files);
+        ShowSecondaryTab();
+    }
+
+    private bool TakesAsAttachment(DragEventArgs e) => TakesAsAttachment(e.Data, IsWithin(e.OriginalSource, WebsiteUrlTextBox));
+
+    // Anything that is a file or an email, except a real file over the Link box. Plain text dragged in is left to the boxes.
+    internal static bool TakesAsAttachment(IDataObject data, bool overLinkBox) =>
+        OutlookDragDropHelper.HasDroppableFiles(data)
+        && !(overLinkBox && data.GetDataPresent(DataFormats.FileDrop) && data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 });
+
+    private static bool IsWithin(object? source, DependencyObject container)
+    {
+        for (var item = source as DependencyObject; item is not null;
+             item = item is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(item) : LogicalTreeHelper.GetParent(item))
+        {
+            if (ReferenceEquals(item, container)) return true;
+        }
+        return false;
     }
 
     // Files dropped on the board outside a card, for a new task (MainWindow.FileDrop): attached as if dropped here. The

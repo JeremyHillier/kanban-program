@@ -9,7 +9,7 @@
         Title="Add Task" Width="820" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         ShowInTaskbar="False"
-        AllowDrop="True" DragOver="Window_FileDragOver" DragLeave="Window_FileDragLeave" Drop="Window_FileDrop"
+        AllowDrop="True" PreviewDragEnter="Window_FileDragOver" PreviewDragOver="Window_FileDragOver" PreviewDragLeave="Window_FileDragLeave" PreviewDrop="Window_FileDrop"
         Background="{DynamicResource WindowBackgroundBrush}">
     <Window.Resources>
         <!-- A colour swatch (AddTaskWindow.Colour.cs): a ring around the chosen one, a faint ring under the mouse. -->
@@ -603,7 +603,7 @@
                 <StackPanel x:Name="RelatedPanel" Tag="FullOnly"/>
 
                 <!-- Attachments -->
-                <Border Tag="FullOnly" AllowDrop="True" DragOver="AttachmentsDropZone_DragOver" Drop="AttachmentsDropZone_Drop"
+                <Border Tag="FullOnly" AllowDrop="True"
                         BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="4"
                         Margin="0,8,0,0" Padding="8,6">
                     <StackPanel>

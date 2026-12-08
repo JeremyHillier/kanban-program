@@ -92,6 +92,8 @@ public partial class AddTaskWindow : Window
         viewModel.SaveRichNotes(card, _notesBlocks);
     }
 
+    internal const string PlacementKey = "TaskWindow";
+
     public AddTaskWindow(MainViewModel viewModel)
     {
         InitializeComponent();
@@ -131,6 +133,8 @@ public partial class AddTaskWindow : Window
         _fixEndsOfAutoCorrectBoxes = () => { fixTaskEnd(); fixNotesEnd(); };
 
         _viewModel = viewModel;
+        // Opens where a task window was last left on this PC, for every task, and remembers that again on close.
+        WindowPlacementMemory.AttachPosition(this, viewModel, PlacementKey);
         RestoreBoxHeights();
         CalendarWheelSupport.Attach(DueDatePicker);
         CalendarWheelSupport.Attach(StartDatePicker);
