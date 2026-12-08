@@ -180,7 +180,7 @@ public partial class MainViewModel
 
         _selectedFlagFilter = filter.Flag;
         _selectedWaitingOnFilter = filter.WaitingOn;
-        _dueFilter = filter.Due;
+        _dueFilter = BoardDueFilter(filter.Due);
         _dueRangeFrom = ParseDate(filter.DueFrom);
         _dueRangeTo = ParseDate(filter.DueTo);
         _keywordFilter = filter.Keyword;

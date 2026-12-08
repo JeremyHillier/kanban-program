@@ -399,10 +399,10 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
-        <Style x:Key="DueFilterButtonWithinWeek" BasedOn="{StaticResource SmallSquareButtonStyle}" TargetType="Button">
+        <Style x:Key="DueFilterButtonThisWeek" BasedOn="{StaticResource SmallSquareButtonStyle}" TargetType="Button">
             <Setter Property="BorderThickness" Value="1"/>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding DueFilter, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Within a Week'}" Value="True">
+                <DataTrigger Binding="{Binding DueFilter, Converter={StaticResource StringEqualsConverter}, ConverterParameter='This Week'}" Value="True">
                     <Setter Property="BorderBrush" Value="White"/>
                     <Setter Property="BorderThickness" Value="3"/>
                     <Setter Property="FontWeight" Value="Bold"/>
@@ -1266,9 +1266,9 @@
                                     <TextBlock Text="Tomorrow" TextAlignment="Center"/>
                                 </Viewbox>
                             </Button>
-                            <Button Style="{StaticResource DueFilterButtonWithinWeek}" Background="{DynamicResource FilterButtonBrush}" Foreground="White" Click="DueWithinWeek_Click" Tag="Within a Week" PreviewMouseRightButtonUp="DueFilterButton_PreviewMouseRightButtonUp"
-                                    ToolTip="Show only tasks due within a week. Clears every other filter first. Right-click to turn it off.">
-                                <TextBlock Text="Within a Week" TextWrapping="Wrap" TextAlignment="Center"/>
+                            <Button Style="{StaticResource DueFilterButtonThisWeek}" Background="{DynamicResource FilterButtonBrush}" Foreground="White" Click="DueThisWeek_Click" Tag="This Week" PreviewMouseRightButtonUp="DueFilterButton_PreviewMouseRightButtonUp"
+                                    ToolTip="Show only tasks due this week or overdue, and tasks starting this week. Weeks start on Monday, or on Sunday if chosen in Settings. Clears every other filter first. Right-click to turn it off.">
+                                <TextBlock Text="This Week" TextWrapping="Wrap" TextAlignment="Center"/>
                             </Button>
                             <Button Style="{StaticResource DueFilterButtonNone}" Background="{DynamicResource FilterButtonBrush}" Foreground="White" Click="DueNone_Click" Tag="No Due Date" PreviewMouseRightButtonUp="DueFilterButton_PreviewMouseRightButtonUp"
                                     ToolTip="Show only tasks with no due date. Clears every other filter first. Right-click to turn it off.">

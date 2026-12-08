@@ -226,6 +226,7 @@ public partial class MainViewModel
         string WaitingOn,
         string Due,
         DateTime Today,
+        DateTime EndOfWeek,
         DateTime? RangeFrom,
         DateTime? RangeTo,
         string? Keyword,
@@ -244,6 +245,7 @@ public partial class MainViewModel
         SelectedWaitingOnFilter,
         DueFilter,
         DateTime.Today,
+        ReportService.EndOfWeek(DateTime.Today, FirstDayOfWeek),
         DueRangeFrom,
         DueRangeTo,
         string.IsNullOrWhiteSpace(KeywordFilter) ? null : KeywordFilter.Trim(),
@@ -324,7 +326,7 @@ public partial class MainViewModel
 
     private bool MatchesFilters(CardViewModel card) => Matches(card, BuildFilterCriteria());
 
-    // The Today / Tomorrow / Within a Week buttons are about what needs attention on those days,
+    // The Today / Tomorrow / This Week buttons are about what needs attention on those days,
     // and a task that starts then does, even if it isn't due for a while. Shared with the Report
     // Builder's Due filter so the two agree.
     internal static bool StartsBetween(CardViewModel card, DateTime from, DateTime to) =>
@@ -341,6 +343,7 @@ public partial class MainViewModel
             var askedFor = criteria.Due switch
             {
                 "Tomorrow" => StartsBetween(card, criteria.Today.AddDays(1), criteria.Today.AddDays(1)),
+                ThisWeekFilter => StartsBetween(card, criteria.Today, criteria.EndOfWeek),
                 "Within a Week" => StartsBetween(card, criteria.Today, criteria.Today.AddDays(7)),
                 _ => false
             };
@@ -383,6 +386,10 @@ public partial class MainViewModel
             {
                 "Today" => (card.DueDate is not null && card.DueDate.Value.Date <= today) || StartsBetween(card, today, today),
                 "Tomorrow" => card.DueDate?.Date == today.AddDays(1) || StartsBetween(card, today.AddDays(1), today.AddDays(1)),
+                // This Week is the reports' week: due by its last day (overdue too), or starting before it ends. The week
+                // starts on Monday or Sunday (Settings). Within a Week, the next seven days, was the button before it; a
+                // saved filter holding it is read as This Week (BoardDueFilter), but the rule stays for anything setting it.
+                ThisWeekFilter => (card.DueDate is not null && card.DueDate.Value.Date <= criteria.EndOfWeek) || StartsBetween(card, today, criteria.EndOfWeek),
                 "Within a Week" => (card.DueDate is not null && card.DueDate.Value.Date <= today.AddDays(7)) || StartsBetween(card, today, today.AddDays(7)),
                 "No Due Date" => card.DueDate is null,
                 WaitingOnFilter => card.IsWaiting,
@@ -429,7 +436,7 @@ public partial class MainViewModel
         foreach (var option in options) option.IsExcluded = names.Contains(option.Name);
     }
 
-    // The Today / Tomorrow / Within a Week / No Due Date shortcuts, and Alt+T. These aren't meant to
+    // The Today / Tomorrow / This Week / No Due Date shortcuts, and Alt+T. These aren't meant to
     // stack on whatever narrowing is already applied - "Today" should answer "what's due today
     // across the whole board", not "what's due today within the project and priority I happened to
     // have selected". So every other filter is reset first and only the due filter is left set.
@@ -441,6 +448,12 @@ public partial class MainViewModel
     }
 
     public void ShowTodayOnly() => ShowDueFilterOnly("Today");
+
+    public const string ThisWeekFilter = ReportService.ThisWeek;
+
+    // A due filter as the board reads it back from the task file (the last session's, or a saved filter's): Within a
+    // Week, the button This Week replaced, opens as This Week so the button shows as on.
+    internal static string BoardDueFilter(string? saved) => saved == "Within a Week" ? ThisWeekFilter : saved ?? "All";
 
     // Right-click on one of those buttons: switches its filter off when it is the one that is on. The other
     // filters stay as they are. False when that button's filter was not on, so nothing changed.

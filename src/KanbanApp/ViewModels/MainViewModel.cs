@@ -241,7 +241,7 @@ public partial class MainViewModel : ObservableObject
             savedGoalFilter = SplitFilterNames(_db.GetSetting("LastGoalFilter")); // an older copy saved one name, or "All"
             _selectedFlagFilter = _db.GetSetting("LastFlagFilter") ?? "All";
             _selectedWaitingOnFilter = _db.GetSetting("LastWaitingOnFilter") ?? "All";
-            _dueFilter = _db.GetSetting("LastDueFilter") ?? "All";
+            _dueFilter = BoardDueFilter(_db.GetSetting("LastDueFilter"));
             _dueRangeFrom = DateTime.TryParse(_db.GetSetting("LastDueRangeFrom"), out var savedFrom) ? savedFrom : null;
             _dueRangeTo = DateTime.TryParse(_db.GetSetting("LastDueRangeTo"), out var savedTo) ? savedTo : null;
             _keywordFilter = _db.GetSetting("LastKeywordFilter") ?? string.Empty;

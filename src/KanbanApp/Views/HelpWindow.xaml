@@ -542,9 +542,10 @@
                 <local:BulletItem Text="Unassigned shows tasks with no person, goal or flag, or not waiting on anything."/>
                 <local:BulletItem Text="Waiting lists the answers on your tasks. Any shows every waiting task."/>
                 <local:BulletItem Text="Drag the bar under the lists to resize them. Double-click it to reset."/>
-                <local:BulletItem Text="Today, Tomorrow, Within a Week and No Due Date clear the other filters first."/>
+                <local:BulletItem Text="Today, Tomorrow, This Week and No Due Date clear the other filters first."/>
                 <local:BulletItem Text="Right-click one of these, or Waiting On, while it is on to turn it off. The other filters stay as they are."/>
-                <local:BulletItem Text="Today and Within a Week include overdue tasks."/>
+                <local:BulletItem Text="Today and This Week include overdue tasks."/>
+                <local:BulletItem Text="This Week runs to the end of this week. Weeks start on Monday, or on Sunday if you choose it in Settings, General tab."/>
                 <local:BulletItem Text="These buttons also show tasks starting in that period."/>
                 <local:BulletItem Text="From and To set a due date range. Leave either end blank to leave it open."/>
                 <local:BulletItem Text="Hide Future hides tasks until their start date, and shows how many are hidden."/>

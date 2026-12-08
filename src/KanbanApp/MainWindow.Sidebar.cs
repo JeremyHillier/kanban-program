@@ -123,10 +123,10 @@ public partial class MainWindow
         viewModel.ShowDueFilterOnly("Tomorrow");
     }
 
-    private void DueWithinWeek_Click(object sender, RoutedEventArgs e)
+    private void DueThisWeek_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not MainViewModel viewModel) return;
-        viewModel.ShowDueFilterOnly("Within a Week");
+        viewModel.ShowDueFilterOnly(MainViewModel.ThisWeekFilter);
     }
 
     private void DueNone_Click(object sender, RoutedEventArgs e)
