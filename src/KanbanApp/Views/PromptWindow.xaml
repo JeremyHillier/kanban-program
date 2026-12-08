@@ -31,8 +31,8 @@
                        Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,2"/>
         </StackPanel>
 
-        <Grid Grid.Row="3" Margin="0,16,0,0">
-            <Button x:Name="ManageLink" Content="_Manage list..." Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Center"
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <Button x:Name="ManageLink" Content="_Manage List..." Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Center"
                     Click="ManageLink_Click" IsTabStop="False" Cursor="Hand" Foreground="{DynamicResource AccentTextBrush}"
                     ToolTip="Add to, reword or prune the answers suggested here">
                 <Button.Template>

@@ -103,7 +103,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2">
                 <TextBlock Text="Button colours" Style="{StaticResource SectionHeaderStyle}"/>
-                <ComboBox x:Name="ButtonColoursComboBox" Width="140" Padding="4" HorizontalAlignment="Left" Margin="0,0,0,6"
+                <ComboBox x:Name="ButtonColoursComboBox" Width="140" Padding="6" HorizontalAlignment="Left" Margin="0,0,0,6"
                           AutomationProperties.Name="Button colours"
                           ToolTip="The colours of the buttons in the main screen's button panel. They change as you choose."
                           Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource CardBorderBrush}"/>
@@ -152,7 +152,7 @@
                 <TextBlock Text="Calendar and Gantt" Style="{StaticResource SectionHeaderStyle}"/>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
                     <TextBlock Text="Weeks start on:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                    <ComboBox x:Name="WeekStartComboBox" Width="140" Padding="4" SelectionChanged="WeekStartComboBox_SelectionChanged"
+                    <ComboBox x:Name="WeekStartComboBox" Width="140" Padding="6" SelectionChanged="WeekStartComboBox_SelectionChanged"
                               ToolTip="The first day of each week in the Calendar and Gantt views"
                               Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource CardBorderBrush}">
                         <ComboBoxItem Content="Monday"/>
@@ -162,7 +162,7 @@
                 <TextBlock Text="Task window" Style="{StaticResource SectionHeaderStyle}"/>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
                     <TextBlock Text="Opens in:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                    <ComboBox x:Name="TaskViewComboBox" Width="140" Padding="4" SelectionChanged="TaskViewComboBox_SelectionChanged"
+                    <ComboBox x:Name="TaskViewComboBox" Width="140" Padding="6" SelectionChanged="TaskViewComboBox_SelectionChanged"
                               ToolTip="Full shows every field. Simplified shows project, goal, task, due date, recurring and who. The Simple View / Full View button in the window switches it for that task only."
                               Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource CardBorderBrush}">
                         <ComboBoxItem Content="Full"/>
@@ -176,7 +176,7 @@
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                     <TextBlock Text="Splash duration:" VerticalAlignment="Center" Margin="0,0,8,0"
                                Foreground="{DynamicResource PrimaryTextBrush}"/>
-                    <ComboBox x:Name="SplashDelayComboBox" Width="140" Padding="4"
+                    <ComboBox x:Name="SplashDelayComboBox" Width="140" Padding="6"
                               Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
                               BorderBrush="{DynamicResource CardBorderBrush}"
                               SelectionChanged="SplashDelayComboBox_SelectionChanged">
@@ -196,7 +196,7 @@
                 <CheckBox x:Name="ShowWhatsNewCheckBox" Content="Show what's new after an update"
                           Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,8"
                           Checked="ShowWhatsNewCheckBox_Changed" Unchecked="ShowWhatsNewCheckBox_Changed"/>
-                <Button Content="Show _What's New" Padding="10,4" HorizontalAlignment="Left" Margin="0,0,0,20"
+                <Button Content="Show _What's New" Padding="10,6" HorizontalAlignment="Left" Margin="0,0,0,20"
                         Click="ShowWhatsNew_Click"
                         ToolTip="See what changed in the last few updates"
                         Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
@@ -256,7 +256,7 @@
                          Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
                          BorderBrush="{DynamicResource CardBorderBrush}"/>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                    <Button Content="Check _Spelling" Padding="12,4" Click="CheckDictionary_Click"
+                    <Button Content="Check _Spelling" Padding="10,6" Click="CheckDictionary_Click"
                             ToolTip="Test whether your words are accepted on this PC. If Windows is not applying them, they are kept in Windows' own dictionary instead."
                             Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
                     <TextBlock x:Name="DictionaryCheckText" FontSize="11" Margin="10,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"

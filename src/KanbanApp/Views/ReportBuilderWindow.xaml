@@ -95,7 +95,7 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left">
                     <Button MinWidth="96" Padding="14,6" Content="Help" Command="{x:Static views:HelpKey.ShowCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}" Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="Help for this window. (F1)" Margin="0,0,8,0"/>
-                    <Button MinWidth="96" Padding="14,6" Content="_Reset all fields" Click="Reset_Click" ToolTip="Put every field back to its starting value"
+                    <Button MinWidth="96" Padding="14,6" Content="_Reset All Fields" Click="Reset_Click" ToolTip="Put every field back to its starting value"
                             Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">

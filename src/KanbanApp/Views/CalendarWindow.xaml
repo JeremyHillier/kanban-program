@@ -22,7 +22,7 @@
                         Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
                 <Button Content="&#x25B6;" Padding="10,6" Margin="6,0,0,0" Click="Next_Click" ToolTip="Later (Right arrow)" AutomationProperties.Name="Next"
                         Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                <DatePicker x:Name="GoToDatePicker" Width="140" Margin="10,0,0,0" VerticalAlignment="Center" SelectedDateChanged="GoToDate_Changed"
+                <DatePicker x:Name="GoToDatePicker" Width="140" Padding="4" Margin="10,0,0,0" VerticalAlignment="Center" SelectedDateChanged="GoToDate_Changed"
                             AutomationProperties.Name="Go to date" ToolTip="Select a date to go to"/>
                 <TextBlock x:Name="RangeLabel" VerticalAlignment="Center" Margin="16,0,0,0" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource PrimaryTextBrush}"/>
             </StackPanel>
@@ -111,7 +111,7 @@
             </Border>
         </Grid>
 
-        <Grid Grid.Row="3" Margin="0,16,0,0">
+        <Grid Grid.Row="3" Margin="0,12,0,0">
             <Button MinWidth="96" Padding="14,6" Content="Help" HorizontalAlignment="Left" Command="{x:Static views:HelpKey.ShowCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
                     Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="Open Help at the section about the Calendar. (F1)"/>
             <Button MinWidth="96" Padding="14,6" Content="Close" HorizontalAlignment="Right" IsCancel="True" IsDefault="True"

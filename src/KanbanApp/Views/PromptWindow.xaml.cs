@@ -12,7 +12,7 @@ public partial class PromptWindow : Window
     // initialValue / okText are for changing an existing value (the card's Waiting On) rather than
     // adding a new one: the box starts filled in and selected, and the button says Save.
     // suggestions are past answers to offer while typing (see TextBoxSuggestions); forgetSuggestion
-    // lets Shift+Delete take one off that list for good. manageSuggestions puts a "Manage list..."
+    // lets Shift+Delete take one off that list for good. manageSuggestions puts a "Manage List..."
     // link on the prompt: it opens whatever manages the list (owned by this window) and returns
     // the answers as they stand afterwards.
     public PromptWindow(string title, string label, string? initialValue = null, string okText = "Add",

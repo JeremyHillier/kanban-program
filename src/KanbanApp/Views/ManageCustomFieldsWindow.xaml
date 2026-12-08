@@ -12,7 +12,7 @@
         <Grid x:Name="FieldsGrid"/>
         <TextBlock x:Name="HintText" TextWrapping="Wrap" FontSize="11" Margin="0,12,0,0" Foreground="{DynamicResource SecondaryTextBrush}"
                    Text="Active off hides a field everywhere: what tasks hold stays, and comes back when you tick it again. Keep on repeat is for repeating tasks: ticked, the next occurrence has the field with the same value; unticked, it has the field but empty (for a figure counted afresh each time). A field's type can't change once a task holds a value in it. Names must differ from the task's own headings in Excel files (Title, Notes and so on)."/>
-        <Grid Margin="0,14,0,0">
+        <Grid Margin="0,12,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>

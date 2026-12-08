@@ -33,6 +33,9 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - Improved: In the Waiting On List, the number of tasks waiting on each answer now has a column of its own.
 > - New: In the Waiting On List, Ctrl+click or Shift+click to pick several answers and delete them together. Clearing them from their tasks is one step that Undo brings back.
 > - Fixed: The buttons at the bottom of the Waiting On List are now evenly spaced.
+> - Improved: The buttons at the bottom of every window now sit the same distance below the window's contents.
+> - Improved: Drop-down lists and date boxes now have the same inner spacing in every window, and the buttons in Settings are all one size.
+> - Improved: Every button now uses capitals for its main words, such as Copy Details and Reset All Fields.
 
 ## 0.184.0 — 2026-12-06
 

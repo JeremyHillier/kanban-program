@@ -663,7 +663,7 @@
                 <local:BulletItem Text="Quick Report, Ctrl+Shift+P, runs a saved view in two clicks."/>
                 <local:BulletItem Text="Standard reports come ready to run. Change or delete them like your own."/>
                 <local:BulletItem Text="Today and This Week is a short report of what is due now. Quick Report opens on it at first."/>
-                <local:BulletItem Text="Reset all fields puts everything back to the defaults."/>
+                <local:BulletItem Text="Reset All Fields puts everything back to the defaults."/>
 
                 <TextBlock x:Name="HelpSection_Dashboard" Text="Dashboard" Style="{StaticResource HelpSectionHeaderStyle}"/>
                 <local:BulletItem Text="The banner shows Open, Overdue, Due Today and This Week."/>
@@ -906,7 +906,7 @@
             </TabItem>
         </TabControl>
 
-        <Grid Grid.Row="2" Margin="0,10,0,0">
+        <Grid Grid.Row="2" Margin="0,12,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
             <Button MinWidth="96" Padding="14,6" Content="_Report a Problem" Margin="0,0,8,0" Click="ReportProblem_Click"
                     ToolTip="Open an email to support with the app's error log attached"

@@ -34,7 +34,7 @@
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,10,0,0">
             <TextBlock Text="This task" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource PrimaryTextBrush}"/>
-            <ComboBox x:Name="TypeBox" Width="170" Padding="6,4" VerticalContentAlignment="Center" AutomationProperties.Name="How the tasks are related"
+            <ComboBox x:Name="TypeBox" Width="170" Padding="6" VerticalContentAlignment="Center" AutomationProperties.Name="How the tasks are related"
                       Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource CardBorderBrush}"/>
             <TextBlock x:Name="ChosenText" VerticalAlignment="Center" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="200" FontWeight="SemiBold"
                        Foreground="{DynamicResource PrimaryTextBrush}"/>

@@ -65,6 +65,46 @@ public sealed class DialogStandardTests
     }
 
     [Fact]
+    public void FooterRow_Sits12BelowTheContent()
+    {
+        // The task window and Settings inset their parts on their own; Delete Recurring Task's choice buttons above already end in a gap.
+        string[] own = ["AddTaskWindow", "SettingsWindow", "DeleteRecurringTaskWindow"];
+        var wrong = new List<string>();
+        foreach (var (name, doc) in Dialogs())
+        {
+            if (own.Contains(name)) continue;
+            var layout = RootLayout(doc);
+            var closer = doc.Descendants().FirstOrDefault(e => Is(e, "Button") && !InTemplate(e)
+                && (A(e, "Content") is "Help" or "Close" or "Cancel" || A(e, "IsCancel") == "True"));
+            if (closer is null) continue;
+            var footer = closer.AncestorsAndSelf().FirstOrDefault(e => e.Parent == layout);
+            if (footer is null) continue;
+            if (A(footer, "Margin")?.Split(',') is not [_, "12", ..]) wrong.Add($"{name}: footer margin {A(footer, "Margin") ?? "none"}");
+        }
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
+    [Fact]
+    public void ButtonLabels_AreInTitleCase()
+    {
+        string[] small = ["a", "an", "the", "and", "or", "to", "of", "in", "on", "for", "as", "at", "by", "from", "with", "into"];
+        var wrong = new List<string>();
+        foreach (var (name, doc) in Dialogs())
+        {
+            foreach (var button in doc.Descendants().Where(e => Is(e, "Button")))
+            {
+                if (A(button, "Content") is not { } content || content.StartsWith('{')) continue;
+                var words = content.Replace("_", "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                for (var i = 0; i < words.Length; i++)
+                {
+                    if (char.IsLower(words[i][0]) && (i == 0 || !small.Contains(words[i].TrimEnd('.')))) { wrong.Add($"{name}: {content}"); break; }
+                }
+            }
+        }
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
+    [Fact]
     public void ButtonsSayWhatTheyDo_NeverOkSaveChangesOrSaveAndAmpersand()
     {
         string[] banned = ["OK", "Save Changes", "Save & Close"];
