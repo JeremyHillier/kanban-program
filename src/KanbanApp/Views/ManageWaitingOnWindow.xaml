@@ -8,31 +8,66 @@
     <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource SecondaryTextStrongBrush}"
-                   Text="These are the answers offered when you fill in Waiting On. Anything you type there is added automatically. Renaming one also rewords it on every task that says it."/>
+                   Text="These are the answers offered when you fill in Waiting On. Anything you type there is added automatically. Renaming one also rewords it on every task that says it. Ctrl+click or Shift+click to pick several to delete."/>
 
-        <ListBox Grid.Row="1" x:Name="EntryList" DisplayMemberPath="Display" SelectionChanged="EntryList_SelectionChanged"
+        <!-- Column headings, lined up with the rows below. The last column stands in for the list's scroll bar. -->
+        <Grid Grid.Row="1" Margin="9,0,9,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="64"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Waiting On" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextStrongBrush}"/>
+            <TextBlock Grid.Column="1" Text="Tasks" FontWeight="SemiBold" TextAlignment="Right" Foreground="{DynamicResource SecondaryTextStrongBrush}"
+                       ToolTip="How many tasks on the board are waiting on it now"/>
+            <FrameworkElement Grid.Column="2" Width="{DynamicResource {x:Static SystemParameters.VerticalScrollBarWidthKey}}"/>
+        </Grid>
+
+        <ListBox Grid.Row="2" x:Name="EntryList" SelectionMode="Extended" SelectionChanged="EntryList_SelectionChanged"
                  MouseDoubleClick="Rename_Click" KeyDown="EntryList_KeyDown"
+                 ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
-                 BorderBrush="{DynamicResource CardBorderBrush}"/>
-        <TextBlock Grid.Row="1" x:Name="EmptyText" Visibility="Collapsed" TextWrapping="Wrap" TextAlignment="Center"
+                 BorderBrush="{DynamicResource CardBorderBrush}">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="6,3"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Display}"/>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="64"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="1" Text="{Binding TaskCount}" TextAlignment="Right"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Grid.Row="2" x:Name="EmptyText" Visibility="Collapsed" TextWrapping="Wrap" TextAlignment="Center"
                    VerticalAlignment="Center" Margin="24" IsHitTestVisible="False"
                    Foreground="{DynamicResource SecondaryTextStrongBrush}"
                    Text="Nothing here yet. Click Add, or fill in Waiting On on a task and it will appear here."/>
 
-        <Grid Grid.Row="2" Margin="0,12,0,0">
+        <Grid Grid.Row="3" Margin="0,12,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                 <Button MinWidth="96" Padding="14,6" Content="Help" Command="{x:Static views:HelpKey.ShowCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}" Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="Help for this window. (F1)"/>
                 <Button MinWidth="96" Padding="14,6" Margin="8,0,0,0" x:Name="DeleteButton" Content="_Delete" Click="Delete_Click" IsEnabled="False"
-                        ToolTip="Take this answer off the list (Delete key)"
+                        ToolTip="Take the chosen answers off the list (Delete key). Ctrl+click or Shift+click picks several."
                         Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                <Button MinWidth="96" Padding="14,6" Content="_Add..." ToolTip="Add an answer to suggest" Click="Add_Click"
+                <Button MinWidth="96" Padding="14,6" Margin="8,0,0,0" Content="_Add..." ToolTip="Add an answer to suggest" Click="Add_Click"
                         Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                <Button MinWidth="96" Padding="14,6" x:Name="RenameButton" Content="_Rename..." ToolTip="Give the answer a new name (F2)" Margin="8,0,0,0" Click="Rename_Click" IsEnabled="False"
+                <Button MinWidth="96" Padding="14,6" Margin="8,0,0,0" x:Name="RenameButton" Content="_Rename..." ToolTip="Give the answer a new name (F2). Pick just one to rename it." Click="Rename_Click" IsEnabled="False"
                         Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
             </StackPanel>
             <Button MinWidth="96" Padding="14,6" Content="Close" HorizontalAlignment="Right" IsCancel="True" IsDefault="True"

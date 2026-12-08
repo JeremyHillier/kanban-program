@@ -116,12 +116,16 @@ public partial class MainViewModel
 
     // Takes the answer off the list. With clearFromTasks, tasks that say it stop waiting too (one
     // Undo step); without, they keep it, and it goes on being suggested until none of them does.
-    public int DeleteWaitingOnSuggestion(string text, bool clearFromTasks)
+    public int DeleteWaitingOnSuggestion(string text, bool clearFromTasks) => DeleteWaitingOnSuggestions([text], clearFromTasks);
+
+    // The same for several answers at once: every task that says any of them is cleared in one Undo step.
+    // Returns how many tasks were cleared.
+    public int DeleteWaitingOnSuggestions(IReadOnlyCollection<string> texts, bool clearFromTasks)
     {
-        ForgetWaitingOnSuggestion(text);
+        foreach (var text in texts) ForgetWaitingOnSuggestion(text);
         if (!clearFromTasks) return 0;
 
-        var cards = CardsWaitingOn(text);
+        var cards = texts.SelectMany(CardsWaitingOn).Distinct().ToList();
         SetCardsWaitingOn(cards, null);
         return cards.Count;
     }

@@ -175,4 +175,51 @@ public sealed class WaitingOnSuggestionTests(WpfDispatcherFixture wpf) : IDispos
         Assert.Equal("Legal team", b.WaitingOn);
         Assert.Contains("Legal team", board.WaitingOnSuggestions);
     });
+
+    [Fact]
+    public void DeletingSeveral_TakesThemAllOff_AndClearsTheirTasksInOneUndoStep() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        var a = Add(board, "A", "Sam's quote");
+        var b = Add(board, "B", "Legal team");
+        var c = Add(board, "C", "Budget");
+        board.AddWaitingOnSuggestion("Unused");
+
+        Assert.Equal(2, board.DeleteWaitingOnSuggestions(["Sam's quote", "legal TEAM", "Unused"], clearFromTasks: true));
+        Assert.Null(a.WaitingOn);
+        Assert.Null(b.WaitingOn);
+        Assert.Equal("Budget", c.WaitingOn);
+        Assert.Equal(["Budget"], OpenBoard().WaitingOnSuggestions);
+
+        board.Undo(); // one step brings both tasks back
+        Assert.Equal("Sam's quote", a.WaitingOn);
+        Assert.Equal("Legal team", b.WaitingOn);
+    });
+
+    [Fact]
+    public void TheListWindow_PicksSeveralToDelete_ButRenamesOnlyOne() => wpf.Run(() =>
+    {
+        DropFileForNewTaskTests.EnsureAppResources();
+        var board = OpenBoard();
+        Add(board, "A", "Sam's quote");
+        board.AddWaitingOnSuggestion("Old");
+        board.AddWaitingOnSuggestion("Unused");
+        var window = new ManageWaitingOnWindow(board);
+        MainViewModel.WaitingOnEntry Entry(string text) => window.EntryList.Items.OfType<MainViewModel.WaitingOnEntry>().Single(e => e.Text == text);
+
+        Assert.Equal(System.Windows.Controls.SelectionMode.Extended, window.EntryList.SelectionMode);
+        Assert.Equal(1, Entry("Sam's quote").TaskCount);
+
+        window.EntryList.SelectedItems.Add(Entry("Old"));
+        Assert.True(window.RenameButton.IsEnabled);
+        window.EntryList.SelectedItems.Add(Entry("Unused"));
+        Assert.True(window.DeleteButton.IsEnabled);
+        Assert.False(window.RenameButton.IsEnabled);
+
+        // No task says either, so both go without a question.
+        window.DeleteButton.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        Assert.Equal(["Sam's quote"], board.WaitingOnSuggestions);
+        Assert.False(window.DeleteButton.IsEnabled);
+        window.Close();
+    });
 }

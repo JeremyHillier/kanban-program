@@ -30,6 +30,9 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - New: The task window now opens where you last left it, for every task.
 > - Fixed: Dragging a folder onto a task, or into the task window, now attaches a copy of the folder with everything in it. Before, it failed with an access denied message.
 > - New: An attached folder goes into an email or a calendar appointment as a .zip file.
+> - Improved: In the Waiting On List, the number of tasks waiting on each answer now has a column of its own.
+> - New: In the Waiting On List, Ctrl+click or Shift+click to pick several answers and delete them together. Clearing them from their tasks is one step that Undo brings back.
+> - Fixed: The buttons at the bottom of the Waiting On List are now evenly spaced.
 
 ## 0.184.0 — 2026-12-06
 
