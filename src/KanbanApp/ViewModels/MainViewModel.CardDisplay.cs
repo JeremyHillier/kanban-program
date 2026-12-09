@@ -36,8 +36,9 @@ public partial class MainViewModel
     // The flag, email and calendar buttons down a card's right side.
     public bool ShowCardSideButtons => ShowCardButtons && !IsNarrowColumns;
 
-    // The move, Done and Delete row: on unless Hide Buttons is on, or Settings has every one of its buttons unticked.
-    public bool ShowCardFootButtons => ShowCardButtons && CardParts.AnyFootButton;
+    // The move, Done and Delete row: on unless Hide Buttons is on, or Settings has every one of its buttons unticked,
+    // the added columns' move buttons included.
+    public bool ShowCardFootButtons => ShowCardButtons && (CardParts.AnyFootButton || AddedMoveButtonCount > 0);
 
     public string CardButtonsButtonLabel => ShowCardButtons ? "Hide Buttons" : "Show Buttons";
 
@@ -64,8 +65,37 @@ public partial class MainViewModel
         get => _cardParts;
         private set
         {
-            if (SetField(ref _cardParts, value)) OnPropertyChanged(nameof(ShowCardFootButtons));
+            if (!SetField(ref _cardParts, value)) return;
+            OnPropertyChanged(nameof(ShowCardFootButtons));
+            RefreshAddedMoveButtons();
         }
+    }
+
+    // A move button for each column the user added, after the four standard ones: five slots, the most a board can add,
+    // filled in board order. Each can be switched off in Settings > Card buttons like the others.
+    public IReadOnlyList<AddedMoveButton> AddedMoveButtons { get; } =
+        [.. Enumerable.Range(0, KanbanApp.Models.KanbanColumn.MaxColumns - KanbanApp.Models.KanbanColumn.RoleNames.Length).Select(_ => new AddedMoveButton())];
+
+    // How many of them a card shows now (CardButtonPlacementConverter counts them into the foot row).
+    public int AddedMoveButtonCount => AddedMoveButtons.Count(button => button.IsShown);
+
+    public void SetMoveButtonShown(ColumnViewModel column, bool shown) => SetHiddenCardParts(CardParts.WithMoveTo(column.Name, shown).Serialize());
+
+    // Runs when the columns, their letters or colours, or the ticked buttons change.
+    private void RefreshAddedMoveButtons()
+    {
+        if (Columns is not { } columns) return;
+        var added = columns.Where(c => c.IsCustom).ToList();
+        for (var i = 0; i < AddedMoveButtons.Count; i++)
+        {
+            var slot = AddedMoveButtons[i];
+            var column = i < added.Count ? added[i] : null;
+            slot.Column = column;
+            slot.Brush = column is null ? null : IsDarkMode ? column.Stripe ?? column.Background : column.Background;
+            slot.IsShown = column is not null && CardParts.ShowsMoveTo(column.Name);
+        }
+        OnPropertyChanged(nameof(AddedMoveButtonCount));
+        OnPropertyChanged(nameof(ShowCardFootButtons));
     }
 
     // The parts switched off, as saved ("Goal,Updated"); empty when everything shows.

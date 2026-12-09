@@ -5,7 +5,7 @@ namespace KanbanApp.ViewModels;
 
 // The columns. Five have a role (the move buttons on each card use four of them) and the names the user can give
 // them: a column's role never changes (Done is always where finished tasks go), only its label does. The user can
-// also add columns of their own, up to MaxColumns in all. An added column has no role and no move button: it is a
+// also add columns of their own, up to MaxColumns in all. An added column has no role, but every card gets a move button for it: it is a
 // place to put tasks, before Done, that can be moved along and removed again.
 public partial class MainViewModel
 {
@@ -35,14 +35,14 @@ public partial class MainViewModel
         }
     }
 
-    // Every standard column but Done gets a letter from its current name; Done's button is always a tick. A column
-    // the user added has no move button, so no letter, and does not take one from the others.
+    // Every column but Done gets a letter from its current name; Done's button is always a tick. The standard columns
+    // come first, so a column the user added never takes a letter they had.
     private void RefreshColumnLetters()
     {
-        var lettered = Columns.Where(c => c.Name != "Done" && !c.IsCustom).ToList();
+        var lettered = Columns.Where(c => c.Name != "Done" && !c.IsCustom).Concat(Columns.Where(c => c.IsCustom)).ToList();
         var letters = ColumnLetters.Assign(lettered.Select(c => c.DisplayName).ToList());
         for (var i = 0; i < lettered.Count; i++) lettered[i].QuickLetter = letters[i];
-        foreach (var column in Columns.Where(c => c.IsCustom)) column.QuickLetter = string.Empty;
+        RefreshAddedMoveButtons();
     }
 
     // Adds a column of the user's own, just before Done. Returns what is wrong, or null when it was added.

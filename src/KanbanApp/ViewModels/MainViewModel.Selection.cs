@@ -1,7 +1,7 @@
 using KanbanApp.Models;
 namespace KanbanApp.ViewModels;
 
-// Selecting several cards (Ctrl+click, Shift+click) so they can be handled together: dragged to
+// Picking cards - a plain click picks one, Ctrl+click and Shift+click several - so they can be handled together: dragged to
 // another column or as a block to a new place in their own column, or changed from the right-click
 // menu. Selection is screen state only and is never saved.
 public partial class MainViewModel
@@ -16,7 +16,23 @@ public partial class MainViewModel
 
     public int SelectedCardCount => SelectedCards.Count;
 
-    private void NotifySelectionChanged() => OnPropertyChanged(nameof(SelectedCardCount));
+    private void NotifySelectionChanged()
+    {
+        OnPropertyChanged(nameof(SelectedCardCount));
+        OnPropertyChanged(nameof(ShowSelectedCount));
+    }
+
+    // The Selected count at the top of the board: for two or more, since a plain click picks one.
+    public bool ShowSelectedCount => SelectedCardCount > 1;
+
+    // A plain click: just this card, so Delete and the right-click menu act on it.
+    public void SelectOnlyCard(CardViewModel card)
+    {
+        foreach (var other in Columns.SelectMany(c => c.Cards).Where(c => c.IsSelected && c != card)) other.IsSelected = false;
+        card.IsSelected = true;
+        _selectionAnchor = card;
+        NotifySelectionChanged();
+    }
 
     public void ToggleCardSelection(CardViewModel card)
     {

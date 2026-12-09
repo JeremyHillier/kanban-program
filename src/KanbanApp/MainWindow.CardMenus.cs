@@ -115,6 +115,8 @@ public partial class MainWindow
         if (viewModel.DoneColumn is { } done)
         {
             AddMenuItem(menu, DoneLabel(done), () => MoveCardDeferred(card, done, viewModel), isEnabled: currentColumn != done);
+            // A repeating task can skip this time. No underlined letter: S, K, I and P are all taken in this menu.
+            if (card.HasNextOccurrence) AddMenuItem(menu, "Skip", () => SkipOccurrence(card, viewModel));
             Separator();
         }
 

@@ -22,6 +22,7 @@
         <conv:ViewportWidthToCardWidthConverter x:Key="ViewportWidthToCardWidthConverter"/>
         <conv:SubtractConverter x:Key="SubtractConverter"/>
         <conv:CardButtonPlacementConverter x:Key="CardButtonPlacementConverter"/>
+        <conv:EqualValuesConverter x:Key="EqualValuesConverter"/>
         <conv:CardColumnsConverter x:Key="CardColumnsConverter"/>
         <conv:CardWidthConverter x:Key="CardWidthConverter"/>
         <conv:MoreThanOneConverter x:Key="MoreThanOneConverter"/>
@@ -641,6 +642,21 @@
                                                                             </DataTrigger>
                                                                         </Style.Triggers>
                                                                     </Style>
+        <!-- An added column's move button: dimmed and off while the card is in that column (its Tag is the column's Name). -->
+        <Style x:Key="CardMoveAddedStyle" TargetType="Button" BasedOn="{StaticResource QuickActionButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Value="True">
+                    <DataTrigger.Binding>
+                        <MultiBinding Converter="{StaticResource EqualValuesConverter}">
+                            <Binding Path="DataContext.Name" RelativeSource="{RelativeSource AncestorType=ItemsControl}"/>
+                            <Binding Path="Tag" RelativeSource="{RelativeSource Self}"/>
+                        </MultiBinding>
+                    </DataTrigger.Binding>
+                    <Setter Property="IsEnabled" Value="False"/>
+                    <Setter Property="Opacity" Value="0.35"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="CardMoveDoneStyle" TargetType="Button" BasedOn="{StaticResource QuickActionButtonStyle}">
                                                                         <Style.Triggers>
                                                                             <DataTrigger Binding="{Binding DataContext.Name, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="Done">
@@ -838,6 +854,7 @@
                                                                         <Binding Path="Data.ShowCardButtons" Source="{StaticResource Board}"/>
                                                                         <Binding Path="Data.IsLargeCards" Source="{StaticResource Board}"/>
                                                                         <Binding Path="CanEmailCard"/>
+                                                                        <Binding Path="Data.AddedMoveButtonCount" Source="{StaticResource Board}"/>
                                                                     </MultiBinding>
                                                                 </StackPanel.Tag>
                                                                 <StackPanel.Style><StaticResource ResourceKey="CardSideButtonsStyle"/></StackPanel.Style>
@@ -885,6 +902,18 @@
                                                                     Tag="Waiting" Visibility="{Binding Data.CardParts.MoveWaitingButton, Source={StaticResource Board}, Converter={StaticResource BooleanToVisibilityConverter}}" ToolTip="{Binding Data.WaitingColumn.MoveToolTip, Source={StaticResource Board}}" Click="QuickMove_Click">
                                                                 <Button.Style><StaticResource ResourceKey="CardMoveWaitingStyle"/></Button.Style>
                                                             </Button>
+                                                            <!-- A move button for each column the user added, in board order (MainViewModel.AddedMoveButtons): hidden when there is
+                                                                 no such column or Card buttons has it unticked. The Tag is the column's Name, as the standard buttons' is. -->
+                                                            <Button Content="{Binding Data.AddedMoveButtons[0].Column.QuickLetter, Source={StaticResource Board}}" Background="{Binding Data.AddedMoveButtons[0].Brush, Source={StaticResource Board}}" Foreground="{DynamicResource PrimaryTextBrush}" Style="{StaticResource CardMoveAddedStyle}"
+                                                                    Tag="{Binding Data.AddedMoveButtons[0].Column.Name, Source={StaticResource Board}}" Visibility="{Binding Data.AddedMoveButtons[0].IsShown, Source={StaticResource Board}, Converter={StaticResource BooleanToVisibilityConverter}}" ToolTip="{Binding Data.AddedMoveButtons[0].Column.MoveToolTip, Source={StaticResource Board}}" Click="QuickMove_Click"/>
+                                                            <Button Content="{Binding Data.AddedMoveButtons[1].Column.QuickLetter, Source={StaticResource Board}}" Background="{Binding Data.AddedMoveButtons[1].Brush, Source={StaticResource Board}}" Foreground="{DynamicResource PrimaryTextBrush}" Style="{StaticResource CardMoveAddedStyle}"
+                                                                    Tag="{Binding Data.AddedMoveButtons[1].Column.Name, Source={StaticResource Board}}" Visibility="{Binding Data.AddedMoveButtons[1].IsShown, Source={StaticResource Board}, Converter={StaticResource BooleanToVisibilityConverter}}" ToolTip="{Binding Data.AddedMoveButtons[1].Column.MoveToolTip, Source={StaticResource Board}}" Click="QuickMove_Click"/>
+                                                            <Button Content="{Binding Data.AddedMoveButtons[2].Column.QuickLetter, Source={StaticResource Board}}" Background="{Binding Data.AddedMoveButtons[2].Brush, Source={StaticResource Board}}" Foreground="{DynamicResource PrimaryTextBrush}" Style="{StaticResource CardMoveAddedStyle}"
+                                                                    Tag="{Binding Data.AddedMoveButtons[2].Column.Name, Source={StaticResource Board}}" Visibility="{Binding Data.AddedMoveButtons[2].IsShown, Source={StaticResource Board}, Converter={StaticResource BooleanToVisibilityConverter}}" ToolTip="{Binding Data.AddedMoveButtons[2].Column.MoveToolTip, Source={StaticResource Board}}" Click="QuickMove_Click"/>
+                                                            <Button Content="{Binding Data.AddedMoveButtons[3].Column.QuickLetter, Source={StaticResource Board}}" Background="{Binding Data.AddedMoveButtons[3].Brush, Source={StaticResource Board}}" Foreground="{DynamicResource PrimaryTextBrush}" Style="{StaticResource CardMoveAddedStyle}"
+                                                                    Tag="{Binding Data.AddedMoveButtons[3].Column.Name, Source={StaticResource Board}}" Visibility="{Binding Data.AddedMoveButtons[3].IsShown, Source={StaticResource Board}, Converter={StaticResource BooleanToVisibilityConverter}}" ToolTip="{Binding Data.AddedMoveButtons[3].Column.MoveToolTip, Source={StaticResource Board}}" Click="QuickMove_Click"/>
+                                                            <Button Content="{Binding Data.AddedMoveButtons[4].Column.QuickLetter, Source={StaticResource Board}}" Background="{Binding Data.AddedMoveButtons[4].Brush, Source={StaticResource Board}}" Foreground="{DynamicResource PrimaryTextBrush}" Style="{StaticResource CardMoveAddedStyle}"
+                                                                    Tag="{Binding Data.AddedMoveButtons[4].Column.Name, Source={StaticResource Board}}" Visibility="{Binding Data.AddedMoveButtons[4].IsShown, Source={StaticResource Board}, Converter={StaticResource BooleanToVisibilityConverter}}" ToolTip="{Binding Data.AddedMoveButtons[4].Column.MoveToolTip, Source={StaticResource Board}}" Click="QuickMove_Click"/>
                                                             <Button views:ButtonGlyph.Shape="Tick" Background="{StaticResource QuickDoneBrush}" Foreground="{DynamicResource QuickDoneTextBrush}" views:CardButtonRowPanel.StartsGroup="True"
                                                                     Tag="Done" Visibility="{Binding Data.CardParts.DoneButton, Source={StaticResource Board}, Converter={StaticResource BooleanToVisibilityConverter}}" ToolTip="{Binding Data.DoneColumn.MoveToolTip, Source={StaticResource Board}}" Click="QuickMove_Click">
                                                                 <Button.Style><StaticResource ResourceKey="CardMoveDoneStyle"/></Button.Style>
@@ -1036,9 +1065,9 @@
                         <TextBlock Text="{Binding DueThisWeekCount}" Style="{StaticResource StatNumberStyle}" Foreground="#FFFFEE58"/>
                         <TextBlock Text="This Week" Style="{StaticResource StatLabelStyle}"/>
                     </StackPanel>
-                    <!-- Only while cards are picked for a multi-card drag. -->
+                    <!-- Only while two or more cards are picked: a plain click picks one. -->
                     <StackPanel Style="{StaticResource StatChipStyle}" Background="Transparent"
-                                Visibility="{Binding SelectedCardCount, Converter={StaticResource GreaterThanZeroToVisibilityConverter}}"
+                                Visibility="{Binding ShowSelectedCount, Converter={StaticResource BooleanToVisibilityConverter}}"
                                 ToolTip="Tasks picked with Ctrl+click or Shift+click. Drag any of them to move them all together. Delete deletes them, after asking. Esc clears the selection.">
                         <TextBlock Text="{Binding SelectedCardCount}" Style="{StaticResource StatNumberStyle}" Foreground="#FF90CAF9"/>
                         <TextBlock Text="Selected" Style="{StaticResource StatLabelStyle}"/>

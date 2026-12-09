@@ -16,7 +16,7 @@ public partial class MainWindow
     // Set when a plain click lands on a card that's part of a multi-selection: the selection is
     // only cleared if the button comes back up without a drag, since the press may be the start of
     // dragging the whole group.
-    private bool _clearSelectionOnMouseUp;
+    private bool _pickOnlyOnMouseUp;
 
     private void Card_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -31,7 +31,7 @@ public partial class MainWindow
         }
 
         _dragStartPoint = e.GetPosition(null);
-        _clearSelectionOnMouseUp = false;
+        _pickOnlyOnMouseUp = false;
 
         // Clicks on a card's own buttons (quick-move, flag, email, delete) act on that card only and
         // leave the selection alone.
@@ -49,19 +49,31 @@ public partial class MainWindow
                 e.Handled = true;
                 break;
             case ModifierKeys.None when clicked.IsSelected:
-                _clearSelectionOnMouseUp = true;
+                // Already picked, perhaps with others: they stay picked in case this starts a drag of them all, and
+                // a click that ends without a drag picks just this one.
+                _pickOnlyOnMouseUp = true;
+                LeaveTextBox();
                 break;
-            case ModifierKeys.None when board.SelectedCardCount > 0:
-                board.ClearCardSelection();
+            case ModifierKeys.None:
+                board.SelectOnlyCard(clicked);
+                LeaveTextBox();
                 break;
         }
     }
 
     private void Card_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (!_clearSelectionOnMouseUp) return;
-        _clearSelectionOnMouseUp = false;
-        if (DataContext is MainViewModel board) board.ClearCardSelection();
+        if (!_pickOnlyOnMouseUp) return;
+        _pickOnlyOnMouseUp = false;
+        if (sender is FrameworkElement { DataContext: CardViewModel card } && DataContext is MainViewModel board) board.SelectOnlyCard(card);
+    }
+
+    // Delete deletes the picked task only when no text box has the key, so clicking a card takes the keyboard out of
+    // the search box, or any other text box it was in.
+    private void LeaveTextBox()
+    {
+        if (Keyboard.FocusedElement is not System.Windows.Controls.Primitives.TextBoxBase) return;
+        if (!Focus()) Keyboard.ClearFocus();
     }
 
     private static bool IsInsideButton(DependencyObject? element)
@@ -108,7 +120,7 @@ public partial class MainWindow
         if (sender is FrameworkElement { DataContext: CardViewModel card } element && DataContext is MainViewModel viewModel)
         {
             // A drag, not a click, so the mouse-up mustn't clear the selection being dragged.
-            _clearSelectionOnMouseUp = false;
+            _pickOnlyOnMouseUp = false;
 
             // Dragging a card that isn't selected drags just that card, and drops the selection so
             // what's highlighted always matches what the next group drag would carry.

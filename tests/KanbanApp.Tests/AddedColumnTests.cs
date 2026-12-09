@@ -22,7 +22,7 @@ public sealed class AddedColumnTests(WpfDispatcherFixture wpf) : IDisposable
         board.AddCard(title, column, null, "Normal", null, null, false, null, null);
 
     [Fact]
-    public void AnAddedColumn_SitsBeforeDone_HasNoLetter_AndLeavesTheOthersAlone() => wpf.Run(() =>
+    public void AnAddedColumn_SitsBeforeDone_TakesALetterOfItsOwn_AndLeavesTheOthersAlone() => wpf.Run(() =>
     {
         var board = OpenBoard();
         var doneColour = board.DoneColumn!.Background;
@@ -33,7 +33,7 @@ public sealed class AddedColumnTests(WpfDispatcherFixture wpf) : IDisposable
         var added = board.Columns[4];
         Assert.True(added.IsCustom);
         Assert.StartsWith("Custom ", added.Name);
-        Assert.Equal(string.Empty, added.QuickLetter);
+        Assert.Equal("R", added.QuickLetter); // after the standard columns' letters, never taking one of theirs
         Assert.Equal(["T", "P", "H", "W"], board.Columns.Take(4).Select(c => c.QuickLetter));
         Assert.Same(doneColour, board.DoneColumn.Background); // Done is still green, whatever comes before it
         Assert.NotSame(board.Columns[3].Background, added.Background);

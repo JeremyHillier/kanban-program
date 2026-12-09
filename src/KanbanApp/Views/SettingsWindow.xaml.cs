@@ -287,6 +287,7 @@ public partial class SettingsWindow : Window
     {
         _openingSettings = _viewModel.WithCurrentColumns(_openingSettings);
         BuildColumnRows();
+        BuildCardButtonBoxes(); // an added column's move button comes and goes with it
     }
 
     private void AddColumn_Click(object sender, RoutedEventArgs e)
@@ -362,7 +363,42 @@ public partial class SettingsWindow : Window
     private void BuildCardPartBoxes(MainViewModel viewModel)
     {
         foreach (var part in CardPartsShown.DetailParts) CardPartsGrid.Children.Add(CardPartBox(viewModel, part));
-        foreach (var part in CardPartsShown.ButtonParts) CardButtonsGrid.Children.Add(CardPartBox(viewModel, part));
+        BuildCardButtonBoxes();
+    }
+
+    // The buttons in two columns read top to bottom: the move buttons first (the standard columns', then one for each
+    // column the user added), then Done, Delete and the side buttons. Built again when a column is added, moved or
+    // removed on this page.
+    private void BuildCardButtonBoxes()
+    {
+        var boxes = CardPartsShown.ButtonParts.Select(part => CardPartBox(_viewModel, part)).ToList();
+        var afterMoves = CardPartsShown.ButtonParts.ToList().IndexOf(CardPart.DoneButton);
+        boxes.InsertRange(afterMoves, _viewModel.Columns.Where(c => c.IsCustom).Select(AddedMoveBox));
+        var rows = (boxes.Count + 1) / 2;
+
+        CardButtonsGrid.Children.Clear();
+        CardButtonsGrid.RowDefinitions.Clear();
+        CardButtonsGrid.ColumnDefinitions.Clear();
+        CardButtonsGrid.ColumnDefinitions.Add(new ColumnDefinition());
+        CardButtonsGrid.ColumnDefinitions.Add(new ColumnDefinition());
+        for (var row = 0; row < rows; row++) CardButtonsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        for (var i = 0; i < boxes.Count; i++)
+        {
+            Grid.SetColumn(boxes[i], i / rows);
+            Grid.SetRow(boxes[i], i % rows);
+            CardButtonsGrid.Children.Add(boxes[i]);
+        }
+    }
+
+    // An added column's move button, named after the column and following a rename made on this page.
+    private System.Windows.Controls.CheckBox AddedMoveBox(ColumnViewModel column)
+    {
+        var box = new System.Windows.Controls.CheckBox { IsChecked = _viewModel.CardParts.ShowsMoveTo(column.Name), Margin = new Thickness(0, 0, 8, 8) };
+        box.SetResourceReference(ForegroundProperty, "PrimaryTextBrush");
+        box.SetBinding(ContentControl.ContentProperty, new System.Windows.Data.Binding(nameof(ColumnViewModel.MoveToolTip)) { Source = column });
+        box.Checked += (_, _) => _viewModel.SetMoveButtonShown(column, true);
+        box.Unchecked += (_, _) => _viewModel.SetMoveButtonShown(column, false);
+        return box;
     }
 
     private static System.Windows.Controls.CheckBox CardPartBox(MainViewModel viewModel, CardPart part)

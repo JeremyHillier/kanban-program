@@ -18,9 +18,22 @@ public sealed class CardPartsShown
 
     private readonly HashSet<CardPart> _hidden;
 
-    private CardPartsShown(IEnumerable<CardPart> hidden) => _hidden = [.. hidden];
+    // The move buttons of columns the user added, switched off, by the column's Name ("Custom 7"). Saved in the same
+    // setting as "MoveTo:Custom 7"; an older version ignores the entry, as it does any name it doesn't know.
+    private readonly HashSet<string> _hiddenMoves;
+
+    public const string MovePrefix = "MoveTo:";
+
+    private CardPartsShown(IEnumerable<CardPart> hidden, IEnumerable<string>? hiddenMoves = null)
+    {
+        _hidden = [.. hidden];
+        _hiddenMoves = new HashSet<string>(hiddenMoves ?? [], StringComparer.Ordinal);
+    }
 
     public bool Shows(CardPart part) => !_hidden.Contains(part);
+
+    // An added column's move button. Each starts on, like every other part.
+    public bool ShowsMoveTo(string columnName) => !_hiddenMoves.Contains(columnName);
 
     // One property per part, for the card template to bind to.
     public bool Goal => Shows(CardPart.Goal);
@@ -66,17 +79,30 @@ public sealed class CardPartsShown
     {
         var hidden = new HashSet<CardPart>(_hidden);
         if (shown) hidden.Remove(part); else hidden.Add(part);
-        return new CardPartsShown(hidden);
+        return new CardPartsShown(hidden, _hiddenMoves);
     }
 
-    // "Goal,Updated": the parts switched off, in a fixed order so the same choice always saves the same.
-    public string Serialize() => string.Join(",", _hidden.Order());
+    public CardPartsShown WithMoveTo(string columnName, bool shown)
+    {
+        var hiddenMoves = new HashSet<string>(_hiddenMoves, StringComparer.Ordinal);
+        if (shown) hiddenMoves.Remove(columnName); else hiddenMoves.Add(columnName);
+        return new CardPartsShown(_hidden, hiddenMoves);
+    }
+
+    // "Goal,Updated,MoveTo:Custom 7": the parts switched off, in a fixed order so the same choice always saves the same.
+    public string Serialize() =>
+        string.Join(",", _hidden.Order().Select(part => part.ToString())
+            .Concat(_hiddenMoves.Order(StringComparer.Ordinal).Select(name => MovePrefix + name)));
 
     // Anything it doesn't recognise (a part from a later version, a typo) is ignored.
-    public static CardPartsShown Parse(string? saved) =>
-        new((saved ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(name => Enum.TryParse<CardPart>(name, out var part) ? part : (CardPart?)null)
-            .OfType<CardPart>());
+    public static CardPartsShown Parse(string? saved)
+    {
+        var names = (saved ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var parts = names.Select(name => Enum.TryParse<CardPart>(name, out var part) ? part : (CardPart?)null).OfType<CardPart>();
+        var moves = names.Where(name => name.StartsWith(MovePrefix, StringComparison.Ordinal) && name.Length > MovePrefix.Length)
+            .Select(name => name[MovePrefix.Length..]);
+        return new CardPartsShown(parts, moves);
+    }
 
     // What Settings calls each one. A move or Done button is named after its column there (it follows a rename);
     // these are the names it starts with.

@@ -316,6 +316,15 @@ public partial class MainViewModel
         RefreshDashboardStats();
     }
 
+    // Skip, on a repeating task's right-click menu: this one goes to Deleted and the next one comes up in the same
+    // column, as deleting it with the series kept going does, as one Undo step called Skip.
+    public void SkipOccurrence(CardViewModel card)
+    {
+        if (!card.HasNextOccurrence) return;
+        using var undo = RecordUndo(DescribeAction("Skip", [card]), [card]);
+        DeleteCard(card, spawnNextOccurrence: true);
+    }
+
     // A copy of the card in the same column with every field carried over, for starting a similar
     // task without retyping it. Sub-tasks come across unticked, since the copy is new work. Attached
     // files don't: each file lives in its own task's folder and is moved or removed along with that

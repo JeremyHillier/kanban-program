@@ -128,6 +128,13 @@ public partial class MainWindow
         Dispatcher.BeginInvoke(new Action(() => viewModel.DeleteCard(card, spawnNext)), DispatcherPriority.Background);
     }
 
+    // Skip, from a repeating task's right-click menu: no question, since Undo brings it back.
+    private void SkipOccurrence(CardViewModel card, MainViewModel viewModel)
+    {
+        viewModel.SkipOccurrence(card);
+        ShowStatusMessage("Skipped. The next one is on the board.");
+    }
+
     // Deleting a whole selection always asks, whatever the ConfirmDelete setting says: it is one
     // question for many tasks. If any of them would still create a next occurrence, the
     // recurring-task choice is asked once for the group instead.

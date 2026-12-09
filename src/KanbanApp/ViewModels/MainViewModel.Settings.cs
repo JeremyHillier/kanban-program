@@ -637,6 +637,7 @@ public partial class MainViewModel
             column.Background = palette[index];
             column.Stripe = IsDarkMode ? ColumnStripesDark[index] : null;
         }
+        RefreshAddedMoveButtons(); // their buttons take the columns' colours
     }
 
     public void ToggleCardSize()

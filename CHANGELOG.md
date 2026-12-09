@@ -36,6 +36,10 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - Improved: The buttons at the bottom of every window now sit the same distance below the window's contents.
 > - Improved: Drop-down lists and date boxes now have the same inner spacing in every window, and the buttons in Settings are all one size.
 > - Improved: Every button now uses capitals for its main words, such as Copy Details and Reset All Fields.
+> - New: Each column you add gets a move button on the cards, with a letter from its name. Settings, Card buttons, can switch each one off, as for the standard columns.
+> - Improved: Settings lists the card buttons in two columns read top to bottom, with the move buttons first.
+> - New: Skip, on the right-click menu of a repeating task, drops this occurrence and puts the next one on the board in the same column. Undo brings it back.
+> - New: Click a task to select it, then press Delete to delete it, with the same question as its Delete button.
 
 ## 0.184.0 — 2026-12-06
 

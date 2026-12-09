@@ -77,7 +77,7 @@
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
 
                 <TextBlock Text="Columns" Style="{StaticResource SectionHeaderStyle}"/>
-                <TextBlock Text="Rename any column's label. Its role on the board (e.g. what counts as &quot;done&quot;) doesn't change, and the letters on each card's move buttons follow the names. Add columns of your own below, up to ten in all: they sit before Done and have no move button on the cards. To hide a column from the board, right-click its name there; its tasks are kept."
+                <TextBlock Text="Rename any column's label. Its role on the board (e.g. what counts as &quot;done&quot;) doesn't change, and the letters on each card's move buttons follow the names. Add columns of your own below, up to ten in all: they sit before Done, and cards get a move button for each (see Card buttons). To hide a column from the board, right-click its name there; its tasks are kept."
                            FontSize="11" Margin="0,0,0,8" TextWrapping="Wrap"
                            Foreground="{DynamicResource SecondaryTextBrush}"/>
                 <StackPanel x:Name="ColumnNamesPanel" Margin="0,0,0,8"/>
@@ -117,8 +117,8 @@
                            FontSize="11" Margin="0,0,0,20" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
 
                 <TextBlock Text="Card buttons" Style="{StaticResource SectionHeaderStyle}"/>
-                <!-- One tick box per button (CardPartsShown.ButtonParts), added by the code behind. -->
-                <UniformGrid x:Name="CardButtonsGrid" Columns="2" Margin="0,0,0,4"/>
+                <!-- One tick box per button, in two columns read top to bottom (BuildCardButtonBoxes): the moves first, then the rest. -->
+                <Grid x:Name="CardButtonsGrid" Margin="0,0,0,4"/>
                 <TextBlock Text="Untick the buttons you don't need on a card. Everything they do is still on the right-click menu. Hide Buttons (Alt+U) takes every button off at once, whatever is ticked. The flag and calendar buttons are on large cards only."
                            FontSize="11" Margin="0,0,0,20" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
 

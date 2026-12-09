@@ -64,7 +64,7 @@
                 <local:BulletItem Text="The box is ticked each time Setup runs, so untick it with each update to keep the button off."/>
                 <local:BulletItem Text="Switching it off in Outlook's COM Add-ins list lasts only until the next update, which turns it back on."/>
                 <local:BulletItem Text="Each move button shows a letter from its column's name. The tick is always Done."/>
-                <local:BulletItem Text="A column you add has no move button. Drag a card to it, or use Move To on the card's right-click menu."/>
+                <local:BulletItem Text="A column you add gets a move button too, after the standard ones, with a letter from its name."/>
                 <local:BulletItem Text="Right-click a column's name to hide it. Its tasks are kept, still count and can still be moved to it."/>
                 <local:BulletItem Text="The columns left share its room. Ctrl+A does not pick the tasks in a hidden column."/>
                 <local:BulletItem Text="Right-click any column's name to show a hidden column again. Each task file remembers which are hidden."/>
@@ -114,8 +114,8 @@
                             <TextBlock Grid.Row="17" Grid.Column="1" Text="Review the tasks entered with Quick Add" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Grid.Row="18" Text="Alt+0 to Alt+9" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Grid.Row="18" Grid.Column="1" Text="Apply a saved custom filter" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="19" Text="Ctrl+click, Shift+click, Ctrl+A" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="19" Grid.Column="1" Text="Pick cards, a range of them in one column, or every card showing" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="19" Text="Click, Ctrl+click, Shift+click, Ctrl+A" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="19" Grid.Column="1" Text="Pick a card, more cards, a range of them in one column, or every card showing" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Grid.Row="20" Text="Delete" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Grid.Row="20" Grid.Column="1" Text="Delete the picked cards, after asking" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Grid.Row="21" Text="Esc" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
@@ -377,6 +377,8 @@
                 <local:BulletItem Text="So a task you moved to On Hold or a column you added starts its next one there. Finished from Done itself, the next one starts in To Do."/>
                 <local:BulletItem Text="Each task creates its next occurrence only once, even if finished again later."/>
                 <local:BulletItem Text="Deleting an unfinished recurring task asks: blue keeps the series going, red ends it."/>
+                <local:BulletItem Text="Right-click it and choose Skip, under Mark as Done, to drop this one without a question. The next one comes up in the same column."/>
+                <local:BulletItem Text="Undo brings back a skipped task and takes away the next one."/>
                 <TextBlock Text="Days of month" Style="{StaticResource HelpSubHeaderStyle}"/>
                 <local:BulletItem Text="Repeats every day within part of each month, then waits for the next month."/>
                 <local:BulletItem Text="Choose Days for dates of the month: Days 5 to 12 is the 5th to the 12th."/>
@@ -405,7 +407,8 @@
                 <local:BulletItem Text="The grouping and which lanes are collapsed are remembered for this task file."/>
 
                 <TextBlock x:Name="HelpSection_MassUpdate" Text="Changing several tasks at once" Style="{StaticResource HelpSectionHeaderStyle}"/>
-                <local:BulletItem Text="Ctrl+click picks tasks one at a time, Shift+click a range in one column, and Ctrl+A every task showing. Esc clears the picks."/>
+                <local:BulletItem Text="Click a task to pick it. Delete then deletes it, with the same question as its Delete button."/>
+                <local:BulletItem Text="Ctrl+click picks more tasks one at a time, Shift+click a range in one column, and Ctrl+A every task showing. Esc clears the picks."/>
                 <local:BulletItem Text="Right-click a picked task, Mass Update, to change them together. Tick each field to change; unticked fields stay as they are."/>
                 <local:BulletItem Text="Custom field adds one of your custom fields to the tasks (with a value if you type one), or takes it off."/>
                 <local:BulletItem Text="You can set the project, goal, priority, category (column), colour or what they wait on, and set, add or take off a person."/>
@@ -504,7 +507,8 @@
                 <local:BulletItem Text="Ctrl+click an active button again to remove it."/>
                 <local:BulletItem Text="Drag a card within its column to place it by hand. The order is kept until you sort again."/>
                 <TextBlock Text="Selecting several cards" Style="{StaticResource HelpSubHeaderStyle}"/>
-                <local:BulletItem Text="Ctrl+click to pick cards. Shift+click picks a range in one column."/>
+                <local:BulletItem Text="Click a card to pick it, and press Delete to delete it."/>
+                <local:BulletItem Text="Ctrl+click picks more cards. Shift+click picks a range in one column."/>
                 <local:BulletItem Text="Drag any picked card to move them all together."/>
                 <local:BulletItem Text="Right-click a picked card for actions on all of them."/>
                 <local:BulletItem Text="A tick in a submenu means every picked task already has it."/>
@@ -742,6 +746,7 @@
                 <local:BulletItem Text="Compact cards still show what a task is waiting on."/>
                 <local:BulletItem Text="Large cards show, in Settings, Board tab, picks which details a large card has: goal, dates, people, sub-tasks and more."/>
                 <local:BulletItem Text="Card buttons, in Settings, Board tab, picks which buttons a card has: the move letters, Done, Delete, flag, email and calendar."/>
+                <local:BulletItem Text="Each column you add has a move button there too. The list reads top to bottom, move buttons first."/>
                 <local:BulletItem Text="Hide Buttons, or Alt+U, takes every button off every card, whatever Card buttons has ticked."/>
                 <local:BulletItem Text="Show Buttons brings back the buttons Card buttons has ticked. Right-click a card for the same actions."/>
                 <local:BulletItem Text="The buttons left on a card close up. When there is room, the flag, email and calendar buttons join the row at the bottom."/>
