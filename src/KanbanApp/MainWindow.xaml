@@ -21,6 +21,7 @@
         <conv:GreaterThanZeroToVisibilityConverter x:Key="GreaterThanZeroToVisibilityConverter"/>
         <conv:ViewportWidthToCardWidthConverter x:Key="ViewportWidthToCardWidthConverter"/>
         <conv:SubtractConverter x:Key="SubtractConverter"/>
+        <conv:WidthPlusConverter x:Key="WidthPlusConverter"/>
         <conv:CardButtonPlacementConverter x:Key="CardButtonPlacementConverter"/>
         <conv:EqualValuesConverter x:Key="EqualValuesConverter"/>
         <conv:CardColumnsConverter x:Key="CardColumnsConverter"/>
@@ -106,6 +107,32 @@
             </Setter>
         </Style>
 
+        <!-- The button column's inner edge (MainWindow.Sidebar.cs). -->
+        <Style x:Key="SidebarWidthGripStyle" TargetType="Thumb">
+            <Setter Property="Cursor" Value="SizeWE"/>
+            <Setter Property="ToolTip" Value="Drag to make the button column wider. Double-click to put it back."/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="Transparent">
+                            <Border x:Name="Bar" Width="3" Height="48" CornerRadius="1.5" Opacity="0.55"
+                                    Background="{DynamicResource SidebarGripBrush}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bar" Property="Opacity" Value="1"/>
+                                <Setter TargetName="Bar" Property="Height" Value="80"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="Bar" Property="Opacity" Value="1"/>
+                                <Setter TargetName="Bar" Property="Height" Value="80"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="FilterResizeGripStyle" TargetType="Thumb">
             <Setter Property="Height" Value="10"/>
             <Setter Property="Cursor" Value="SizeNS"/>
@@ -1194,9 +1221,15 @@
                         <!-- Which task file is open; click for the others and Manage Task Files (MainWindow.TaskFiles.cs). -->
                         <!-- Every button in this column is drawn at three-quarter strength (#BF in its colour): a quarter of the panel
                              shows through, so the column reads softer in both themes while the white text stays. -->
-                        <Button Click="TaskFile_Click" Margin="0,0,0,8" HorizontalAlignment="Center" Width="{Binding ActualWidth, ElementName=TopButtonRow, Converter={StaticResource SubtractConverter}, ConverterParameter=4}" Padding="8,4" HorizontalContentAlignment="Stretch" Cursor="Hand" IsTabStop="False"
+                        <Button Click="TaskFile_Click" Margin="0,0,0,8" HorizontalAlignment="Center" Padding="8,4" HorizontalContentAlignment="Stretch" Cursor="Hand" IsTabStop="False"
                                 Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
                                 ToolTip="{Binding CurrentDbPath}" AutomationProperties.Name="Task file">
+                            <Button.Width>
+                                <MultiBinding Converter="{StaticResource WidthPlusConverter}" ConverterParameter="-4">
+                                    <Binding Path="ActualWidth" ElementName="TopButtonRow"/>
+                                    <Binding Path="SidebarExtraWidth"/>
+                                </MultiBinding>
+                            </Button.Width>
                             <DockPanel>
                                 <TextBlock DockPanel.Dock="Left" Text="Task file" FontSize="9" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource SecondaryTextBrush}"/>
                                 <TextBlock DockPanel.Dock="Right" Text="&#x25BE;" FontSize="11" VerticalAlignment="Center" Margin="6,0,0,0"/>
@@ -1319,8 +1352,14 @@
                         </StackPanel>
 
                         <!-- From down to Clear Filters / Custom Filters is as wide as the top row of buttons (the task file box above
-                             matches it too), not the whole panel. -->
-                        <StackPanel HorizontalAlignment="Center" Width="{Binding ActualWidth, ElementName=TopButtonRow, Converter={StaticResource SubtractConverter}, ConverterParameter=4}">
+                             matches it too), not the whole panel, plus however much wider the user has dragged the column. -->
+                        <StackPanel HorizontalAlignment="Center">
+                            <StackPanel.Width>
+                                <MultiBinding Converter="{StaticResource WidthPlusConverter}" ConverterParameter="-4">
+                                    <Binding Path="ActualWidth" ElementName="TopButtonRow"/>
+                                    <Binding Path="SidebarExtraWidth"/>
+                                </MultiBinding>
+                            </StackPanel.Width>
                         <!-- Side by side normally. With Compact buttons the column is too narrow for two full
                              dates in one row (they were cut off at "12/28/20"), so From and To stack instead,
                              their labels widening to line up with Goal / Flag / Keyword below. -->
@@ -1627,6 +1666,10 @@
                 </ScrollViewer>
                 </DockPanel>
             </Border>
+            <!-- The column's inner edge: drag it to make the column wider, double-click to put it back. -->
+            <Thumb DockPanel.Dock="{Binding SidebarDock}" Width="6" Margin="{Binding SidebarGripMargin}" Style="{StaticResource SidebarWidthGripStyle}"
+                   DragDelta="SidebarWidthGrip_DragDelta" DragCompleted="SidebarWidthGrip_DragCompleted" MouseDoubleClick="SidebarWidthGrip_MouseDoubleClick"
+                   Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
             <!-- The board. Its width is passed to the view model (BoardScrollViewer_SizeChanged), which shares it
                  out among the columns when Fit to Window is on - see EffectiveColumnWidth. -->

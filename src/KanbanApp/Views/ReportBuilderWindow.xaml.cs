@@ -94,6 +94,7 @@ public partial class ReportBuilderWindow : Window
         _initializing = false;
         UpdateSortLevelAvailability();
         ShowOptionsForReportType();
+        RememberLoadedFields();
     }
 
     // Shared by the constructor and the Reset button, so both restore exactly the same defaults.
@@ -148,6 +149,8 @@ public partial class ReportBuilderWindow : Window
     {
         ResetFields();
         _loadedViewName = null; // a fresh start is a new view, not an edit of the last one loaded
+        SelectViewQuietly(null); // so picking the same view again loads it
+        RememberLoadedFields();
     }
 
     private void Help_Click(object sender, RoutedEventArgs e)

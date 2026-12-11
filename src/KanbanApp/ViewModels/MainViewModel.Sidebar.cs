@@ -52,7 +52,30 @@ public partial class MainViewModel
 
     public bool IsCompactButtons { get; private set; }
 
-    public double SidebarWidth => IsCompactButtons ? SidebarWidthCompact : SidebarWidthNormal;
+    // The standard width, plus however much wider the user has dragged the column (SidebarExtraWidth).
+    public double SidebarWidth => (IsCompactButtons ? SidebarWidthCompact : SidebarWidthNormal) + SidebarExtraWidth;
+
+    // Dragging the column's inner edge (MainWindow.Sidebar.cs) makes it wider, up to MaxSidebarExtraWidth more; never
+    // narrower than standard, which its rows of buttons are laid out for. The boxes and lists below the top row of
+    // buttons take the extra width, so long project, person and goal names fit. A view choice, like the list heights:
+    // kept in the task file, not in the Settings snapshot.
+    public const double MaxSidebarExtraWidth = 360;
+
+    private double _sidebarExtraWidth;
+    public double SidebarExtraWidth
+    {
+        get => _sidebarExtraWidth;
+        set
+        {
+            if (SetField(ref _sidebarExtraWidth, Math.Clamp(value, 0, MaxSidebarExtraWidth))) OnPropertyChanged(nameof(SidebarWidth));
+        }
+    }
+
+    public void SaveSidebarWidth() =>
+        _db.SetSetting("SidebarExtraWidth", Math.Round(SidebarExtraWidth).ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+    // The grip sits in the gap between the column and the board, on whichever side the board is.
+    public System.Windows.Thickness SidebarGripMargin => IsButtonsOnRight ? new(0, 6, -6, 6) : new(-6, 6, 0, 6);
 
     public System.Windows.Thickness SidebarPadding => new(IsCompactButtons ? 8 : 12);
 
@@ -75,5 +98,10 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(DateRangeToMargin));
     }
 
-    private void LoadCompactButtons() => IsCompactButtons = _db.GetFlag("CompactButtons", false);
+    private void LoadCompactButtons()
+    {
+        IsCompactButtons = _db.GetFlag("CompactButtons", false);
+        _sidebarExtraWidth = double.TryParse(_db.GetSetting("SidebarExtraWidth"), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var extra) ? Math.Clamp(extra, 0, MaxSidebarExtraWidth) : 0;
+    }
 }

@@ -209,6 +209,25 @@ public partial class MainWindow
         e.Handled = true;
     }
 
+    // The button column's inner edge. Dragging it away from the column's side of the window widens the column; the grip
+    // moves with the edge, so each DragDelta is the distance since the last one.
+    private void SidebarWidthGrip_DragDelta(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel) return;
+        viewModel.SidebarExtraWidth += viewModel.IsButtonsOnRight ? -e.HorizontalChange : e.HorizontalChange;
+    }
+
+    private void SidebarWidthGrip_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e) =>
+        (DataContext as MainViewModel)?.SaveSidebarWidth();
+
+    private void SidebarWidthGrip_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel) return;
+        viewModel.SidebarExtraWidth = 0;
+        viewModel.SaveSidebarWidth();
+        e.Handled = true;
+    }
+
     private void ClearFilters_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is MainViewModel viewModel)

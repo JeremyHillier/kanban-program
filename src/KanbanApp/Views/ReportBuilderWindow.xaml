@@ -55,18 +55,16 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <ComboBox Grid.Column="0" x:Name="SavedViewsComboBox" Padding="6" Margin="0,0,8,0"
                       DisplayMemberPath="Name"
-                      ToolTip="Saved report views - Load applies every field below, Save View captures them"
+                      SelectionChanged="SavedViewsComboBox_SelectionChanged"
+                      ToolTip="Saved report views - picking one fills in every field below, Save View captures them"
                       Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
                       BorderBrush="{DynamicResource CardBorderBrush}"/>
-            <Button Grid.Column="1" Content="_Load" Width="70" Padding="0,6" Margin="0,0,8,0" Click="LoadReportView_Click" ToolTip="Fill every field below from the selected view"
-                    Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
-            <Button Grid.Column="2" Content="Save View..." Width="90" Padding="0,6" Margin="0,0,8,0" Click="SaveReportView_Click" ToolTip="Save every field below as a view, to run again here or from Quick Report"
+            <Button Grid.Column="1" Content="Save View..." Width="90" Padding="0,6" Margin="0,0,8,0" Click="SaveReportView_Click" ToolTip="Save every field below as a view, to run again here or from Quick Report"
                     Background="#FF66BB6A" Foreground="White"/>
-            <Button Grid.Column="3" Content="Delete View" Width="90" Padding="0,6" Click="DeleteReportView_Click" ToolTip="Remove the selected view"
+            <Button Grid.Column="2" Content="Delete View" Width="90" Padding="0,6" Click="DeleteReportView_Click" ToolTip="Remove the selected view"
                     Background="#FFE57373" Foreground="White"/>
         </Grid>
         <!-- A list of tasks, or figures about them. The filters below apply to both; each has its own

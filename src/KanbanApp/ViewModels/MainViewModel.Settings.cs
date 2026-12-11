@@ -35,6 +35,7 @@ public partial class MainViewModel
                 OnPropertyChanged(nameof(SidebarCollapseGlyph));
                 OnPropertyChanged(nameof(SidebarExpandGlyph));
                 OnPropertyChanged(nameof(SidebarHideAlignment));
+                OnPropertyChanged(nameof(SidebarGripMargin));
             }
         }
     }
@@ -625,6 +626,7 @@ public partial class MainViewModel
 
     private void ApplyColumnPalette()
     {
+        // A colour the user picked for the column comes first (MainViewModel.ColumnColors.cs). Otherwise:
         // By role, not by place, so Done stays green however many columns come before it. A column the user added
         // takes the next of the spare colours, in the order they sit on the board.
         var palette = IsDarkMode ? ColumnPaletteDark : ColumnPaletteLight;
@@ -634,8 +636,15 @@ public partial class MainViewModel
         {
             var role = Array.IndexOf(KanbanApp.Models.KanbanColumn.RoleNames, column.Name);
             var index = role >= 0 ? role : roles + added++ % (palette.Length - roles);
-            column.Background = palette[index];
-            column.Stripe = IsDarkMode ? ColumnStripesDark[index] : null;
+            if (ChosenColumnBrushes(column) is { } chosen)
+            {
+                (column.Background, column.Stripe) = chosen;
+            }
+            else
+            {
+                column.Background = palette[index];
+                column.Stripe = IsDarkMode ? ColumnStripesDark[index] : null;
+            }
         }
         RefreshAddedMoveButtons(); // their buttons take the columns' colours
     }

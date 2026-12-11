@@ -327,11 +327,12 @@
                          alert time on the second. Boxed so it reads as one group. -->
                     <Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="5" Margin="0,8,0,0" Padding="10,6"
                             BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="4">
-                        <Grid>
+                        <Grid Grid.IsSharedSizeScope="True">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="9*"/>
+                                <!-- Two even halves, and the Start and Due labels share one width (DateLabel), so the two date boxes match. -->
+                                <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="14"/>
-                                <ColumnDefinition Width="11*"/>
+                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -343,8 +344,9 @@
                             <!-- Start -->
                             <Grid Grid.Row="0" Grid.Column="0" Tag="FullOnly">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="DateLabel"/>
                                     <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Start" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"
@@ -354,14 +356,16 @@
                                             ToolTip="Optional. The earliest date this task can be worked on. Hide Future on the main screen keeps the task off the board until then."
                                             Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
                                             BorderBrush="{DynamicResource CardBorderBrush}"/>
-                                <Button Grid.Column="2" Content="Clear" Padding="8,4" Margin="6,0,0,0" Click="ClearStartDate_Click" ToolTip="No start date" IsTabStop="False"
+                                <Button Grid.Column="2" Content="Toda_y" Padding="8,4" Margin="6,0,0,0" Click="TodayStartDate_Click" ToolTip="Start today" IsTabStop="False"
+                                        Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <Button Grid.Column="3" Content="Clear" Padding="8,4" Margin="6,0,0,0" Click="ClearStartDate_Click" ToolTip="No start date" IsTabStop="False"
                                         Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             </Grid>
 
                             <!-- Due -->
                             <Grid x:Name="DueGrid" Grid.Row="0" Grid.Column="2">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="DateLabel"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="Auto"/>

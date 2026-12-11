@@ -215,6 +215,7 @@
                 <local:BulletItem Text="The AM and PM buttons set or switch the half of the day."/>
                 <local:BulletItem Text="A time without AM or PM is read as a working hour: 7 to 11 AM, 12 to 6 PM."/>
                 <local:BulletItem Text="A Start date means the task cannot be worked on before then."/>
+                <local:BulletItem Text="Today, beside the start date, sets it to today."/>
                 <local:BulletItem Text="Until that date, the card shows Starts and the date."/>
                 <local:BulletItem Text="The start date cannot be after the due date."/>
                 <local:BulletItem Text="Recurring tasks carry the time, and the gap from start to due, to each new occurrence."/>
@@ -660,7 +661,8 @@
                 <local:BulletItem Text="Choose Portrait or Landscape."/>
                 <local:BulletItem Text="The heading lists the filters, sort and scope used, with task counts by status."/>
                 <TextBlock Text="Saved views" Style="{StaticResource HelpSubHeaderStyle}"/>
-                <local:BulletItem Text="Save View stores every choice under a name. Load rebuilds the report."/>
+                <local:BulletItem Text="Save View stores every choice under a name. Pick a view from the list to fill in its choices."/>
+                <local:BulletItem Text="If you changed anything first, you are asked before your choices are replaced."/>
                 <local:BulletItem Text="Saving under the loaded view's name updates it, after asking."/>
                 <local:BulletItem Text="The Today buttons keep 'today' in a saved view, so it stays current."/>
                 <local:BulletItem Text="Right-click a Today button for so many days from today."/>
@@ -751,6 +753,7 @@
                 <local:BulletItem Text="Show Buttons brings back the buttons Card buttons has ticked. Right-click a card for the same actions."/>
                 <local:BulletItem Text="The buttons left on a card close up. When there is room, the flag, email and calendar buttons join the row at the bottom."/>
                 <local:BulletItem Text="Hide, or Alt+B, folds the button column to a thin strip. Click the strip to bring it back."/>
+                <local:BulletItem Text="Drag the column's inner edge to make it wider, so long names fit. Double-click the edge to put it back."/>
                 <local:BulletItem Text="While folded, the strip warns when filters are hiding tasks."/>
                 <local:BulletItem Text="Compact buttons, in Settings, Board tab, makes the button column smaller for small screens."/>
                 <TextBlock Text="Blocks" Style="{StaticResource HelpSubHeaderStyle}"/>
@@ -784,6 +787,7 @@
                 <local:BulletItem Text="Fit the columns to the window, or set a fixed width of at least 240 pixels."/>
                 <local:BulletItem Text="Show the task columns as blocks: a square of four, with Done down the right. Off at first."/>
                 <local:BulletItem Text="Rename any column. The last column still works as Done."/>
+                <local:BulletItem Text="The button beside each column's name shows its colour. Click it for a card colour, Other Colour for any colour, or Standard for its usual one."/>
                 <local:BulletItem Text="To hide a column from the board, right-click its name there. Its tasks are kept."/>
                 <local:BulletItem Text="Add Column makes a column of your own, ten in all. It sits before Done."/>
                 <local:BulletItem Text="Use the arrows to move a column you added, or the cross to remove it. Its tasks go to the first column."/>

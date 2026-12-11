@@ -51,6 +51,7 @@ public sealed class SettingsCancelTests(WpfDispatcherFixture wpf) : IDisposable
         board.SetWeekStartsOnSunday(!board.WeekStartsOnSunday);
         board.SetSimplifiedTaskWindow(!board.SimplifiedTaskWindow);
         board.SetShowColumnsAsBlocks(!board.ShowColumnsAsBlocks);
+        board.SetColumnColor(board.Columns[0], "Blue");
     }
 
     [Fact]

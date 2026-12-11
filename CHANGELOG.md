@@ -40,6 +40,10 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - Improved: Settings lists the card buttons in two columns read top to bottom, with the move buttons first.
 > - New: Skip, on the right-click menu of a repeating task, drops this occurrence and puts the next one on the board in the same column. Undo brings it back.
 > - New: Click a task to select it, then press Delete to delete it, with the same question as its Delete button.
+> - New: Drag the inner edge of the button column to make it wider, so long project, person and goal names fit. Double-click the edge to put it back.
+> - New: Each column can have a colour of its own: one of the card colours, or any other colour. The button beside the column's name in Settings, Columns, shows it and changes it.
+> - Improved: In the Report Builder, picking a saved view fills in its choices straight away, with no Load button. If you changed anything first, you are asked before your choices are replaced.
+> - New: The task window has a Today button beside the start date, as it has beside the due date. The start and due date boxes are the same width.
 
 ## 0.184.0 — 2026-12-06
 

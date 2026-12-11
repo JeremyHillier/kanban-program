@@ -21,6 +21,8 @@ public partial class AddTaskWindow
         DueDatePicker.SelectedDate = DateTime.Today;
     }
 
+    private void TodayStartDate_Click(object sender, RoutedEventArgs e) => StartDatePicker.SelectedDate = DateTime.Today;
+
     private void ClearStartDate_Click(object sender, RoutedEventArgs e) => StartDatePicker.SelectedDate = null;
 
     private void ClearDueDate_Click(object sender, RoutedEventArgs e)

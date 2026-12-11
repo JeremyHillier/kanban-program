@@ -239,7 +239,7 @@ public partial class SettingsWindow : Window
             var textBox = new TextBox
             {
                 Text = column.DisplayName,
-                Width = 220,
+                Width = 190,
                 Padding = new Thickness(6),
                 Tag = column,
                 Background = (System.Windows.Media.Brush)FindResource("InputBackgroundBrush"),
@@ -248,6 +248,7 @@ public partial class SettingsWindow : Window
             };
             textBox.LostFocus += ColumnDisplayNameTextBox_LostFocus;
             row.Children.Add(textBox);
+            row.Children.Add(ColumnColourButton(column));
 
             if (column.IsCustom)
             {
@@ -264,6 +265,78 @@ public partial class SettingsWindow : Window
             ? $"You can add {room} more column{(room == 1 ? "" : "s")}, {MainViewModel.MaxColumns} in all."
             : $"The board has {MainViewModel.MaxColumns} columns, the most it can have. Remove one to add another.";
     }
+
+    // The column's colour, on a small button: a click lists Standard and the colours a task card can have. The colour
+    // shows on the board at once, like a new name, and Cancel puts it back.
+    private Button ColumnColourButton(ColumnViewModel column)
+    {
+        // The colour shows as a swatch inside the button: the button's own background stays the theme's.
+        var swatch = new System.Windows.Controls.Border
+        {
+            Width = 16,
+            Height = 16,
+            BorderThickness = new Thickness(1),
+            BorderBrush = (System.Windows.Media.Brush)FindResource("CardBorderBrush")
+        };
+        swatch.SetBinding(System.Windows.Controls.Border.BackgroundProperty, new System.Windows.Data.Binding(nameof(ColumnViewModel.Background)) { Source = column });
+        var button = new Button
+        {
+            Content = swatch,
+            Width = 28,
+            Padding = new Thickness(3), // the swatch fills the button; the window's button padding would squeeze it to a sliver
+            Margin = new Thickness(6, 0, 0, 0),
+            ToolTip = ColourToolTip(column),
+            Background = (System.Windows.Media.Brush)FindResource("ButtonBackgroundBrush")
+        };
+        button.Click += (_, _) => ShowColumnColourMenu(button, column);
+        return button;
+    }
+
+    private void ShowColumnColourMenu(Button button, ColumnViewModel column)
+    {
+        var current = _viewModel.ColumnColorOf(column);
+        var menu = new System.Windows.Controls.ContextMenu { PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        menu.Items.Add(ColourMenuItem(column, button, null, "Standard", current is null));
+        foreach (var entry in KanbanApp.Models.CardColors.All) menu.Items.Add(ColourMenuItem(column, button, entry, entry.Key, entry.Key == current));
+        menu.Items.Add(new System.Windows.Controls.Separator());
+        var other = new System.Windows.Controls.MenuItem { Header = "Other Colour...", IsChecked = MainViewModel.CustomRgb(current) is not null };
+        other.Click += (_, _) => Dispatcher.BeginInvoke(() => PickOtherColour(button, column, current));
+        menu.Items.Add(other);
+        menu.IsOpen = true;
+    }
+
+    private System.Windows.Controls.MenuItem ColourMenuItem(ColumnViewModel column, Button button, KanbanApp.Models.CardColors.Entry? entry, string label, bool isCurrent)
+    {
+        var item = new System.Windows.Controls.MenuItem { Header = label, IsChecked = isCurrent };
+        if (entry is not null)
+        {
+            item.Icon = new System.Windows.Controls.Border
+            {
+                Width = 14,
+                Height = 14,
+                BorderThickness = new Thickness(1),
+                BorderBrush = (System.Windows.Media.Brush)FindResource("CardBorderBrush"),
+                Background = MainViewModel.Shade(_viewModel.IsDarkMode ? entry.Dark : entry.Light)
+            };
+        }
+        item.Click += (_, _) =>
+        {
+            _viewModel.SetColumnColor(column, entry?.Key);
+            button.ToolTip = ColourToolTip(column);
+        };
+        return item;
+    }
+
+    // Any colour, from the Windows colour picker, starting from the column's colour now.
+    private void PickOtherColour(Button button, ColumnViewModel column, string? current)
+    {
+        var start = MainViewModel.CustomRgb(current) ?? KanbanApp.Models.CardColors.Get(current)?.Light;
+        if (ColourPicker.Pick(this, start) is not { } rgb) return;
+        _viewModel.SetColumnColor(column, $"#{rgb:X6}");
+        button.ToolTip = ColourToolTip(column);
+    }
+
+    private string ColourToolTip(ColumnViewModel column) => $"Colour: {_viewModel.ColumnColorOf(column) ?? "Standard"}. Click to change it.";
 
     private Button ColumnButton(string symbol, string toolTip, bool enabled, Action action, double leftMargin)
     {

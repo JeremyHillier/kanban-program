@@ -9,18 +9,51 @@ using Microsoft.Win32;
 
 namespace KanbanApp.Views;
 
-// Saved report views: loading one onto the screen, saving (updating the loaded view or saving
-// as new), and deleting.
+// Saved report views: loading one onto the screen (picking it from the list does), saving (updating
+// the loaded view or saving as new), and deleting.
 public partial class ReportBuilderWindow
 {
     // The view most recently loaded (or saved) on this screen - Save View offers to update it.
     private string? _loadedViewName;
 
-    private void LoadReportView_Click(object sender, RoutedEventArgs e)
+    // Every field as it was when the window opened, or a view was last loaded or saved, or Reset was clicked: picking
+    // a view asks first only when the fields have been changed since.
+    private string _loadedFields = string.Empty;
+    private bool _pickingView; // a pick made by this code, not by the user
+
+    private string CurrentFields()
     {
-        if (SavedViewsComboBox.SelectedItem is not SavedReportView view) return;
+        try { return System.Text.Json.JsonSerializer.Serialize(CaptureCurrentAsView(string.Empty)); }
+        catch (Exception) { return Guid.NewGuid().ToString(); } // can't tell: treat it as changed, so the user is asked
+    }
+
+    private void RememberLoadedFields() => _loadedFields = CurrentFields();
+
+    internal bool HasChangedSinceLoad => CurrentFields() != _loadedFields;
+
+    // Picking a view from the list loads it at once. When the fields have been changed since the window opened (or
+    // the last load, save or Reset), the user is asked first; keeping their choices puts the list back as it was.
+    private void SavedViewsComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_pickingView || _initializing || SavedViewsComboBox.SelectedItem is not SavedReportView view) return;
+
+        if (HasChangedSinceLoad && !Dialogs.Confirm(this, DialogMessage.Ask("Load View",
+                $"Load the saved view \"{view.Name}\"?\n\nThe choices you have made on this screen will be replaced.", "Load It")))
+        {
+            SelectViewQuietly(e.RemovedItems.Count > 0 ? e.RemovedItems[0] : null);
+            return;
+        }
+
         ApplyReportView(view);
         _loadedViewName = view.Name;
+        RememberLoadedFields();
+    }
+
+    private void SelectViewQuietly(object? item)
+    {
+        _pickingView = true;
+        try { SavedViewsComboBox.SelectedItem = item; }
+        finally { _pickingView = false; }
     }
 
     // After a view has been loaded, the prompt starts with that view's name and saving under it
@@ -51,8 +84,9 @@ public partial class ReportBuilderWindow
         }
 
         _viewModel.SaveReportView(CaptureCurrentAsView(name));
-        SavedViewsComboBox.SelectedItem = _viewModel.SavedReportViews.FirstOrDefault(v => v.Name == name);
+        SelectViewQuietly(_viewModel.SavedReportViews.FirstOrDefault(v => v.Name == name));
         _loadedViewName = name;
+        RememberLoadedFields();
     }
 
     private void DeleteReportView_Click(object sender, RoutedEventArgs e)
