@@ -6,7 +6,7 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > stay in 0.x while the app is still under active development; the next release after 1.2.0 was
 > renumbered 0.7.0 and versioning has continued from there.
 
-## 0.185.0 — 2026-12-08
+## 0.185.0 — 2026-12-12
 
 > - New: Hold Ctrl and click Add to Kanban in classic Outlook to start the task in Waiting, with the cursor in Waiting On.
 > - New: Settings, General tab, can mark emails as read when the Add to Kanban button in classic Outlook starts a task from them. It is off at first.
@@ -45,6 +45,7 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - New: Each column can have a colour of its own: one of the card colours, or any other colour. The button beside the column's name in Settings, Columns, shows it and changes it.
 > - Improved: In the Report Builder, picking a saved view fills in its choices straight away, with no Load button. If you changed anything first, you are asked before your choices are replaced.
 > - New: The task window has a Today button beside the start date, as it has beside the due date. The start and due date boxes are the same width.
+> - Maintenance: internal improvements to keep the app reliable and easy to update; no change to how the app looks or works.
 
 ## 0.184.0 — 2026-12-06
 

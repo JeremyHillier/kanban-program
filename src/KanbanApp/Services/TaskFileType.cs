@@ -39,7 +39,7 @@ public static class TaskFileType
 
     // --- Registering the file type with Windows ---------------------------------------------------
 
-    internal static string CommandFor(string exePath) => $"\"{exePath}\" \"%1\"";
+    internal static string CommandFor(string exePath) => ShellRegistration.CommandFor(exePath);
 
     internal static Func<string?> ReadCommand = () =>
         Registry.CurrentUser.OpenSubKey($@"Software\Classes\{ProgId}\shell\open\command")?.GetValue(null) as string;
@@ -57,12 +57,7 @@ public static class TaskFileType
     {
         try
         {
-            var exe = Environment.ProcessPath;
-            if (string.IsNullOrEmpty(exe)) return;
-
-            var command = CommandFor(exe);
-            if (string.Equals(ReadCommand(), command, StringComparison.OrdinalIgnoreCase)) return;
-            WriteRegistration(exe, command);
+            ShellRegistration.RegisterIfChanged(ReadCommand, WriteRegistration);
         }
         catch
         {
@@ -71,11 +66,6 @@ public static class TaskFileType
     }
 
     // For the tests: a registry that is only a variable.
-    internal static void UseInMemoryRegistry(out Func<string?> stored)
-    {
-        string? command = null;
-        ReadCommand = () => command;
-        WriteRegistration = (_, written) => command = written;
-        stored = () => command;
-    }
+    internal static void UseInMemoryRegistry(out Func<string?> stored) =>
+        ShellRegistration.InMemory(out ReadCommand, out WriteRegistration, out stored);
 }

@@ -41,7 +41,7 @@ public static partial class TaskLinks
     private static string KeyPath => $@"Software\Classes\{Scheme}";
 
     // What Windows will run for a link: this exe, with the link as its one argument.
-    internal static string CommandFor(string exePath) => $"\"{exePath}\" \"%1\"";
+    internal static string CommandFor(string exePath) => ShellRegistration.CommandFor(exePath);
 
     // Swapped for a dictionary by the tests, which must never touch the real registry.
     internal static Func<string?> ReadCommand = () =>
@@ -64,12 +64,7 @@ public static partial class TaskLinks
     {
         try
         {
-            var exe = Environment.ProcessPath;
-            if (string.IsNullOrEmpty(exe)) return;
-
-            var command = CommandFor(exe);
-            if (string.Equals(ReadCommand(), command, StringComparison.OrdinalIgnoreCase)) return;
-            WriteRegistration(exe, command);
+            ShellRegistration.RegisterIfChanged(ReadCommand, WriteRegistration);
         }
         catch
         {
@@ -78,11 +73,6 @@ public static partial class TaskLinks
     }
 
     // For the tests: a registry that is only a variable.
-    internal static void UseInMemoryRegistry(out Func<string?> stored)
-    {
-        string? command = null;
-        ReadCommand = () => command;
-        WriteRegistration = (_, written) => command = written;
-        stored = () => command;
-    }
+    internal static void UseInMemoryRegistry(out Func<string?> stored) =>
+        ShellRegistration.InMemory(out ReadCommand, out WriteRegistration, out stored);
 }
