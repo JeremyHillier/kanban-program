@@ -113,7 +113,7 @@ public sealed class AddedColumnButtonsTests(WpfDispatcherFixture wpf) : IDisposa
 
         boxes[4].IsChecked = false;
         Assert.False(board.AddedMoveButtons[0].IsShown);
-        window.Close();
+        // Not closed: after a change, Close asks about unsaved changes in a modal prompt, which would wait forever.
     });
 
     [Fact]

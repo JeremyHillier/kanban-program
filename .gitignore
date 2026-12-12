@@ -4,3 +4,4 @@ obj/
 .claude/
 /publish/
 /installer/Output/
+TestResults/
