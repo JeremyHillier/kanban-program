@@ -9,6 +9,7 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 ## 0.185.0 — 2026-12-08
 
 > - New: Hold Ctrl and click Add to Kanban in classic Outlook to start the task in Waiting, with the cursor in Waiting On.
+> - New: Settings, General tab, can mark emails as read when the Add to Kanban button in classic Outlook starts a task from them. It is off at first.
 > - New: Right-click a column's name to hide it from the board. Its tasks are kept, still count and can still be moved to it, and the columns left share its room.
 > - New: Right-click any column's name to show a hidden column again. Each task file remembers which columns are hidden.
 > - New: When columns you added make more rows of blocks, a cross sits on each line between the rows. Drag one to make the rows above and below it taller or shorter.

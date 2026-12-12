@@ -17,6 +17,17 @@ internal static class AddInLogic
     // Put first on the command line when Ctrl was held: the task starts in the Waiting column (Services/AddTaskRequest in the app).
     public const string WaitingArgument = "--waiting";
 
+    // Where the app keeps a copy of its Settings choices for the button (Services/OutlookButtonSettings in the app).
+    public const string MarkEmailsReadValue = "MarkEmailsRead";
+
+    public static string SettingsKeyFor(bool isTest) => @"Software\" + (isTest ? "Kanban Task Board (Test)" : "Kanban Task Board") + @"\Outlook";
+
+    // A registry value is on only when it is a non-zero number; missing or anything else means off.
+    public static bool IsOn(object? value) => value is int number && number != 0;
+
+    // An email and a meeting request (with its replies and cancellations) can be marked read; an appointment has no read state.
+    public static bool HasReadState(int outlookClass) => outlookClass == 43 || (outlookClass >= 53 && outlookClass <= 57);
+
     public const string NotInstalledMessage = "Kanban Task Board is not installed, or has not been started since it was installed.";
 
     // Outlook's OlObjectClass values the button takes: an email, a meeting request (and the replies and cancellations

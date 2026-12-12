@@ -23,6 +23,7 @@ public partial class MainWindow : Window
         _db = db;
         var mainViewModel = new MainViewModel(db);
         DataContext = mainViewModel;
+        OutlookButtonSettings.SetMarkEmailsRead(mainViewModel.MarkOutlookEmailsRead); // this task file's choice, for the Outlook add-in
         mainViewModel.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.IsSwimlanesOn)) ApplyBoardScroll(); };
         mainViewModel.DoneRefused += QueueDoneRefused; // a task waiting on an open task can't be finished: say why
         ApplyBoardScroll();

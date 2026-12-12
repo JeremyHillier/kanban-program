@@ -144,6 +144,23 @@ internal static class OutlookItems
         return path;
     }
 
+    // Marks an email or a meeting request as read, as chosen in the app's Settings. An appointment has no read state.
+    public static void MarkRead(object item)
+    {
+        try
+        {
+            if (!AddInLogic.HasReadState((int)((dynamic)item).Class)) return;
+            dynamic d = item;
+            if (!(bool)d.UnRead) return;
+            d.UnRead = false;
+            if (!(bool)d.Saved) d.Save();
+        }
+        catch (Exception)
+        {
+            // Left as it was: a read-only folder, or Outlook said no.
+        }
+    }
+
     public static void Release(IEnumerable<PickedItem> picked)
     {
         foreach (var p in picked)

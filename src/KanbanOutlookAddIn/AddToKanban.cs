@@ -29,14 +29,18 @@ internal static class AddToKanban
                 return;
             }
 
+            var markRead = Launcher.MarkEmailsReadWanted(); // read before the app starts, which writes it again
+
             batch = Launcher.NewBatchFolder();
             var used = new HashSet<string>();
             var saved = new List<string>();
+            var savedItems = new List<object>();
             foreach (var p in usable)
             {
                 try
                 {
                     saved.Add(OutlookItems.Save(p.Item, batch, used));
+                    savedItems.Add(p.Item);
                 }
                 catch (Exception)
                 {
@@ -52,6 +56,7 @@ internal static class AddToKanban
 
             Launcher.Start(exe, saved, waiting);
             batch = null; // the app takes the copies from here and removes them
+            if (markRead) foreach (var item in savedItems) OutlookItems.MarkRead(item); // only what was handed over
 
             if (saved.Count < usable.Count)
             {

@@ -78,6 +78,7 @@ public partial class SettingsWindow : Window
         ConfirmArchiveCheckBox.IsChecked = viewModel.ConfirmArchive;
         AddNoteOnCompleteCheckBox.IsChecked = viewModel.AddNoteOnComplete;
         NotifySenderCheckBox.IsChecked = viewModel.NotifySenderOnDone;
+        MarkOutlookEmailsReadCheckBox.IsChecked = viewModel.MarkOutlookEmailsRead;
         CustomDictionaryTextBox.Text = viewModel.CustomDictionaryText;
         ShowDueRemindersCheckBox.IsChecked = viewModel.ShowDueReminders;
         ShowTimeAlertsCheckBox.IsChecked = viewModel.ShowTimeAlerts;
@@ -518,6 +519,11 @@ public partial class SettingsWindow : Window
     private void ConfirmDeleteCheckBox_Changed(object sender, RoutedEventArgs e)
     {
         _viewModel.SetConfirmDelete(ConfirmDeleteCheckBox.IsChecked == true);
+    }
+
+    private void MarkOutlookEmailsReadCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        _viewModel.SetMarkOutlookEmailsRead(MarkOutlookEmailsReadCheckBox.IsChecked == true);
     }
 
     private void ConfirmArchiveCheckBox_Changed(object sender, RoutedEventArgs e)

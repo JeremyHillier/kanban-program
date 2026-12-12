@@ -118,6 +118,9 @@ Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
 ; "Start when Windows starts" (Settings) writes this value; Setup creates nothing here, but uninstalling removes it.
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "KanbanTaskBoard{#RunValueSuffix}"; Flags: uninsdeletevalue dontcreatekey
+; The app keeps a copy of its Outlook button choices here for the add-in (Services/OutlookButtonSettings). Setup creates
+; nothing here; uninstalling removes it.
+Root: HKCU; Subkey: "Software\{#MyAppName}"; Flags: uninsdeletekey dontcreatekey
 
 ; Links to a task (kanbantask://task/...) put in Outlook events and emails open the app. The app writes the same
 ; keys each time it starts (Services/TaskLinks), so Setup only gives it a head start; uninstalling removes them.

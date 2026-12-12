@@ -212,6 +212,10 @@
                           ToolTip="When you mark a task Done that someone emailed you, offers to email them so their copy is updated."
                           Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,8"
                           Checked="NotifySenderCheckBox_Changed" Unchecked="NotifySenderCheckBox_Changed"/>
+                <CheckBox x:Name="MarkOutlookEmailsReadCheckBox" Content="Mark emails as read when Outlook's Add to Kanban button adds them"
+                          ToolTip="The emails that the Add to Kanban button in classic Outlook adds to a new task are marked as read. This changes them in your mailbox, so your phone and Outlook on the web show them as read too."
+                          Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,8"
+                          Checked="MarkOutlookEmailsReadCheckBox_Changed" Unchecked="MarkOutlookEmailsReadCheckBox_Changed"/>
                 <CheckBox x:Name="AddNoteOnCompleteCheckBox" Content="Ask to add a note when a task is marked Done"
                           Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,8"
                           Checked="AddNoteOnCompleteCheckBox_Changed" Unchecked="AddNoteOnCompleteCheckBox_Changed"/>

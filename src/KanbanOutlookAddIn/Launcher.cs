@@ -38,6 +38,27 @@ internal static class Launcher
         return null;
     }
 
+    // The app's Settings choice to mark the handed-over emails as read, from the copy the app keeps in the registry.
+    public static bool MarkEmailsReadWanted()
+    {
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+        {
+            try
+            {
+                using (var hive = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, view))
+                using (var key = hive.OpenSubKey(AddInLogic.SettingsKeyFor(Identity.IsTest)))
+                {
+                    if (key != null) return AddInLogic.IsOn(key.GetValue(AddInLogic.MarkEmailsReadValue));
+                }
+            }
+            catch (Exception)
+            {
+                // Try the other view.
+            }
+        }
+        return false;
+    }
+
     // A new folder for this click's copies.
     public static string NewBatchFolder()
     {

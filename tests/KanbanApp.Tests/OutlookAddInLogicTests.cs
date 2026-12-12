@@ -159,6 +159,7 @@ public sealed class OutlookAddInLogicTests
         Assert.Contains($"#define AddInProgId \"{Identity.ProgId}\"", setup);
         Assert.Contains($"#define AddInLabel \"{Identity.ButtonLabel}\"", setup);
         Assert.Contains("#define AddInClass \"KanbanOutlookAddIn.Connect\"", setup);
+        Assert.Contains(@"Root: HKCU; Subkey: ""Software\{#MyAppName}""; Flags: uninsdeletekey dontcreatekey", setup); // the app's copy of its button choices
     }
 
     // Setup's Outlook box is an ordinary check box on a page of its own, ticked every time Setup runs, and every add-in entry
@@ -189,6 +190,26 @@ public sealed class OutlookAddInLogicTests
         Assert.Contains("Hold Ctrl and click", RibbonXml.For("Microsoft.Outlook.Mail.Read"));
     }
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    [InlineData(null, false)]
+    [InlineData("1", false)]
+    public void MarkingRead_IsOnOnlyForANonZeroNumber(object? value, bool on)
+    {
+        Assert.Equal(on, AddInLogic.IsOn(value));
+    }
+
+    [Theory]
+    [InlineData(43, true)]  // email
+    [InlineData(53, true)]  // meeting request
+    [InlineData(57, true)]  // meeting cancellation
+    [InlineData(26, false)] // appointment: no read state
+    public void OnlyEmailsAndMeetingRequests_AreMarkedRead(int outlookClass, bool marked)
+    {
+        Assert.Equal(marked, AddInLogic.HasReadState(outlookClass));
+    }
+
     [Fact]
     public void TheAddInAndTheApp_AgreeOnTheNamesTheyShare()
     {
@@ -196,5 +217,7 @@ public sealed class OutlookAddInLogicTests
         Assert.Equal(AddInLogic.LinkSchemeFor(AppChannel.IsTest), TaskLinks.Scheme);
         Assert.Equal(AddInLogic.AddTaskArgument, AddTaskRequest.Argument);
         Assert.Equal(AddInLogic.WaitingArgument, AddTaskRequest.WaitingArgument);
+        Assert.Equal(AddInLogic.SettingsKeyFor(AppChannel.IsTest), OutlookButtonSettings.KeyPath);
+        Assert.Equal(AddInLogic.MarkEmailsReadValue, OutlookButtonSettings.ValueName);
     }
 }
