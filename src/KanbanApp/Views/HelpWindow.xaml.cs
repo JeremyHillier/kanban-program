@@ -76,6 +76,7 @@ public partial class HelpWindow : Window
         Title = _defaultTitle;
         DialogBand.SetTitle(this, null); // back to the window's own title
         if (section is null) return;
+        if (SearchBox.Text.Length > 0) SearchBox.Clear(); // a search could be hiding the section asked for
 
         // BringIntoView only scrolls the minimum distance needed to make the target visible, which for a section
         // past the first screenful lands it at the bottom of the viewport instead of the top - scrolling to its
@@ -111,6 +112,7 @@ public partial class HelpWindow : Window
     // The section headings in the text, in order, each with the element to jump to. "Overview" is the
     // few lines before the first heading, so it points at the very top.
     private readonly List<(string Title, FrameworkElement? Target)> _topics = [];
+    private readonly List<int> _shown = []; // the topics in the list, by index into _topics: all, or a search's
     private bool _syncingTopics;
     private bool _jumped; // the next scroll came from a click on a topic, so the list is already right
 
@@ -122,6 +124,9 @@ public partial class HelpWindow : Window
         _topics.Add(("Overview", null));
         foreach (var heading in HeadingsIn(ContentPanel).Where(h => ReferenceEquals(h.Style, headerStyle) && !string.IsNullOrWhiteSpace(h.Text)))
             _topics.Add((heading.Text, heading));
+
+        _shown.AddRange(Enumerable.Range(0, _topics.Count));
+        BuildSections();
 
         _syncingTopics = true;
         TopicList.ItemsSource = _topics.Select(t => t.Title).ToList();
@@ -144,7 +149,7 @@ public partial class HelpWindow : Window
     private void TopicList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_syncingTopics || TopicList.SelectedIndex < 0) return;
-        var offset = OffsetOf(_topics[TopicList.SelectedIndex].Target);
+        var offset = OffsetOf(_topics[_shown[TopicList.SelectedIndex]].Target);
         // A click near the end can't scroll as far as its heading, and the follow-the-scroll rule would then
         // select the last topic instead; so the scroll this causes is left alone. (No scroll, no event to swallow.)
         _jumped = Math.Abs(Math.Min(offset, ContentScrollViewer.ScrollableHeight) - ContentScrollViewer.VerticalOffset) > 0.5;
@@ -154,16 +159,16 @@ public partial class HelpWindow : Window
     // As the text scrolls, the list follows: the last heading that has reached the top is the one in view.
     private void ContentScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)
     {
-        if (_topics.Count == 0 || e.VerticalChange == 0 && e.ExtentHeightChange == 0) return;
+        if (_shown.Count == 0 || e.VerticalChange == 0 && e.ExtentHeightChange == 0) return;
         if (_jumped) { _jumped = false; return; }
 
         var top = ContentScrollViewer.VerticalOffset + 24;
         var current = 0;
-        for (var i = 0; i < _topics.Count; i++)
+        for (var i = 0; i < _shown.Count; i++)
         {
-            if (OffsetOf(_topics[i].Target) <= top) current = i;
+            if (OffsetOf(_topics[_shown[i]].Target) <= top) current = i;
         }
-        if (ContentScrollViewer.VerticalOffset >= ContentScrollViewer.ScrollableHeight - 1 && ContentScrollViewer.ScrollableHeight > 0) current = _topics.Count - 1;
+        if (ContentScrollViewer.VerticalOffset >= ContentScrollViewer.ScrollableHeight - 1 && ContentScrollViewer.ScrollableHeight > 0) current = _shown.Count - 1;
 
         if (current == TopicList.SelectedIndex) return;
         _syncingTopics = true;

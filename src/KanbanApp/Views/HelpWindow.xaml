@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         Title="Help" Height="820" Width="1100" MinHeight="500" MinWidth="800"
         WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
-        ShowInTaskbar="False"
+        ShowInTaskbar="False" PreviewKeyDown="Window_PreviewKeyDown"
         Background="{DynamicResource WindowBackgroundBrush}">
     <Window.Resources>
         <Style x:Key="HelpSectionHeaderStyle" TargetType="TextBlock">
@@ -42,11 +42,29 @@
             <ColumnDefinition Width="220"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        <ListBox x:Name="TopicList" Grid.Column="0" FontSize="13" Margin="0,0,8,0" Padding="0,2"
-                 AutomationProperties.Name="Help topics" SelectionChanged="TopicList_SelectionChanged"
-                 Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
-                 BorderBrush="{DynamicResource CardBorderBrush}"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+        <!-- Search keeps only the topics with every word typed, and highlights the lines with one (HelpWindow.Search.cs). -->
+        <Grid Grid.Column="0" Margin="0,0,8,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                <TextBlock Text="Search" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                <TextBox x:Name="SearchBox" Padding="6" AutomationProperties.Name="Search Help"
+                         TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown"
+                         ToolTip="Show only the topics with all of these words (Ctrl+F). Esc clears it"
+                         Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
+                         BorderBrush="{DynamicResource CardBorderBrush}"/>
+            </DockPanel>
+            <TextBlock x:Name="SearchCountText" Grid.Row="1" Visibility="Collapsed" Margin="2,0,0,6" FontSize="11"
+                       TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextStrongBrush}"/>
+            <ListBox x:Name="TopicList" Grid.Row="2" FontSize="13" Padding="0,2"
+                     AutomationProperties.Name="Help topics" SelectionChanged="TopicList_SelectionChanged"
+                     Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
+                     BorderBrush="{DynamicResource CardBorderBrush}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+        </Grid>
         <ScrollViewer x:Name="ContentScrollViewer" Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="16,0,16,8" ScrollChanged="ContentScrollViewer_ScrollChanged">
             <StackPanel x:Name="ContentPanel" MaxWidth="780" HorizontalAlignment="Left">
                 <local:BulletItem Text="Tasks sit in columns: To Do, In Progress, On Hold, Waiting and Done. You can rename them, and add more of your own, ten in all."/>
@@ -127,7 +145,7 @@
                         <TextBlock Text="Every window" FontWeight="SemiBold" Margin="0,6,0,2" Foreground="{DynamicResource PrimaryTextBrush}"/>
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                             <TextBlock Grid.Row="0" Text="F1" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Grid.Row="0" Grid.Column="1" Text="Help, at the section about that window" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Grid.Row="1" Text="Enter" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
@@ -140,6 +158,8 @@
                             <TextBlock Grid.Row="4" Grid.Column="1" Text="Press that button" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Grid.Row="5" Text="Ctrl+C" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Grid.Row="5" Grid.Column="1" Text="In a message, copy the message" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="6" Text="Ctrl+F" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="6" Grid.Column="1" Text="In Help, go to Search" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                         </Grid>
                         <local:BulletItem Text="A button with an underlined letter is pressed by holding Alt and pressing that letter, in every window."/>
                         <local:BulletItem Text="Help, Close, Cancel, Save, New and Delete have no letter: F1, Esc and Ctrl+S already do the first four."/>
@@ -879,6 +899,8 @@
 
                 <TextBlock Text="Getting help" Style="{StaticResource HelpSectionHeaderStyle}"/>
                 <local:BulletItem Text="The ? button on a screen opens Help at its topic."/>
+                <local:BulletItem Text="Type in Search, above the topics, to see only the topics that have all of those words."/>
+                <local:BulletItem Text="The lines with a word you typed are highlighted. Ctrl+F goes to Search, and Esc clears it."/>
                 <local:BulletItem Text="Help stays open beside other windows, so you can read it while you work. F1 or a ? button takes it to that topic."/>
                 <local:BulletItem Text="The What's New tab lists the changes in the last five versions."/>
                 <local:BulletItem Text="It opens once after each update. To stop that, untick Show What's New in Settings, General tab."/>
