@@ -50,7 +50,7 @@
                 </Style>
             </Border.Style>
             <StackPanel>
-                <TextBlock Text="or drop an Excel file here" FontWeight="SemiBold" TextAlignment="Center"
+                <TextBlock Text="or drop an Excel file or a task export here" FontWeight="SemiBold" TextAlignment="Center"
                            Foreground="{DynamicResource PrimaryTextBrush}"/>
                 <TextBlock Text="from a folder, or straight out of an email in Outlook - the attachment, or the whole email"
                            FontSize="11" TextWrapping="Wrap" TextAlignment="Center" Margin="0,3,0,0"

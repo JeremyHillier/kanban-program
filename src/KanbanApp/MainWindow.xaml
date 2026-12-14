@@ -1619,8 +1619,8 @@
                                     <TextBlock Text="View Archived" TextWrapping="Wrap" TextAlignment="Center"/>
                                 </Button>
                                 <Button Style="{StaticResource LargeSquareButtonStyle}" Background="{DynamicResource ArchiveButtonBrush}" Foreground="White"
-                                        ToolTip="Click: Import Tasks from Excel. Double-click: Review Imported Tasks."
-                                        PreviewMouseLeftButtonDown="ImportTasks_PreviewMouseDown">
+                                        ToolTip="Click: Import Tasks from Excel or a task export. Double-click: Review Imported Tasks. Right-click: export the filtered view or the selected tasks."
+                                        PreviewMouseLeftButtonDown="ImportTasks_PreviewMouseDown" PreviewMouseRightButtonUp="ImportTasks_PreviewMouseRightButtonUp">
                                     <TextBlock Text="Import Tasks" TextWrapping="Wrap" TextAlignment="Center"/>
                                 </Button>
                             </StackPanel>

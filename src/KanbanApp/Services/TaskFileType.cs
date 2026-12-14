@@ -24,6 +24,9 @@ public static class TaskFileType
         return cleaned.EndsWith(Extension, StringComparison.OrdinalIgnoreCase) && File.Exists(cleaned);
     }
 
+    // An emailed task file, or an export package (TaskPackage): both open the import when double-clicked.
+    public static bool IsOpenableFile(string? path) => IsTaskFile(path) || TaskPackage.IsPackage(path);
+
     // The task file that goes with an Excel file: the same folder and name, this extension.
     public static string CompanionOf(string xlsxPath) => Path.ChangeExtension(xlsxPath, Extension);
 
@@ -41,16 +44,26 @@ public static class TaskFileType
 
     internal static string CommandFor(string exePath) => ShellRegistration.CommandFor(exePath);
 
+    // An export package (TaskPackage, .kanbanexport) is registered alongside, and opens the same import.
+    private static string ExportProgId => AppChannel.IsTest ? "KanbanTaskBoard.Export.Test" : "KanbanTaskBoard.Export";
+
+    // The export type is the newer of the two, so a PC that has only the task file type registered writes both again.
     internal static Func<string?> ReadCommand = () =>
-        Registry.CurrentUser.OpenSubKey($@"Software\Classes\{ProgId}\shell\open\command")?.GetValue(null) as string;
+        Registry.CurrentUser.OpenSubKey($@"Software\Classes\{ExportProgId}\shell\open\command")?.GetValue(null) as string;
 
     internal static Action<string, string> WriteRegistration = (exePath, command) =>
     {
-        using (var extension = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{Extension}")) extension.SetValue(null, ProgId);
-        using (var key = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ProgId}")) key.SetValue(null, $"{AppChannel.DisplayName} task");
-        using (var icon = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ProgId}\DefaultIcon")) icon.SetValue(null, $"\"{exePath}\",0");
-        using (var open = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ProgId}\shell\open\command")) open.SetValue(null, command);
+        WriteType(Extension, ProgId, $"{AppChannel.DisplayName} task", exePath, command);
+        WriteType(TaskPackage.Extension, ExportProgId, $"{AppChannel.DisplayName} export", exePath, command);
     };
+
+    private static void WriteType(string extension, string progId, string description, string exePath, string command)
+    {
+        using (var key = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{extension}")) key.SetValue(null, progId);
+        using (var key = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{progId}")) key.SetValue(null, description);
+        using (var icon = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{progId}\DefaultIcon")) icon.SetValue(null, $"\"{exePath}\",0");
+        using (var open = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{progId}\shell\open\command")) open.SetValue(null, command);
+    }
 
     // Never throws: a file that does not open the app is not worth a crash.
     public static void Register()

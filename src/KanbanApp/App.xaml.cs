@@ -39,7 +39,7 @@ public partial class App : Application
         }
 
         // A task link clicked in Outlook or an email: Windows starts this copy with the link as its argument.
-        var taskLink = e.Args.FirstOrDefault(TaskLinks.IsLink) ?? e.Args.FirstOrDefault(TaskFileType.IsTaskFile); // a link, or an emailed task file opened from the email
+        var taskLink = e.Args.FirstOrDefault(TaskLinks.IsLink) ?? e.Args.FirstOrDefault(TaskFileType.IsOpenableFile); // a link, or an emailed task file or an export that was opened
 
         // The emails saved by the Add to Kanban button in classic Outlook, to be made into one task (Services/AddTaskRequest).
         var addTaskPaths = taskLink is null ? AddTaskRequest.FromArguments(e.Args) : [];

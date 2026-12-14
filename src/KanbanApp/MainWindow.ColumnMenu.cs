@@ -20,6 +20,8 @@ public partial class MainWindow
         AddMenuItem(menu, $"_Hide {MenuText(column.DisplayName)}", () => HideColumn(viewModel, column), isEnabled: viewModel.CanHideColumn(column));
 
         var hidden = viewModel.HiddenColumns;
+        AddColumnExport(menu, shown, viewModel);
+
         if (hidden.Count > 0)
         {
             menu.Items.Add(new Separator());

@@ -13,6 +13,8 @@
   #define LinkScheme "kanbantask-test"
   #define FileExt ".kanbantask-test"
   #define FileProgId "KanbanTaskBoard.Task.Test"
+  #define ExportExt ".kanbanexport-test"
+  #define ExportProgId "KanbanTaskBoard.Export.Test"
   #define AddInProgId "KanbanTaskBoard.OutlookAddIn.Test"
   #define AddInClsid "fc90a372-1410-428c-b460-df6dca442d91"
   #define AddInAssembly "KanbanOutlookAddIn.Test"
@@ -25,6 +27,8 @@
   #define LinkScheme "kanbantask"
   #define FileExt ".kanbantask"
   #define FileProgId "KanbanTaskBoard.Task"
+  #define ExportExt ".kanbanexport"
+  #define ExportProgId "KanbanTaskBoard.Export"
   #define AddInProgId "KanbanTaskBoard.OutlookAddIn"
   #define AddInClsid "d72d3d5a-767f-4a8f-9449-9db338e22662"
   #define AddInAssembly "KanbanOutlookAddIn"
@@ -135,6 +139,11 @@ Root: HKCU; Subkey: "Software\Classes\{#FileExt}"; ValueType: string; ValueData:
 Root: HKCU; Subkey: "Software\Classes\{#FileProgId}"; ValueType: string; ValueData: "{#MyAppName} task"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\{#FileProgId}\DefaultIcon"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"",0"
 Root: HKCU; Subkey: "Software\Classes\{#FileProgId}\shell\open\command"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+; A task export (.kanbanexport, Export Tasks on the board) opens the app and imports it, the same way.
+Root: HKCU; Subkey: "Software\Classes\{#ExportExt}"; ValueType: string; ValueData: "{#ExportProgId}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\{#ExportProgId}"; ValueType: string; ValueData: "{#MyAppName} export"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\{#ExportProgId}\DefaultIcon"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"",0"
+Root: HKCU; Subkey: "Software\Classes\{#ExportProgId}\shell\open\command"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 
 ; The Outlook add-in, registered for this user only (no administrator rights). A .NET Framework add-in is loaded through
 ; mscoree.dll, which finds the class by the name and the CodeBase written here. The class keys go in both registry views so

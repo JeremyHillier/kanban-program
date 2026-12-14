@@ -43,14 +43,14 @@ public partial class MainWindow
     internal static bool TakesFromOutside(string? text, string handOverFolder) =>
         AddTaskRequest.TryReadMessage(text, out var path, out _)
             ? AddTaskRequest.Accept(path, handOverFolder) is not null
-            : TaskFileType.IsTaskFile(text) || TaskLinks.IsLink(text);
+            : TaskFileType.IsOpenableFile(text) || TaskLinks.IsLink(text);
 
     // What reaches the board from outside: a task link, the path of an emailed task file that was opened, or an email
     // that Outlook's Add to Kanban button saved (Services/AddTaskRequest).
     internal void OpenFromOutside(string? text)
     {
         if (AddTaskRequest.TryReadMessage(text, out var emailPath, out var waiting)) QueueAddTaskFromOutlook(emailPath, waiting);
-        else if (TaskFileType.IsTaskFile(text)) OpenTaskFile(text!.Trim().Trim('"'));
+        else if (TaskFileType.IsOpenableFile(text)) OpenTaskFile(text!.Trim().Trim('"'));
         else OpenTaskLink(text);
     }
 

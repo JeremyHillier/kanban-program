@@ -75,8 +75,10 @@ public partial class ImportTasksWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Choose Excel File to Import",
-            Filter = "Excel File (*.xlsx)|*.xlsx"
+            Title = "Choose File to Import",
+            // An Excel file, an emailed task file, or an export from another task file.
+            Filter = $"Tasks (*.xlsx;*{TaskFileType.Extension};*{TaskPackage.Extension})|*.xlsx;*{TaskFileType.Extension};*{TaskPackage.Extension}" +
+                $"|Task Export (*{TaskPackage.Extension})|*{TaskPackage.Extension}|Excel File (*.xlsx)|*.xlsx"
         };
         if (!string.IsNullOrWhiteSpace(_viewModel.DefaultImportPath) && Directory.Exists(_viewModel.DefaultImportPath))
         {
@@ -118,8 +120,8 @@ public partial class ImportTasksWindow : Window
         var found = ImportDrop.FindExcelFiles(dropped, _workDir);
         if (found.ExcelFiles.Count == 0)
         {
-            Dialogs.Tell(this, "No Excel File", "Nothing dropped was an Excel (.xlsx) file, so nothing was imported.\n\n" +
-                "Drop the Excel file itself, or an email that has one attached.", detail: string.Join("\n", found.Ignored));
+            Dialogs.Tell(this, "No Tasks to Import", "Nothing dropped was an Excel file, a task file or a task export, so nothing was imported.\n\n" +
+                "Drop the file itself, or an email that has one attached.", detail: string.Join("\n", found.Ignored));
             return;
         }
 
@@ -134,10 +136,22 @@ public partial class ImportTasksWindow : Window
     private void ImportFiles(IReadOnlyList<string> paths, IReadOnlyList<string>? ignored = null)
     {
         var files = new List<(string File, List<ImportedTaskRow> Rows)>();
+        var packages = new List<(OpenedPackage Package, HashSet<ImportedTaskRow> Rows)>();
         foreach (var path in paths)
         {
             try
             {
+                // An export package is unpacked into the window's work folder: its workbook is read like any other,
+                // and the rest (formatting, colour, attached files, links) is applied once the tasks are in.
+                if (TaskPackage.IsPackagePath(path))
+                {
+                    var package = TaskPackage.Open(path, _workDir);
+                    var packageRows = ImportService.ReadTasks(package.WorkbookPath, _viewModel.ActiveCustomFields);
+                    packages.Add((package, packageRows.ToHashSet(ReferenceEqualityComparer.Instance as IEqualityComparer<ImportedTaskRow>)));
+                    files.Add((path, packageRows));
+                    continue;
+                }
+
                 // An emailed task file is read through a copy named .xlsx; the copy goes with the window's work folder.
                 var readable = path.EndsWith(TaskFileType.Extension, StringComparison.OrdinalIgnoreCase) ? TaskFileType.CopyAsWorkbook(path, _workDir) : path;
                 files.Add((path, ImportService.ReadTasks(readable, _viewModel.ActiveCustomFields)));
@@ -166,7 +180,13 @@ public partial class ImportTasksWindow : Window
         }
 
         // A task changed in two places still asks, unticked too: answering for the user could lose their edits.
-        var changed = _viewModel.ImportCards(rows, AskAboutConflict, markForReview: review);
+        var changed = _viewModel.ImportCards(rows, AskAboutConflict, markForReview: review, afterImport: imported =>
+        {
+            foreach (var (package, packageRows) in packages)
+            {
+                _viewModel.ApplyPackage(package, imported.Where(i => packageRows.Contains(i.Row)).ToList());
+            }
+        });
         var summary = _viewModel.LastImport;
         if (!review)
         {

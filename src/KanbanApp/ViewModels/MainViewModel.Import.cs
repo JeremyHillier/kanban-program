@@ -76,12 +76,13 @@ public partial class MainViewModel
     // has something new: one identical to the board's, or still the copy that went out, changes nothing.
     // markForReview false (Review each import unticked) leaves the tasks off the review list.
     public List<CardViewModel> ImportCards(IEnumerable<ImportedTaskRow> rows, Func<ImportConflict, ConflictChoice>? onConflict = null,
-        bool markForReview = true)
+        bool markForReview = true, Action<List<(ImportedTaskRow Row, CardViewModel Card)>>? afterImport = null)
     {
         var toDoColumn = Columns.FirstOrDefault(c => c.Name == "To Do") ?? Columns.First();
         var imported = new List<CardViewModel>();
         var importing = rows.Where(r => !string.IsNullOrWhiteSpace(r.Title)).ToList();
         int added = 0, updated = 0, unchanged = 0, keptMine = 0, keptBoth = 0;
+        var pairs = new List<(ImportedTaskRow Row, CardViewModel Card)>();
 
         // One Undo step for the whole import. It takes new tasks away again and puts updated ones
         // back as they were; any project, goal, person or flag the import added to the lists stays.
@@ -194,6 +195,7 @@ public partial class MainViewModel
                 if (markForReview) SetCardImported(existing, true); // listed on the review screen with the new tasks
                 RememberExchanged(existing);
                 imported.Add(existing);
+                pairs.Add((row, existing));
                 updated++;
                 continue;
             }
@@ -216,8 +218,12 @@ public partial class MainViewModel
             }
 
             imported.Add(cardVm);
+            pairs.Add((row, cardVm));
             if (asCopy) keptBoth++; else added++;
         }
+
+        // What an export package carries beyond the workbook (MainViewModel.TaskExport), inside the import's Undo step.
+        afterImport?.Invoke(pairs);
 
         LastImport = new ImportSummary(added, updated, unchanged, keptMine, keptBoth);
         return imported;

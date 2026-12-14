@@ -6,6 +6,12 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > stay in 0.x while the app is still under active development; the next release after 1.2.0 was
 > renumbered 0.7.0 and versioning has continued from there.
 
+## 0.186.0 — 2026-12-14
+
+> - New: Export tasks to a .kanbanexport file to take them to another task file or another PC, with every detail, formatted notes, colours, attached files and the links between them.
+> - New: Right-click Import Tasks to export the filtered view or the selected tasks; right-click a task, a selection, or a column or block heading to export those tasks.
+> - New: Import Tasks reads a task export, whether it is double-clicked, dropped on the window or chosen with Choose File to Import. Importing it again updates the same tasks rather than adding copies.
+
 ## 0.185.0 — 2026-12-12
 
 > - New: Help has a Search box above its topics. Type a word or two to see only the topics that mention them, with the matching lines highlighted.

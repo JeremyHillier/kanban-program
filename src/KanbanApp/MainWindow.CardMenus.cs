@@ -216,6 +216,8 @@ public partial class MainWindow
         var projectLabel = string.IsNullOrWhiteSpace(card.ProjectName) ? "Email All Tas_ks With No Project" : $"Email All {MenuText(card.ProjectName)} Tas_ks";
         AddMenuItem(menu, $"{projectLabel} ({projectTasks.Count})...", () => OutlookEmailHelper.ComposeTasksEmail(this, projectTasks, viewModel), isEnabled: projectTasks.Count > 0);
         AddMenuItem(menu, "Sc_hedule in Outlook...", () => OutlookCalendarHelper.ScheduleCard(this, card, viewModel));
+        // No underlined letter: E, X and the rest of the word are taken in this menu.
+        AddMenuItem(menu, "Export Task...", () => ExportTasks([card], viewModel, card.Title));
         // A task someone sent here can go back to them with its status; their copy updates when they import it.
         if (viewModel.SenderOf(card) is { } sentBy)
         {
@@ -323,6 +325,7 @@ public partial class MainWindow
         }
 
         AddCopyToFileMenu(menu, cards, viewModel);
+        AddMenuItem(menu, $"Export These {cards.Count} Tasks...", () => ExportTasks(cards, viewModel, $"{cards.Count} tasks"));
         Separator();
         AddMenuItem(menu, $"Ema_il These {cards.Count} Tasks...", () => OutlookEmailHelper.ComposeTasksEmail(this, cards, viewModel));
         Separator();

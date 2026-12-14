@@ -607,13 +607,21 @@
                 <local:BulletItem Text="Right-click, Permanently Delete erases a task and its attachments. There is no undo."/>
 
                 <TextBlock x:Name="HelpSection_ImportingTasks" Text="Importing tasks" Style="{StaticResource HelpSectionHeaderStyle}"/>
-                <local:BulletItem Text="Import Tasks reads an Excel .xlsx file. Download Template gives one laid out the right way."/>
+                <local:BulletItem Text="Import Tasks reads an Excel .xlsx file or a task export. Download Template gives an Excel file laid out the right way."/>
                 <local:BulletItem Text="Or drop the file on the Import Tasks window, from a folder or from Outlook."/>
                 <local:BulletItem Text="From Outlook, drop the attachment itself or the whole email; the Excel file inside is used."/>
                 <local:BulletItem Text="A task emailed from the app comes with an Excel file and a .kanbantask file attached."/>
                 <local:BulletItem Text="Double-click the .kanbantask file in the email: the app opens, or comes forward, and offers to import it."/>
                 <local:BulletItem Text="You still confirm the import, answer any clash, and review the tasks, as with a dropped file."/>
                 <local:BulletItem Text="The Excel file is the same task, for a PC that does not have the app or opens .kanbantask files another way."/>
+                <TextBlock Text="Exporting tasks" Style="{StaticResource HelpSubHeaderStyle}"/>
+                <local:BulletItem Text="Export writes a .kanbanexport file to take tasks to another task file or another PC."/>
+                <local:BulletItem Text="It holds every detail: formatted notes, colour, attached files, and links between the exported tasks."/>
+                <local:BulletItem Text="Right-click Import Tasks to export the filtered view or the selected tasks."/>
+                <local:BulletItem Text="Right-click a task, or a selection, for Export Task or Export These Tasks."/>
+                <local:BulletItem Text="Right-click a column or block heading to export the tasks it shows, or the filtered view."/>
+                <local:BulletItem Text="Double-click the file, drop it on Import Tasks, or pick it with Choose File to Import."/>
+                <local:BulletItem Text="Importing it again updates the same tasks instead of adding copies; a task changed in both places asks first."/>
                 <local:BulletItem Text="With Review each import ticked, the tasks found are listed for a yes before anything is imported."/>
                 <local:BulletItem Text="Untick Review each import to import everything in the file at once, with no list and no review. Handy for setting up many projects."/>
                 <local:BulletItem Text="Unticked, the window stays open for the next file and says what was added. Undo (Ctrl+Z) takes an import back."/>
@@ -856,7 +864,7 @@
                 <local:BulletItem Text="Templates: your task-file templates, in a Templates folder here unless you chose another in Manage Task Files."/>
                 <local:BulletItem Text="UserDictionary.lex, UserDictionary+AmericanSpellingVariants.lex and UserDictionary.words: your spelling dictionary, for the spell checker on this PC."/>
                 <local:BulletItem Text="Start when Windows starts adds an entry to your Windows startup list. It is not a file."/>
-                <local:BulletItem Text="Windows is told, for your sign-in only, that links to tasks and .kanbantask files open this app. Uninstalling removes both."/>
+                <local:BulletItem Text="Windows is told, for your sign-in only, that links to tasks, .kanbantask files and .kanbanexport files open this app. Uninstalling removes them."/>
                 <TextBlock Text="Folders you choose" Style="{StaticResource HelpSubHeaderStyle}"/>
                 <local:BulletItem Text="Settings, Data and files tab: default folders for exports, imports and attachments."/>
                 <local:BulletItem Text="PDF reports and Excel exports are saved to the export folder, or you are asked where."/>
