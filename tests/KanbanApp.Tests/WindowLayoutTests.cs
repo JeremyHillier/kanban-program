@@ -133,6 +133,62 @@ public sealed class WindowFitTests(WpfDispatcherFixture wpf)
         }
     });
 
+    // The cap used to be set once, as the window opened, so a window from a small screen stayed that small on a big one.
+    [Fact]
+    public void TheCap_IsTakenAgain_WhenADragEnds_AndWhenTheScreensChange() => wpf.Run(() =>
+    {
+        WindowFit.Register();
+        var window = TallWindow(200);
+        var told = new List<Rect>();
+        WindowFit.WhenCapped(window, told.Add);
+        try
+        {
+            window.Show();
+            var area = WindowFit.WorkAreaOf(window);
+            var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+
+            window.MaxHeight = window.MaxWidth = 400; // as if it had opened on a much smaller screen
+            SendMessage(handle, 0x0231, 0, 0); // a drag starts ...
+            SendMessage(handle, 0x0232, 0, 0); // ... and ends
+            Assert.Equal((area.Width, area.Height), (window.MaxWidth, window.MaxHeight));
+
+            window.MaxHeight = window.MaxWidth = 400;
+            SendMessage(handle, 0x007E, 0, 0); // the screens changed
+            window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+            Assert.Equal((area.Width, area.Height), (window.MaxWidth, window.MaxHeight));
+
+            Assert.Equal(3, told.Count); // opening, the drag, the screens
+            Assert.All(told, a => Assert.Equal(area, a));
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    [Fact]
+    public void InMidDrag_TheCapOnlyGrows() => wpf.Run(() =>
+    {
+        var window = TallWindow(200);
+        try
+        {
+            window.Show();
+            var area = WindowFit.WorkAreaOf(window);
+            (window.MaxWidth, window.MaxHeight) = (area.Width + 500, 400);
+
+            WindowFit.Cap(window, growOnly: true);
+
+            Assert.Equal((area.Width + 500, area.Height), (window.MaxWidth, window.MaxHeight));
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
+
     [Fact]
     public void AWindowThatFits_IsLeftWhereItIs() => wpf.Run(() =>
     {

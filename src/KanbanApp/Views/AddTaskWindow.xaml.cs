@@ -112,8 +112,9 @@ public partial class AddTaskWindow : Window
         // pass (it doesn't, reliably) - this is what actually makes the ScrollViewer's own scrollbar
         // activate once content (e.g. a long sub-task list) overflows, instead of the window just
         // growing past the screen's bottom edge and taking the Cancel/Add Task buttons with it.
-        FormScrollViewer.MaxHeight = SystemParameters.WorkArea.Height * 0.75;
-        SecondaryScrollViewer.MaxHeight = FormScrollViewer.MaxHeight;
+        LimitForm(SystemParameters.WorkArea);
+        Theming.WindowFit.WhenCapped(this, LimitForm); // the screen it opens on, or is moved to, once that is known
+        void LimitForm(Rect area) => FormScrollViewer.MaxHeight = SecondaryScrollViewer.MaxHeight = area.Height * 0.75;
 
         // Base spell-check language is en-CA (set in XAML); this custom dictionary adds American
         // spelling variants (color, favorite, traveled, ...) on top so both are accepted instead of

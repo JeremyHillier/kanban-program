@@ -102,15 +102,14 @@ public partial class TimelineWindow : Window
         BuildGrid();
     }
 
-    // Opens at the size it was last left. It never opens bigger than the screen it is on - the
+    // Opens at the size it was last left. WindowFit keeps it within the screen it opens on - the
     // remembered size may have come from a larger monitor.
     private void RestoreSize()
     {
         if (_viewModel.WindowSize("Timeline") is not { } size) return;
 
-        var area = SystemParameters.WorkArea;
-        Width = Math.Clamp(size.Width, MinWidth, Math.Max(MinWidth, area.Width));
-        Height = Math.Clamp(size.Height, MinHeight, Math.Max(MinHeight, area.Height));
+        Width = Math.Clamp(size.Width, MinWidth, Math.Max(MinWidth, SystemParameters.VirtualScreenWidth));
+        Height = Math.Clamp(size.Height, MinHeight, Math.Max(MinHeight, SystemParameters.VirtualScreenHeight));
         if (size.Maximized) WindowState = WindowState.Maximized;
     }
 

@@ -13,6 +13,9 @@ namespace KanbanApp.Theming;
 // monitor (in WPF units, so a 150% display is handled), and a window that already runs past the
 // edge is moved back in. A window whose content is taller than that must put the content in a
 // ScrollViewer with its buttons outside it - WindowLayoutTests checks the XAML for that.
+//
+// The cap follows the window: dragged (or sent with Win+Shift+arrow) to another monitor, it takes that monitor's
+// size, so a window opened on a small screen can fill a bigger one. The same when the screens themselves change.
 public static class WindowFit
 {
     private static bool _registered;
@@ -26,7 +29,70 @@ public static class WindowFit
 
     private static void OnWindowLoaded(object sender, RoutedEventArgs e)
     {
-        if (sender is Window window) Fit(window);
+        if (sender is not Window window) return;
+        Fit(window);
+        Follow(window);
+    }
+
+    // Something in the window that is sized from the screen too (the task window's scrolling form): run with the work
+    // area each time the cap is set.
+    private static readonly DependencyProperty OnCappedProperty = DependencyProperty.RegisterAttached(
+        "OnCapped", typeof(Action<Rect>), typeof(WindowFit), new PropertyMetadata(null));
+
+    public static void WhenCapped(Window window, Action<Rect> action) => window.SetValue(OnCappedProperty, action);
+
+    private static readonly DependencyProperty IsFollowedProperty = DependencyProperty.RegisterAttached(
+        "IsFollowed", typeof(bool), typeof(WindowFit), new PropertyMetadata(false));
+
+    private static void Follow(Window window)
+    {
+        if (window.GetValue(IsFollowedProperty) is true || PresentationSource.FromVisual(window) is not HwndSource source) return;
+        window.SetValue(IsFollowedProperty, true);
+
+        var monitor = NativeMethods.MonitorFromWindow(source.Handle, NativeMethods.MonitorDefaultToNearest);
+        var dragging = false;
+        source.AddHook(Hook);
+
+        IntPtr Hook(IntPtr handle, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            switch (message)
+            {
+                case NativeMethods.WmEnterSizeMove:
+                    dragging = true;
+                    break;
+                case NativeMethods.WmExitSizeMove:
+                    dragging = false;
+                    Cap(window);
+                    break;
+                case NativeMethods.WmWindowPosChanged:
+                    var now = NativeMethods.MonitorFromWindow(handle, NativeMethods.MonitorDefaultToNearest);
+                    if (now == monitor) break;
+                    monitor = now;
+                    // In mid-drag the cap only grows: shrinking the window under the pointer would fight the drag.
+                    // Letting go sets it exactly. Later, not here: Windows is still moving the window.
+                    var loosen = dragging;
+                    window.Dispatcher.BeginInvoke(() => Cap(window, growOnly: loosen && dragging));
+                    break;
+                case NativeMethods.WmDisplayChange: // a monitor plugged in or out, or its resolution changed
+                case NativeMethods.WmDpiChanged:
+                    window.Dispatcher.BeginInvoke(() => Cap(window, growOnly: dragging));
+                    break;
+            }
+            return IntPtr.Zero;
+        }
+    }
+
+    // The size limit alone, from the monitor the window is on now; where the window sits is left to the user.
+    internal static void Cap(Window window, bool growOnly = false)
+    {
+        var area = WorkAreaOf(window);
+        if (area.Width <= 0 || area.Height <= 0) return;
+
+        var height = Math.Max(window.MinHeight, area.Height);
+        var width = Math.Max(window.MinWidth, area.Width);
+        window.MaxHeight = growOnly ? Math.Max(window.MaxHeight, height) : height;
+        window.MaxWidth = growOnly ? Math.Max(window.MaxWidth, width) : width;
+        (window.GetValue(OnCappedProperty) as Action<Rect>)?.Invoke(area);
     }
 
     // The window's own monitor rather than the primary one, and its work area rather than the
@@ -38,8 +104,7 @@ public static class WindowFit
         var area = WorkAreaOf(window);
         if (area.Width <= 0 || area.Height <= 0) return;
 
-        window.MaxHeight = Math.Max(window.MinHeight, area.Height);
-        window.MaxWidth = Math.Max(window.MinWidth, area.Width);
+        Cap(window);
 
         // Only once the window has a size: a SizeToContent window is measured before Loaded, so
         // ActualHeight is real here.
@@ -91,6 +156,12 @@ public static class WindowFit
     private static class NativeMethods
     {
         public const uint MonitorDefaultToNearest = 2;
+
+        public const int WmWindowPosChanged = 0x0047;
+        public const int WmDisplayChange = 0x007E;
+        public const int WmEnterSizeMove = 0x0231;
+        public const int WmExitSizeMove = 0x0232;
+        public const int WmDpiChanged = 0x02E0;
 
         [StructLayout(LayoutKind.Sequential)]
         public struct RectStruct { public int Left, Top, Right, Bottom; }

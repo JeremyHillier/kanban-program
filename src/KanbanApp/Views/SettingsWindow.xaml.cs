@@ -123,15 +123,14 @@ public partial class SettingsWindow : Window
     }
 
     // Until it is resized the window fits its content; once resized, it opens at that size again
-    // (never bigger than the screen - the size may have come from a larger monitor).
+    // (WindowFit keeps it within the screen it opens on - the size may have come from a larger monitor).
     private void RestoreSize()
     {
         if (_viewModel.WindowSize("Settings") is not { } size) return;
 
-        var area = SystemParameters.WorkArea;
         SizeToContent = SizeToContent.Manual;
-        Width = Math.Clamp(size.Width, MinWidth, Math.Max(MinWidth, area.Width));
-        Height = Math.Clamp(size.Height, MinHeight, Math.Max(MinHeight, area.Height));
+        Width = Math.Clamp(size.Width, MinWidth, Math.Max(MinWidth, SystemParameters.VirtualScreenWidth));
+        Height = Math.Clamp(size.Height, MinHeight, Math.Max(MinHeight, SystemParameters.VirtualScreenHeight));
         MaxHeight = Math.Max(MaxHeight, Height);
         if (size.Maximized) WindowState = WindowState.Maximized;
     }
