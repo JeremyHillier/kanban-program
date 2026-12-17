@@ -90,6 +90,7 @@ public partial class App : Application
 
         var db = new DatabaseService(startPath);
         _dbPath = db.DbPath;
+        WatchForFreezes();
         if (db.IsFromNewerApp && !ConfirmOpenNewerTaskFile(db))
         {
             Shutdown();
@@ -270,19 +271,23 @@ public partial class App : Application
         $"This PC is running version {thisVersion}. If you carry on, tasks you change here can lose details that only the newer version knows about.\n\n" +
         "It is safer to close now and update this PC first, from the download page. Open the task file anyway?";
 
+    private static string VersionForLog => $"{ProblemReport.AppVersion} ({AppChannel.DisplayName})";
+
+    // A freeze raises no error, so it is watched for from outside the window thread (Services/FreezeWatch). Not under a
+    // debugger, where every breakpoint would be one.
+    private void WatchForFreezes()
+    {
+        if (System.Diagnostics.Debugger.IsAttached) return;
+        RecentActions.Register(this);
+        new FreezeWatch(Dispatcher, () => VersionForLog, text => CrashLog.Append(ProblemReport.CrashLogPath(_dbPath), text)).Start();
+    }
+
     // Writes the error to crash.log (once per burst of the same error, with the app version) and says how many times in a
     // row it has now come.
     private static int LogCrash(string dbPath, Exception ex)
     {
-        var (text, inARow) = _crashLog.Record(ex, DateTime.Now, $"{ProblemReport.AppVersion} ({AppChannel.DisplayName})");
-        try
-        {
-            if (text is not null) File.AppendAllText(ProblemReport.CrashLogPath(dbPath), text);
-        }
-        catch
-        {
-            // Logging is best-effort; never let a failure here mask the original error.
-        }
+        var (text, inARow) = _crashLog.Record(ex, DateTime.Now, VersionForLog);
+        if (text is not null) CrashLog.Append(ProblemReport.CrashLogPath(dbPath), text);
         return inARow;
     }
 

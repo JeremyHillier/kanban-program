@@ -16,6 +16,7 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - New: The Imported Tasks list has a box at the top of its Imported column that checks or unchecks every task at once.
 > - Improved: Saving a custom filter to a slot already in use asks before replacing the filter it holds.
 > - Improved: When an update adds something new to the task file, a copy of the file is saved to the Backups folder first, even with automatic backups turned off.
+> - Improved: If the app stops responding, its error log now records when, for how long and what it was waiting on, so a problem report can show the cause. Nothing is sent unless you send it, and the Privacy Note describes what is recorded.
 > - Fixed: A window moved to a larger screen can now be stretched or maximized to fill it. Before, it stayed limited to the size of the screen it had opened on.
 > - Fixed: A window left large on a second screen opens at that size again, rather than cut down to the size of the main screen.
 

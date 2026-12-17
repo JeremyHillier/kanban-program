@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text;
 
 namespace KanbanApp.Services;
@@ -16,6 +17,21 @@ public sealed class CrashLog
 
     // Two errors are "the same" when they have the same type and message.
     public static string Signature(Exception ex) => ex.GetType().FullName + "|" + ex.Message;
+
+    private static readonly object _fileLock = new();
+
+    // The one place crash.log is written: errors come from the window thread and freezes (FreezeWatch) from their own.
+    // Best-effort: a log that can't be written must never hide the error itself.
+    public static void Append(string path, string text)
+    {
+        try
+        {
+            lock (_fileLock) File.AppendAllText(path, text);
+        }
+        catch (Exception)
+        {
+        }
+    }
 
     // A layout error: an element measured or arranged to an impossible size. WPF raises it again on every frame.
     public static bool IsLayoutError(Exception ex) =>

@@ -866,7 +866,7 @@
                 <TextBlock Text="Beside the task file, in the same folder" Style="{StaticResource HelpSubHeaderStyle}"/>
                 <local:BulletItem Text="Attachments: pasted screenshots and files you attach, with Done, Archived and Deleted subfolders."/>
                 <local:BulletItem Text="Backups: dated copies made when the app closes, and one before an update changes the file."/>
-                <local:BulletItem Text="crash.log: a record of errors. It is sent only if you choose Report a Problem."/>
+                <local:BulletItem Text="crash.log: a record of errors, and of any time the app stopped responding. It is sent only if you choose Report a Problem."/>
                 <local:BulletItem Text="Copy the whole folder to take everything with you."/>
                 <TextBlock Text="On this PC only, in %LOCALAPPDATA%\KanbanApp" Style="{StaticResource HelpSubHeaderStyle}"/>
                 <local:BulletItem Text="config.json: which task file is open and which opens at startup, the task files on the list with their names, where templates are, and the button colours. About shows its location."/>
@@ -926,6 +926,7 @@
                 <local:BulletItem Text="Report a Problem emails support with the error log attached."/>
                 <local:BulletItem Text="Nothing is sent until you click Send."/>
                 <local:BulletItem Text="An unexpected error also offers to open that email."/>
+                <local:BulletItem Text="If the app stops responding, the log notes when, for how long and what it was waiting on. Reopen the app, then use Report a Problem."/>
                 <local:BulletItem Text="About shows the version and where this installation keeps its files."/>
 
                 <TextBlock Text="Updates" Style="{StaticResource HelpSectionHeaderStyle}"/>
