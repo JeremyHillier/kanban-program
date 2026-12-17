@@ -74,6 +74,7 @@ public partial class AddTaskWindow
         DueTimeTextBox.Text = due is null ? string.Empty : DueTimeParser.Format(template.DueTime);
 
         NotesEditor.Blocks = RichNotes.FromPlainText(template.Notes);
+        NextActionsTextBox.Text = template.NextActions ?? string.Empty;
         WebsiteUrlTextBox.Text = template.WebsiteUrl ?? string.Empty;
         ForceEditOnCompleteCheckBox.IsChecked = template.ForceEditOnComplete;
 
@@ -112,6 +113,7 @@ public partial class AddTaskWindow
             SubTasks = SubTasksPanel.Children.OfType<Grid>().Select(row => ((TextBox)row.Children[2]).Text.Trim()).Where(t => t.Length > 0).ToList(),
             SubTasksPickOne = SubTasksPickOneCheckBox.IsChecked == true,
             Notes = string.IsNullOrWhiteSpace(NotesEditor.PlainText) ? null : NotesEditor.PlainText.Trim(),
+            NextActions = string.IsNullOrWhiteSpace(NextActionsTextBox.Text) ? null : NextActionsTextBox.Text.Trim(),
             IsRecurring = isRecurring,
             RecurrencePattern = isRecurring ? ChosenRecurrencePattern() : null,
             RecurrenceCount = isRecurring ? recurrenceCount : null,

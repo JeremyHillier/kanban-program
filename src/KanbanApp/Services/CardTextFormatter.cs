@@ -43,9 +43,14 @@ internal static class CardTextFormatter
         if (card.DueDate.HasValue) sb.Append("Due: ").Append(OutlookEmailHelper.FormatDue(card)).Append("\r\n");
     }
 
-    // The notes, then the sub-tasks as [x] and [ ] lines, each after a blank line; nothing for either when empty.
+    // The next actions, the notes, then the sub-tasks as [x] and [ ] lines, each after a blank line; nothing for one that is empty.
     internal static void AppendNotesAndSubTasks(StringBuilder sb, CardViewModel card)
     {
+        if (!string.IsNullOrWhiteSpace(card.NextActions))
+        {
+            sb.Append("\r\nNext actions:\r\n").Append(card.NextActions.Replace("\r\n", "\n").Replace("\n", "\r\n")).Append("\r\n");
+        }
+
         if (!string.IsNullOrWhiteSpace(card.Notes))
         {
             sb.Append("\r\nNotes:\r\n").Append(card.Notes.Replace("\r\n", "\n").Replace("\n", "\r\n")).Append("\r\n");

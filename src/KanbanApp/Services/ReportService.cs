@@ -184,6 +184,7 @@ public static partial class ReportService
         SubTasks = card.SubTasks.Select(s => (s.Title, s.IsDone)).ToList(),
         SubTasksPickOne = card.SubTasksPickOne,
         Notes = card.Notes,
+        NextActions = card.NextActions,
         ArchivedAt = card.ArchivedAt,
         CompletedAt = card.CompletedAt,
         IsArchived = isArchived

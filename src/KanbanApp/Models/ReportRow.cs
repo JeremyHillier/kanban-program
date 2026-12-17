@@ -22,6 +22,7 @@ public class ReportRow
     public List<(string Title, bool IsDone)> SubTasks { get; init; } = [];
     public bool SubTasksPickOne { get; init; } // the sub-tasks are choices, the done one picked
     public string? Notes { get; init; }
+    public string? NextActions { get; init; }
     // When the task was last emailed and to whom, with how many times in all; null for a task never emailed.
     public string? Emailed { get; init; }
     // The custom fields chosen for the report that this task holds a value in, named as the report shows them.

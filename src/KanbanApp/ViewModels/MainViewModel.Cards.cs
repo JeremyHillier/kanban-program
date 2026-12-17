@@ -12,7 +12,7 @@ public partial class MainViewModel
         string? notes = null, bool isImported = false, List<AttachmentViewModel>? attachments = null, bool forceEditOnComplete = false,
         string? websiteUrl = null, string? dueTime = null, DateTime? startDate = null, string? waitingOn = null,
         IReadOnlyList<PersonViewModel>? people = null, int? recurrencesLeft = null, string? color = null, IReadOnlyDictionary<int, string>? customValues = null,
-        bool subTasksPickOne = false)
+        bool subTasksPickOne = false, string? nextActions = null)
     {
         flags ??= [];
         subTasks ??= [];
@@ -23,7 +23,8 @@ public partial class MainViewModel
         people ??= who is null ? [] : [who];
         using var undo = RecordUndo(DescribeAction("Add", title.Trim()), []);
         var card = _db.AddCard(column.Id, title.Trim(), project?.Id, column.Name, priority, dueDate, people.FirstOrDefault()?.Id, isRecurring, recurrencePattern, goal?.Id, notes, isImported, forceEditOnComplete, websiteUrl, dueTime, startDate,
-            string.IsNullOrWhiteSpace(waitingOn) ? null : waitingOn.Trim(), isRecurring ? recurrencesLeft : null, customValues, subTasksPickOne);
+            string.IsNullOrWhiteSpace(waitingOn) ? null : waitingOn.Trim(), isRecurring ? recurrencesLeft : null, customValues, subTasksPickOne,
+            string.IsNullOrWhiteSpace(nextActions) ? null : nextActions.Trim());
         RememberWaitingOn(waitingOn);
         StampDayRange(isRecurring, recurrencePattern);
         StampPathLink(websiteUrl);
@@ -62,7 +63,7 @@ public partial class MainViewModel
         bool isRecurring, string? recurrencePattern, GoalViewModel? goal, List<FlagViewModel>? flags, List<SubTaskViewModel>? subTasks,
         string? notes, List<AttachmentViewModel>? attachments, bool forceEditOnComplete,
         string? websiteUrl, string? dueTime, DateTime? startDate, string? waitingOn, int? recurrencesLeft,
-        IReadOnlyDictionary<int, string>? customValues = null, bool? subTasksPickOne = null)
+        IReadOnlyDictionary<int, string>? customValues = null, bool? subTasksPickOne = null, string? nextActions = null)
     {
         if (string.IsNullOrWhiteSpace(title)) return;
 
@@ -98,6 +99,7 @@ public partial class MainViewModel
         if (customValues is not null) card.CustomValues = customValues;
         // The same for pick one: only the task window and an Excel file say; null leaves it as it is.
         if (subTasksPickOne is { } pickOne) card.SubTasksPickOne = pickOne;
+        if (nextActions is not null) card.NextActions = nextActions; // likewise; empty clears them
         if (card.SubTasksPickOne) subTasks = OnePicked(subTasks);
 
         PersistCard(card);
@@ -173,7 +175,7 @@ public partial class MainViewModel
     {
         card.LastUpdated = _db.UpdateCard(card.Id, card.Title, card.ProjectId, card.Priority, card.DueDate, card.WhoId,
             card.IsRecurring, card.RecurrencePattern, card.GoalId, card.Notes, card.ForceEditOnComplete, card.WebsiteUrl, card.DueTime, card.StartDate, card.WaitingOn,
-            card.RecurrencesLeft, card.CustomValues, card.SubTasksPickOne);
+            card.RecurrencesLeft, card.CustomValues, card.SubTasksPickOne, card.NextActions);
     }
 
     // The follow-up every card change shares: re-test the changed card against the active filters,
@@ -346,7 +348,7 @@ public partial class MainViewModel
             Goals.FirstOrDefault(g => g.Id == card.GoalId), [.. card.Flags], freshSubTasks, card.Notes,
             forceEditOnComplete: card.ForceEditOnComplete, websiteUrl: card.WebsiteUrl, dueTime: card.DueTime, startDate: card.StartDate,
             waitingOn: card.WaitingOn, people: [.. card.People], recurrencesLeft: card.RecurrencesLeft, customValues: card.CustomValues,
-            subTasksPickOne: card.SubTasksPickOne);
+            subTasksPickOne: card.SubTasksPickOne, nextActions: card.NextActions);
         if (RichNotesOf(card) is { } formatted) SaveRichNotes(copy, formatted);
         return copy;
     }

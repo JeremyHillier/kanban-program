@@ -11,7 +11,7 @@ public static class ImportService
     // reading a newer file simply ignore the columns they don't know.
     private static readonly string[] Headers =
         ["Title", "Category", "Priority", "Project", "Goal", "Due Date", "Who", "Start Date", "Waiting On",
-         "Due Time", "Repeats", "Repeat Times", "Flags", "Website", "Notes", "Sub-tasks", "Task ID", "Shared By", "Shared By Email"];
+         "Due Time", "Repeats", "Repeat Times", "Flags", "Website", "Notes", "Sub-tasks", "Task ID", "Shared By", "Shared By Email", "Next Actions"];
 
     private static int Col(string header) => Array.IndexOf(Headers, header) + 1;
 
@@ -38,7 +38,7 @@ public static class ImportService
         {
             ["Title"] = 40, ["Category"] = 16, ["Priority"] = 12, ["Project"] = 20, ["Goal"] = 20, ["Due Date"] = 14,
             ["Who"] = 14, ["Start Date"] = 14, ["Waiting On"] = 24, ["Due Time"] = 11, ["Repeats"] = 14, ["Repeat Times"] = 13,
-            ["Flags"] = 18, ["Website"] = 30, ["Notes"] = 40, ["Sub-tasks"] = 34, ["Task ID"] = 12, ["Shared By"] = 18, ["Shared By Email"] = 26
+            ["Flags"] = 18, ["Website"] = 30, ["Next Actions"] = 34, ["Notes"] = 40, ["Sub-tasks"] = 34, ["Task ID"] = 12, ["Shared By"] = 18, ["Shared By Email"] = 26
         };
         foreach (var (header, width) in widths) sheet.Column(Col(header)).Width = width;
         for (var i = 0; i < (customFields?.Count ?? 0); i++)
@@ -56,7 +56,7 @@ public static class ImportService
         }
         // Text, so "2:30 PM" stays as typed rather than becoming an Excel time - both read back the same.
         sheet.Range(3, Col("Due Time"), maxDataRow, Col("Due Time")).Style.NumberFormat.Format = "@";
-        foreach (var wrapped in new[] { "Notes", "Sub-tasks" })
+        foreach (var wrapped in new[] { "Next Actions", "Notes", "Sub-tasks" })
         {
             sheet.Range(3, Col(wrapped), maxDataRow, Col(wrapped)).Style.Alignment.WrapText = true;
         }
@@ -128,7 +128,7 @@ public static class ImportService
         for (var i = 0; i < rows.Count; i++) WriteTaskRow(sheet, i + 2, rows[i], customFields);
 
         sheet.Columns().AdjustToContents();
-        foreach (var wrapped in new[] { "Notes", "Sub-tasks" })
+        foreach (var wrapped in new[] { "Next Actions", "Notes", "Sub-tasks" })
         {
             // A long note would otherwise make one column as wide as the whole note.
             if (sheet.Column(Col(wrapped)).Width > 50) sheet.Column(Col(wrapped)).Width = 50;
@@ -162,6 +162,7 @@ public static class ImportService
         if (row.RecurrencePattern is not null && row.RecurrenceCount is { } count) sheet.Cell(line, Col("Repeat Times")).Value = count;
         Text("Flags", row.Flags);
         Text("Website", row.WebsiteUrl);
+        Text("Next Actions", row.NextActions);
         Text("Notes", row.Notes);
         Text("Sub-tasks", FormatSubTasks(row.SubTasks, row.SubTasksPickOne));
         Text("Task ID", row.ShareId);
@@ -249,6 +250,7 @@ public static class ImportService
     private static readonly string[] RepeatTimesHeadings = ["Repeat Times", "Times", "Occurrences"];
     private static readonly string[] FlagsHeadings = ["Flags", "Flag", "Tags"];
     private static readonly string[] WebsiteHeadings = ["Website", "Link", "URL", "Path", "File", "Folder"];
+    private static readonly string[] NextActionsHeadings = ["Next Actions", "Next Action"];
     private static readonly string[] NotesHeadings = ["Notes", "Note", "Description"];
     private static readonly string[] SubTasksHeadings = ["Sub-tasks", "Subtasks", "Sub Tasks", "Checklist"];
     private static readonly string[] TaskIdHeadings = ["Task ID"];
@@ -257,7 +259,7 @@ public static class ImportService
 
     private static readonly string[][] OtherHeadings =
         [CategoryHeadings, PriorityHeadings, ProjectHeadings, GoalHeadings, DueDateHeadings, WhoHeadings, StartDateHeadings, WaitingOnHeadings,
-         DueTimeHeadings, RepeatsHeadings, RepeatTimesHeadings, FlagsHeadings, WebsiteHeadings, NotesHeadings, SubTasksHeadings, TaskIdHeadings, SharedByHeadings, SharedByEmailHeadings];
+         DueTimeHeadings, RepeatsHeadings, RepeatTimesHeadings, FlagsHeadings, WebsiteHeadings, NextActionsHeadings, NotesHeadings, SubTasksHeadings, TaskIdHeadings, SharedByHeadings, SharedByEmailHeadings];
 
     // Every heading a built-in field answers to. A custom field can't take one of these names, or its Excel column would be read as
     // the built-in field's.
@@ -301,10 +303,13 @@ public static class ImportService
 
         // First column wins if a heading appears twice.
         var columnIndexByHeader = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var lastColumnByHeader = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         foreach (var cell in headerRow.CellsUsed())
         {
             var header = cell.GetString().Trim();
-            if (!string.IsNullOrEmpty(header)) columnIndexByHeader.TryAdd(header, cell.Address.ColumnNumber);
+            if (string.IsNullOrEmpty(header)) continue;
+            columnIndexByHeader.TryAdd(header, cell.Address.ColumnNumber);
+            lastColumnByHeader[header] = cell.Address.ColumnNumber;
         }
 
         int? ColumnFor(string[] names)
@@ -331,12 +336,17 @@ public static class ImportService
         var repeatTimesCol = ColumnFor(RepeatTimesHeadings);
         var flagsCol = ColumnFor(FlagsHeadings);
         var websiteCol = ColumnFor(WebsiteHeadings);
+        var nextActionsCol = ColumnFor(NextActionsHeadings);
         var notesCol = ColumnFor(NotesHeadings);
         var subTasksCol = ColumnFor(SubTasksHeadings);
         var taskIdCol = ColumnFor(TaskIdHeadings);
         var sharedByCol = ColumnFor(SharedByHeadings);
         var sharedByEmailCol = ColumnFor(SharedByEmailHeadings);
-        var customColumns = (customFields ?? []).Select(f => (Field: f, Column: ColumnFor([f.Name]))).Where(c => c.Column is not null).ToList();
+        // A custom field's column is the last with its name: the app writes them after its own. That matters to a board that
+        // made a field called Next Actions before the app had one; a file with that one column alone is the custom field's.
+        var customColumns = (customFields ?? []).Select(f => (Field: f, Column: lastColumnByHeader.TryGetValue(f.Name, out var last) ? last : (int?)null))
+            .Where(c => c.Column is not null).ToList();
+        if (customColumns.Any(c => c.Column == nextActionsCol)) nextActionsCol = null;
 
         var results = new List<ImportedTaskRow>();
         foreach (var row in sheet.RowsUsed().Where(r => r.RowNumber() > headerRow.RowNumber()))
@@ -365,6 +375,7 @@ public static class ImportService
                 Flags = TextOrNull(flagsCol),
                 WebsiteUrl = TextOrNull(websiteCol),
                 Notes = notesCol is null ? null : row.Cell(notesCol.Value).GetString() is { } notes && notes.Trim().Length > 0 ? notes.Trim() : null,
+                NextActions = Text(nextActionsCol),
                 SubTasks = subTasksCol is null ? [] : ParseSubTasks(row.Cell(subTasksCol.Value).GetString()),
                 SubTasksPickOne = subTasksCol is not null && IsPickOne(row.Cell(subTasksCol.Value).GetString()),
                 ShareId = NormalizeShareId(Text(taskIdCol)),

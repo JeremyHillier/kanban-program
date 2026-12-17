@@ -15,7 +15,9 @@ public partial class DatabaseService
         using var connection = new SqliteConnection(PlainConnectionString + ";Foreign Keys=False");
         connection.Open();
 
+        _isExistingFile = TableExists(connection, "Cards");
         var upgrade = BeginForeignKeyUpgrade(connection);
+        _backedUpBeforeUpdate = upgrade.BackupPath is not null || upgrade.ProblemText is not null;
 
         using (var cmd = connection.CreateCommand())
         {
@@ -96,6 +98,7 @@ public partial class DatabaseService
         MigrateColumn(connection, "Cards", "CustomValues", "TEXT NULL");
         MigrateColumn(connection, "Cards", "NeedsReview", "INTEGER NOT NULL DEFAULT 0"); // a Quick Add task not yet reviewed (0.172.0)
         MigrateColumn(connection, "Cards", "SubTasksPickOne", "INTEGER NOT NULL DEFAULT 0"); // sub-tasks are choices (0.174.0)
+        MigrateColumn(connection, "Cards", "NextActions", "TEXT NULL"); // what to do next (0.186.0)
         MigrateColumn(connection, "Projects", "IsActive", "INTEGER NOT NULL DEFAULT 1");
         MigrateColumn(connection, "Goals", "IsActive", "INTEGER NOT NULL DEFAULT 1");
         MigrateColumn(connection, "Goals", "TargetDate", "TEXT NULL");
@@ -188,6 +191,25 @@ public partial class DatabaseService
             {
                 AddProject("General", connection);
             }
+        }
+    }
+
+    private bool _isExistingFile;       // the file held tasks' tables before this session opened it
+    private bool _backedUpBeforeUpdate; // this opening already made (or could not make) its copy
+
+    // Before the first column an update adds to a file that already holds tasks: one copy in Backups, kept for good,
+    // whatever the automatic backup setting says. A copy that can't be made does not stop the app opening: adding a
+    // column changes nothing already stored, and the app can't read the file without it.
+    private void BackUpBeforeFirstNewColumn()
+    {
+        if (!_isExistingFile || _backedUpBeforeUpdate) return;
+        _backedUpBeforeUpdate = true;
+        try
+        {
+            BackupService.CreateBackupBeforeUpdate(DbPath);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or SqliteException)
+        {
         }
     }
 

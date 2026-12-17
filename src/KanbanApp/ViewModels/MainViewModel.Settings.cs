@@ -271,6 +271,16 @@ public partial class MainViewModel
         _db.SetSetting(cardId is { } id ? $"TaskBoxHeights:{id}" : "TaskBoxHeights",
             string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Math.Round(task)},{Math.Round(notes)}"));
 
+    // The Next Actions box's height, remembered the same way. Kept apart from the pair above so a copy of the app from
+    // before the box existed still reads the pair.
+    public double? NextActionsHeightFor(int? cardId) =>
+        double.TryParse((cardId is { } id ? _db.GetSetting($"NextActionsHeight:{id}") : null) ?? _db.GetSetting("NextActionsHeight"),
+            System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var height) ? height : null;
+
+    public void SaveNextActionsHeight(int? cardId, double height) =>
+        _db.SetSetting(cardId is { } id ? $"NextActionsHeight:{id}" : "NextActionsHeight",
+            Math.Round(height).ToString(System.Globalization.CultureInfo.InvariantCulture));
+
     public void SaveTaskBoxHeights(double task, double notes) => SaveTaskBoxHeights(null, task, notes);
 
     // Window sizes and places belong to the task file *and* the PC (two PCs on one file may have different

@@ -19,6 +19,7 @@ public class ImportedTaskRow
     public string? Flags { get; init; }              // separated by semicolons
     public string? WebsiteUrl { get; init; }
     public string? Notes { get; init; }
+    public string? NextActions { get; init; }        // null when the file has no such column, which leaves a task's own as they are
     public List<(string Title, bool IsDone)> SubTasks { get; init; } = [];
     public bool SubTasksPickOne { get; init; } // the sub-tasks are choices: in the cell, "( )" and "(x)" rather than "[x]"
     // The task's permanent ID when it came from the app (see CardItem.ShareId): importing a task

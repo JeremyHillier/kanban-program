@@ -49,8 +49,10 @@ public partial class DatabaseService
     //     file is never stamped 20 and no older copy warns.
     // 21: Cards.SubTasksPickOne (0.174.0) - a task whose sub-tasks are choices, one of them picked. Older copies ignore the column and
     //     would show the choices as a checklist, so the file is only stamped 21 once a task is set to pick one (PickOneFileFormat).
+    // 22: Cards.NextActions (0.186.0) - what to do next on a task. Older copies ignore the column and would not show it, so the file is
+    //     only stamped 22 once a task has some (NextActionsFileFormat).
     // The newest format this copy of the app understands.
-    public const int CurrentFileFormat = 21;
+    public const int CurrentFileFormat = 22;
 
     public const int DayRangeFileFormat = 6;
     public const int PathLinkFileFormat = 7;
@@ -64,6 +66,7 @@ public partial class DatabaseService
     public const int RelationshipFileFormat = 17;
     public const int CustomFieldsFileFormat = 19;
     public const int PickOneFileFormat = 21;
+    public const int NextActionsFileFormat = 22;
     public const int RecurrenceIntervalFileFormat = 13;
 
     // What every file is raised to just by being opened. Formats 4 to 8 only matter once their

@@ -157,6 +157,14 @@ public static partial class ReportService
                     }
                 }
 
+                if (includeNotes && !string.IsNullOrWhiteSpace(row.NextActions))
+                {
+                    foreach (var line in WrapText(gfx, $"Next actions: {row.NextActions}", noteFont, width - 32))
+                    {
+                        lines.Add((line, noteFont, XBrushes.DimGray, 16, 13));
+                    }
+                }
+
                 if (includeNotes && !string.IsNullOrWhiteSpace(row.Notes))
                 {
                     foreach (var line in WrapText(gfx, $"Notes: {row.Notes}", noteFont, width - 32))

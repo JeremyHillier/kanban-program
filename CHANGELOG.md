@@ -11,6 +11,10 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - New: Export tasks to a .kanbanexport file to take them to another task file or another PC, with every detail, formatted notes, colours, attached files and the links between them.
 > - New: Right-click Import Tasks to export the filtered view or the selected tasks; right-click a task, a selection, or a column or block heading to export those tasks.
 > - New: Import Tasks reads a task export, whether it is double-clicked, dropped on the window or chosen with Choose File to Import. Importing it again updates the same tasks rather than adding copies.
+> - New: Next Actions, a box above Notes in the task window, for what to do next on a task. Search, emails, Excel files, exports, reports, templates and repeating tasks all carry it.
+> - New: The Imported Tasks list has a box at the top of its Imported column that checks or unchecks every task at once.
+> - Improved: Saving a custom filter to a slot already in use asks before replacing the filter it holds.
+> - Improved: When an update adds something new to the task file, a copy of the file is saved to the Backups folder first, even with automatic backups turned off.
 > - Fixed: A window moved to a larger screen can now be stretched or maximized to fill it. Before, it stayed limited to the size of the screen it had opened on.
 > - Fixed: A window left large on a second screen opens at that size again, rather than cut down to the size of the main screen.
 

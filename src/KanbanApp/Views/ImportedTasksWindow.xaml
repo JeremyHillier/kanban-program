@@ -15,6 +15,7 @@
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="Margin" Value="4,0,4,4"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         </Style>
         <!-- Top-aligned so a row made taller by a wrapped task description doesn't stretch its
@@ -40,7 +41,7 @@
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0" HorizontalAlignment="Left"
-                   Text="Uncheck Imported to take a task off this list, or click Delete to leave it out of the import. Then save."
+                   Text="Uncheck Imported to take a task off this list (the box under the heading does them all), or click Delete to leave it out of the import. Then save."
                    FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
 
         <!-- Header row. Its columns must match the row template's below exactly. They used to share
@@ -67,7 +68,13 @@
             <TextBlock Grid.Column="4" Text="Goal" Style="{StaticResource ColHeaderStyle}"/>
             <TextBlock Grid.Column="5" Text="Due Date" Style="{StaticResource ColHeaderStyle}"/>
             <TextBlock Grid.Column="6" Text="Who" Style="{StaticResource ColHeaderStyle}"/>
-            <TextBlock Grid.Column="7" Text="Imported" Style="{StaticResource ColHeaderStyle}"/>
+            <StackPanel Grid.Column="7">
+                <TextBlock Text="Imported" Style="{StaticResource ColHeaderStyle}" HorizontalAlignment="Center"/>
+                <!-- Every row's tick at once; a dash when some are ticked and some are not. -->
+                <CheckBox x:Name="AllImportedCheckBox" HorizontalAlignment="Center" Click="AllImported_Click"
+                          AutomationProperties.Name="Check or uncheck Imported for every task"
+                          ToolTip="Check or uncheck Imported for every task. A task marked with Delete is left as it is."/>
+            </StackPanel>
         </Grid>
 
         <Border Grid.Row="2" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="4">

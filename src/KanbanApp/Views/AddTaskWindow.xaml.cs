@@ -41,6 +41,7 @@ public partial class AddTaskWindow : Window
     public List<PersonViewModel> SelectedPeople { get; private set; } = [];
     public PersonViewModel? SelectedWho => SelectedPeople.FirstOrDefault();
     public string? Notes { get; private set; }
+    public string NextActions { get; private set; } = string.Empty;
     private List<RichBlock>? _notesBlocks; // the Notes with their formatting, saved beside the plain text
     public string? WebsiteUrl { get; private set; }
 
@@ -62,7 +63,7 @@ public partial class AddTaskWindow : Window
             SelectedGoal, SelectedFlags, SelectedSubTasks, Notes, attachments: SelectedAttachments,
             forceEditOnComplete: ForceEditOnComplete, websiteUrl: WebsiteUrl, dueTime: SelectedDueTime,
             startDate: SelectedStartDate, waitingOn: WaitingOn, people: SelectedPeople, recurrencesLeft: RecurrencesLeft, color: SelectedColor,
-            customValues: SelectedCustomValues, subTasksPickOne: SubTasksPickOne);
+            customValues: SelectedCustomValues, subTasksPickOne: SubTasksPickOne, nextActions: NextActions);
         viewModel.SaveRichNotes(added, _notesBlocks);
         viewModel.SetCardLinks(added, LinksFor(added.Id));
     }
@@ -86,7 +87,7 @@ public partial class AddTaskWindow : Window
             SelectedGoal, SelectedFlags, SelectedSubTasks, Notes, attachments: SelectedAttachments,
             forceEditOnComplete: ForceEditOnComplete, websiteUrl: WebsiteUrl, dueTime: SelectedDueTime,
             startDate: SelectedStartDate, waitingOn: WaitingOn, recurrencesLeft: RecurrencesLeft, customValues: SelectedCustomValues,
-            subTasksPickOne: SubTasksPickOne);
+            subTasksPickOne: SubTasksPickOne, nextActions: NextActions);
         viewModel.SetCardColor(card, SelectedColor); // its own write and Undo step; nothing happens when it is unchanged
         viewModel.SetCardLinks(card, LinksFor(card.Id));
         viewModel.SaveRichNotes(card, _notesBlocks);
@@ -122,6 +123,7 @@ public partial class AddTaskWindow : Window
         var americanVariantsDictionary = new Uri("pack://application:,,,/Assets/AmericanSpellingVariants.lex", UriKind.Absolute);
         // The user's own words come with the American spellings: Add to Dictionary on a flagged word's menu.
         viewModel.Dictionary.Attach(DetailsTextBox, americanVariantsDictionary);
+        viewModel.Dictionary.Attach(NextActionsTextBox, americanVariantsDictionary);
         viewModel.Dictionary.AttachRich(NotesEditor.TextBox, americanVariantsDictionary);
         // Spell check starts just after the window is drawn (StartSpellCheck), not while it is built: Windows takes
         // about 0.2 s to set up each checked box, which made the window slow to appear. The lists above are attached
@@ -130,8 +132,9 @@ public partial class AddTaskWindow : Window
         ContentRendered += (_, _) => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, StartSpellCheck);
 
         var fixTaskEnd = AutoCorrectBox.Attach(DetailsTextBox, () => viewModel.AutoCorrectEnabled, () => viewModel.AutoCorrectOwn);
+        var fixNextActionsEnd = AutoCorrectBox.Attach(NextActionsTextBox, () => viewModel.AutoCorrectEnabled, () => viewModel.AutoCorrectOwn);
         var fixNotesEnd = AutoCorrectBox.AttachRich(NotesEditor.TextBox, () => viewModel.AutoCorrectEnabled, () => viewModel.AutoCorrectOwn);
-        _fixEndsOfAutoCorrectBoxes = () => { fixTaskEnd(); fixNotesEnd(); };
+        _fixEndsOfAutoCorrectBoxes = () => { fixTaskEnd(); fixNextActionsEnd(); fixNotesEnd(); };
 
         _viewModel = viewModel;
         // Opens where a task window was last left on this PC, for every task, and remembers that again on close.
@@ -158,10 +161,11 @@ public partial class AddTaskWindow : Window
         Loaded += (_, _) => _openingSignature = BuildSignature();
     }
 
-    // The Task and Notes boxes; each sub-task's starts when it is first clicked into (AddSubTaskRow).
+    // The Task, Next Actions and Notes boxes; each sub-task's starts when it is first clicked into (AddSubTaskRow).
     internal void StartSpellCheck()
     {
         SpellCheck.SetIsEnabled(DetailsTextBox, true);
+        SpellCheck.SetIsEnabled(NextActionsTextBox, true);
         SpellCheck.SetIsEnabled(NotesEditor.TextBox, true);
     }
 
@@ -199,6 +203,7 @@ public partial class AddTaskWindow : Window
             SelectedColor ?? "-",
             RelatedSignature(),
             RichNotes.Serialize(NotesEditor.Blocks), // the words and their formatting
+            NextActionsTextBox.Text,
             WebsiteUrlTextBox.Text,
             WaitingOnTextBox.Text,
             CustomSignature(),
@@ -288,6 +293,7 @@ public partial class AddTaskWindow : Window
         StartDatePicker.SelectedDate = cardToEdit.StartDate;
         DueTimeTextBox.Text = DueTimeParser.Format(cardToEdit.DueTime);
         SetSelectedPeople(cardToEdit.People);
+        NextActionsTextBox.Text = cardToEdit.NextActions ?? string.Empty;
         // Its formatting if it has some and still matches the plain Notes; else the plain Notes as paragraphs.
         NotesEditor.Blocks = viewModel.RichNotesOf(cardToEdit) ?? RichNotes.FromPlainText(cardToEdit.Notes);
         WebsiteUrlTextBox.Text = cardToEdit.WebsiteUrl ?? string.Empty;
@@ -504,6 +510,7 @@ public partial class AddTaskWindow : Window
         _notesBlocks = NotesEditor.Blocks;
         var notesText = RichNotes.ToPlainText(_notesBlocks);
         Notes = string.IsNullOrWhiteSpace(notesText) ? null : notesText.Trim();
+        NextActions = NextActionsTextBox.Text.Trim();
         WebsiteUrl = UrlLauncher.ValidLink(WebsiteUrlTextBox.Text);
         WaitingOn = string.IsNullOrWhiteSpace(WaitingOnTextBox.Text) ? null : WaitingOnTextBox.Text.Trim();
 

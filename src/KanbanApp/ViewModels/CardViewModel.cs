@@ -207,6 +207,19 @@ public class CardViewModel(CardItem model) : ObservableObject
         }
     }
 
+    // What to do next, plain text with a line each if there are several.
+    public string? NextActions
+    {
+        get => Model.NextActions;
+        set
+        {
+            var cleaned = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+            if (Model.NextActions == cleaned) return;
+            Model.NextActions = cleaned;
+            OnPropertyChanged();
+        }
+    }
+
     public bool IsWaiting => !string.IsNullOrWhiteSpace(WaitingOn);
 
     public string WaitingOnDisplay => IsWaiting ? $"Waiting on: {WaitingOn}" : string.Empty;
@@ -600,6 +613,7 @@ public class CardViewModel(CardItem model) : ObservableObject
         WaitingOn = other.WaitingOn;
         People = other.People;
         Notes = other.Notes;
+        NextActions = other.NextActions;
         CustomValues = other.CustomValues;
         WebsiteUrl = other.WebsiteUrl;
         IsImported = other.IsImported;

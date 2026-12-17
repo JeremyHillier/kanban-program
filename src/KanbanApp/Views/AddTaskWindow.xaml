@@ -515,6 +515,17 @@
 
                 </Grid>
 
+                <!-- Next Actions: what to do next, plain text -->
+                <TextBlock Text="Next Actions" Style="{StaticResource FieldLabelStyle}" Tag="FullOnly"/>
+                <TextBox x:Name="NextActionsTextBox" Height="54" Padding="6" Tag="FullOnly"
+                         TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                         Language="en-CA"
+                         ToolTip="What to do next on this task, one action per line if there are several"
+                         Style="{StaticResource HoverTextBoxStyle}"
+                         Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                <Thumb Style="{StaticResource ResizeGripStyle}" DragDelta="NextActionsGrip_DragDelta" DragCompleted="NextActionsGrip_DragCompleted" Tag="FullOnly"
+                       AutomationProperties.Name="Resize the Next Actions box"/>
+
                 <!-- Notes -->
                 <TextBlock Text="Notes" Style="{StaticResource FieldLabelStyle}" Tag="FullOnly"/>
                 <views:NotesEditor x:Name="NotesEditor" Tag="FullOnly"/>

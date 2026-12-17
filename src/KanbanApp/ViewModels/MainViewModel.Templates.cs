@@ -31,6 +31,7 @@ public partial class MainViewModel
         SubTasks = card.SubTasks.Select(s => s.Title).ToList(),
         SubTasksPickOne = card.SubTasksPickOne,
         Notes = card.Notes,
+        NextActions = card.NextActions,
         IsRecurring = card.IsRecurring,
         RecurrencePattern = card.IsRecurring ? card.RecurrencePattern : null,
         RecurrenceCount = card.IsRecurring ? card.RecurrencesLeft : null,

@@ -24,7 +24,7 @@ public sealed class CardFieldsRoundTripTests : IDisposable
 
         var added = db.AddCard(column.Id, "Paint the fence", project.Id, column.Name, "High", new DateTime(2026, 10, 3), person.Id,
             true, "Weekly", goal.Id, "Two coats", isImported: true, forceEditOnComplete: true, websiteUrl: "https://example.com",
-            dueTime: "14:30", startDate: new DateTime(2026, 10, 1), waitingOn: "the paint", recurrencesLeft: 4);
+            dueTime: "14:30", startDate: new DateTime(2026, 10, 1), waitingOn: "the paint", recurrencesLeft: 4, nextActions: "Sand it");
 
         foreach (var card in new[] { added, Reload(db, added.Id) })
         {
@@ -45,6 +45,7 @@ public sealed class CardFieldsRoundTripTests : IDisposable
             Assert.Equal(new DateTime(2026, 10, 1), card.StartDate);
             Assert.Equal("the paint", card.WaitingOn);
             Assert.Equal(4, card.RecurrencesLeft);
+            Assert.Equal("Sand it", card.NextActions);
             Assert.Null(card.CompletedAt);
             Assert.NotNull(card.LastUpdated);
         }
@@ -77,12 +78,13 @@ public sealed class CardFieldsRoundTripTests : IDisposable
 
         db.UpdateCard(card.Id, "New title", project.Id, "Low", new DateTime(2026, 12, 1), person.Id, true, "Monthly", goal.Id,
             "Some notes", forceEditOnComplete: true, websiteUrl: "mailto:sam@example.com", dueTime: "09:00",
-            startDate: new DateTime(2026, 11, 20), waitingOn: "a reply", recurrencesLeft: 2);
+            startDate: new DateTime(2026, 11, 20), waitingOn: "a reply", recurrencesLeft: 2, nextActions: "Ring Sam");
 
         var edited = Reload(db, card.Id);
         Assert.Equal(("New title", project.Id, "Low", new DateTime(2026, 12, 1), person.Id), (edited.Title, edited.ProjectId, edited.Priority, edited.DueDate, edited.WhoId));
         Assert.Equal((true, "Monthly", goal.Id, "Some notes", true), (edited.IsRecurring, edited.RecurrencePattern, edited.GoalId, edited.Notes, edited.ForceEditOnComplete));
         Assert.Equal(("mailto:sam@example.com", "09:00", new DateTime(2026, 11, 20), "a reply", 2), (edited.WebsiteUrl, edited.DueTime, edited.StartDate, edited.WaitingOn, edited.RecurrencesLeft));
+        Assert.Equal("Ring Sam", edited.NextActions);
         Assert.Equal(column.Id, edited.ColumnId); // editing never moves it
 
         db.UpdateCard(card.Id, "New title", null, "Normal", null, null, false, null, null);
@@ -101,5 +103,6 @@ public sealed class CardFieldsRoundTripTests : IDisposable
         Assert.Null(cleared.StartDate);
         Assert.Null(cleared.WaitingOn);
         Assert.Null(cleared.RecurrencesLeft);
+        Assert.Null(cleared.NextActions);
     }
 }

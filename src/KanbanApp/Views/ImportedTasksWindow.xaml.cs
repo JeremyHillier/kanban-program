@@ -28,7 +28,30 @@ public partial class ImportedTasksWindow : Window
         RowsList.ItemsSource = _rows;
         EmptyStateText.Visibility = _rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
+        foreach (var row in _rows) row.PropertyChanged += (_, _) => ShowAllImported();
+        _rows.CollectionChanged += (_, _) => ShowAllImported();
+        ShowAllImported();
+
         _savedSignature = BuildSignature();
+    }
+
+    // The box at the top of the Imported column: ticked, clear, or a dash when the rows differ.
+    private void ShowAllImported()
+    {
+        var rows = _rows.Where(r => !r.IsDeleting).ToList();
+        AllImportedCheckBox.IsEnabled = rows.Count > 0;
+        AllImportedCheckBox.IsChecked = rows.Count > 0 && rows.All(r => r.IsImported) ? true : rows.Any(r => r.IsImported) ? null : false;
+    }
+
+    private void AllImported_Click(object sender, RoutedEventArgs e) => ToggleAllImported();
+
+    // Ticks every row, or clears them when all are ticked already. Nothing is written until the list is saved.
+    internal void ToggleAllImported()
+    {
+        var rows = _rows.Where(r => !r.IsDeleting).ToList();
+        var tick = !rows.All(r => r.IsImported);
+        foreach (var row in rows) row.IsImported = tick;
+        ShowAllImported(); // the click itself flipped the box, whatever the rows say
     }
 
     private string BuildSignature() => string.Join("|", _rows.Select(r =>

@@ -410,6 +410,7 @@ public static partial class OutlookEmailHelper
         Flags = card.Flags.Count == 0 ? null : string.Join("; ", card.Flags.Select(f => f.Name)),
         WebsiteUrl = card.WebsiteUrl,
         Notes = card.Notes,
+        NextActions = card.NextActions ?? string.Empty, // never null: an export with none says so, and clears them on the other side
         SubTasks = card.SubTasks.Select(s => (s.Title, s.IsDone)).ToList(),
         SubTasksPickOne = card.SubTasksPickOne,
         // The fields the sender has on, by name: a board with a field of the same name takes the value.
@@ -478,6 +479,11 @@ public static partial class OutlookEmailHelper
         if (CardTextFormatter.RepeatsText(card) is { } repeats) AppendRow(sb, "Repeats", repeats);
         if (!string.IsNullOrWhiteSpace(card.WebsiteUrl)) AppendRow(sb, "Link", card.WebsiteUrl.Trim());
         sb.Append("</table>");
+
+        if (!string.IsNullOrWhiteSpace(card.NextActions))
+        {
+            sb.Append("<p><b>Next actions</b><br/>" + WebUtility.HtmlEncode(card.NextActions).Replace("\n", "<br/>") + "</p>");
+        }
 
         if (!string.IsNullOrWhiteSpace(card.Notes))
         {

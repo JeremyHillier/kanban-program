@@ -92,4 +92,33 @@ public sealed class ImportReviewTests(WpfDispatcherFixture wpf) : IDisposable
         Assert.Equal(["Wanted", "Undecided"], rows.Select(r => r.Title));
         window.Close();
     });
+
+    [Fact]
+    public void TheBoxOverTheImportedColumn_TicksOrClearsEveryRow_AndShowsAMix() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        board.ImportCards([new ImportedTaskRow { Title = "One" }, new ImportedTaskRow { Title = "Two" }, new ImportedTaskRow { Title = "Three" }]);
+        var window = new ImportedTasksWindow(board);
+        var rows = (ObservableCollection<ImportedRowEditViewModel>)window.RowsList.ItemsSource;
+        Assert.True(window.AllImportedCheckBox.IsChecked);
+
+        rows[0].IsImported = false;
+        Assert.Null(window.AllImportedCheckBox.IsChecked);          // some ticked, some not
+
+        window.ToggleAllImported();                                  // from a mix: all ticked
+        Assert.All(rows, r => Assert.True(r.IsImported));
+        Assert.True(window.AllImportedCheckBox.IsChecked);
+
+        rows[2].IsDeleting = true;
+        window.ToggleAllImported();                                  // all ticked: all cleared, but for the one marked Delete
+        Assert.Equal([false, false, true], rows.Select(r => r.IsImported));
+        Assert.False(window.AllImportedCheckBox.IsChecked);
+        Assert.All(All(board), c => Assert.True(c.IsImported));      // nothing is written until it is saved
+
+        Assert.Equal(1, window.SaveRows());
+        Assert.Empty(rows);
+        Assert.False(window.AllImportedCheckBox.IsEnabled);
+        Assert.Empty(board.GetImportedCards());
+        window.Close();
+    });
 }

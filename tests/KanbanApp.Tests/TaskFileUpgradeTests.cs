@@ -88,6 +88,64 @@ public sealed class TaskFileUpgradeTests : IDisposable
         Assert.Contains("Email", ColumnNames(path, "People"));
     }
 
+    private string[] CopiesBeforeUpdate(string path) =>
+        System.IO.Directory.Exists(BackupService.GetBackupsDir(path))
+            ? System.IO.Directory.GetFiles(BackupService.GetBackupsDir(path), $"*_{BackupService.BeforeUpdateTag}_*.db") : [];
+
+    // A file of the version before: everything is there but the newest column.
+    [Fact]
+    public void AnUpdateThatAddsAColumn_CopiesTheFileFirst_Once_EvenWithBackupsOff()
+    {
+        var path = _temp.File("last-version.db");
+        var before = new DatabaseService(path);
+        before.AddCard(before.GetColumns()[0].Id, "Keep me", null, "To Do", "Normal", null, null, false, null, null);
+        before.SetSetting("AutoBackupEnabled", "False");
+        Assert.Empty(CopiesBeforeUpdate(path)); // a new file has nothing to copy
+        SqliteConnection.ClearAllPools();
+        using (var connection = new SqliteConnection($"Data Source={path};Pooling=False"))
+        {
+            connection.Open();
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "ALTER TABLE Cards DROP COLUMN NextActions;";
+            cmd.ExecuteNonQuery();
+        }
+
+        var db = new DatabaseService(path);
+
+        var copy = Assert.Single(CopiesBeforeUpdate(path));
+        Assert.DoesNotContain("NextActions", ColumnNames(copy, "Cards")); // the file as it was
+        Assert.Contains("NextActions", ColumnNames(path, "Cards"));
+        Assert.Equal("Keep me", Assert.Single(db.GetCards()).Title);
+        Assert.True(db.ForeignKeysEnforced);
+
+        SqliteConnection.ClearAllPools();
+        _ = new DatabaseService(path);
+        Assert.Single(CopiesBeforeUpdate(path)); // nothing new to add, so no second copy
+        SqliteConnection.ClearAllPools();
+    }
+
+    // Nothing in the way of the copy (a file where the folder should be, say) may stop the board opening.
+    [Fact]
+    public void WhenTheCopyCannotBeMade_TheFileStillOpens()
+    {
+        var path = _temp.File("blocked.db");
+        _ = new DatabaseService(path);
+        SqliteConnection.ClearAllPools();
+        using (var connection = new SqliteConnection($"Data Source={path};Pooling=False"))
+        {
+            connection.Open();
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "ALTER TABLE Cards DROP COLUMN NextActions;";
+            cmd.ExecuteNonQuery();
+        }
+        System.IO.File.WriteAllText(BackupService.GetBackupsDir(path), "not a folder");
+
+        _ = new DatabaseService(path);
+
+        Assert.Contains("NextActions", ColumnNames(path, "Cards"));
+        SqliteConnection.ClearAllPools();
+    }
+
     [Fact]
     public void OpeningTheSameFileRepeatedly_ChangesNothingFurther()
     {

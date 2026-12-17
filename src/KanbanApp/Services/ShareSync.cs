@@ -17,20 +17,23 @@ namespace KanbanApp.Services;
 // A task with no fingerprint (shared before this was kept) is simply updated, as it always was.
 public static class ShareSync
 {
+    private const string NextActionsField = "Next actions";
+
     public sealed record Field(string Name, string Mine, string Theirs);
 
     // category maps what a file calls a column to the board's own column name, so a returned task from
     // a PC whose columns have other display names still compares equal.
     public static string Fingerprint(ImportedTaskRow row, Func<string?, string?>? category = null) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
-            string.Join('\u001f', Fields(row, category).Where(f => f.Name != "Custom fields" || f.Value.Length > 0).Select(f => f.Value))))).Substring(0, 24);
+            string.Join('\u001f', Fields(row, category).Where(f => f.Name is not ("Custom fields" or NextActionsField) || f.Value.Length > 0).Select(f => f.Value))))).Substring(0, 24);
 
     // The fields that differ, in the order a person thinks of them.
     public static List<Field> Differences(ImportedTaskRow mine, ImportedTaskRow theirs, Func<string?, string?>? category = null)
     {
         var a = Fields(mine, category);
         var b = Fields(theirs, category);
-        return a.Zip(b, (x, y) => (x, y)).Where(p => p.x.Value != p.y.Value).Select(p => new Field(p.x.Name, Show(p.x.Value), Show(p.y.Value))).ToList();
+        // A file from a copy of the app that does not know next actions says nothing about them, so they do not differ.
+        return a.Zip(b, (x, y) => (x, y)).Where(p => p.x.Value != p.y.Value && !(p.x.Name == NextActionsField && theirs.NextActions is null)).Select(p => new Field(p.x.Name, Show(p.x.Value), Show(p.y.Value))).ToList();
     }
 
     private static string Show(string value) => value.Length == 0 ? "(none)" : value.Replace("\n", " / ");
@@ -67,6 +70,7 @@ public static class ShareSync
             ("Times", pattern.Length == 0 || row.RecurrenceCount is null ? string.Empty : row.RecurrenceCount.Value.ToString()),
             ("Flags", List(row.Flags, sort: true)),
             ("Link", UrlLauncher.Clean(row.WebsiteUrl)),
+            (NextActionsField, T(row.NextActions).Replace("\r\n", "\n")), // left out of the fingerprint when empty, as custom fields are
             ("Notes", T(row.Notes).Replace("\r\n", "\n")),
             ("Sub-tasks", ImportService.FormatSubTasks(row.SubTasks, row.SubTasksPickOne)),
             ("Custom fields", custom),

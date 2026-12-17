@@ -183,6 +183,14 @@ public static partial class ReportService
                         }
                     }
 
+                    if (includeNotes && !string.IsNullOrWhiteSpace(row.NextActions))
+                    {
+                        foreach (var line in WrapLine($"Next actions: {row.NextActions}", italicTypeface, 10, contentWidth - 32))
+                        {
+                            lines.Add((line, italicTypeface, 10, Brushes.DimGray, 16, 14));
+                        }
+                    }
+
                     if (includeNotes && !string.IsNullOrWhiteSpace(row.Notes))
                     {
                         foreach (var line in WrapLine($"Notes: {row.Notes}", italicTypeface, 10, contentWidth - 32))

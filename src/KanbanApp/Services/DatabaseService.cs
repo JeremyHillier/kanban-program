@@ -43,7 +43,7 @@ public partial class DatabaseService
 
     public static string GetAttachmentsDir(string dbPath) => Path.Combine(Path.GetDirectoryName(dbPath)!, "Attachments");
 
-    private static void MigrateColumn(SqliteConnection connection, string tableName, string columnName, string columnDefinition)
+    private void MigrateColumn(SqliteConnection connection, string tableName, string columnName, string columnDefinition)
     {
         using (var pragmaCmd = connection.CreateCommand())
         {
@@ -55,6 +55,7 @@ public partial class DatabaseService
             }
         }
 
+        BackUpBeforeFirstNewColumn();
         using var alterCmd = connection.CreateCommand();
         alterCmd.CommandText = $"ALTER TABLE {tableName} ADD COLUMN {columnName} {columnDefinition};";
         alterCmd.ExecuteNonQuery();

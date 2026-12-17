@@ -63,6 +63,8 @@ public partial class ManageCustomFiltersWindow : Window
         if (Selected is not { } row) return;
 
         var existing = _viewModel.CustomFilters[row.Slot];
+        if (existing.IsDefined && !Dialogs.Confirm(this, ReplaceQuestion(row.Slot, existing))) return;
+
         var suggested = existing.IsDefined ? existing.Name : $"Filter {row.Slot}";
 
         var prompt = new PromptWindow($"Save to Alt+{row.Slot}", "Name for this filter:") { Owner = this };
@@ -71,6 +73,12 @@ public partial class ManageCustomFiltersWindow : Window
         _viewModel.CaptureCustomFilter(row.Slot, string.IsNullOrWhiteSpace(prompt.Value) ? suggested : prompt.Value);
         RefreshList(row.Slot);
     }
+
+    // Asked before a slot in use is saved over, with what it holds now: the old filter can't be brought back.
+    internal static DialogMessage ReplaceQuestion(int slot, Models.CustomFilter existing) =>
+        DialogMessage.AskDanger("Replace Custom Filter",
+            $"Replace the filter saved on Alt+{slot}, \"{existing.Name}\"?\n\nIt holds:\n• {existing.Summary}\n\nThe filters set on the board now take its place. This cannot be undone.",
+            "Replace It");
 
     private void Rename_Click(object sender, RoutedEventArgs e)
     {

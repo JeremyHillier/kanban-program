@@ -55,7 +55,8 @@ public partial class MainViewModel
             true, completedCard.RecurrencePattern, goal, completedCard.Flags, freshSubTasks, completedCard.Notes,
             forceEditOnComplete: completedCard.ForceEditOnComplete, websiteUrl: completedCard.WebsiteUrl, dueTime: completedCard.DueTime,
             startDate: nextStartDate, people: [.. completedCard.People], recurrencesLeft: recurrencesLeft, customValues: NextOccurrenceCustomValues(completedCard),
-            subTasksPickOne: completedCard.SubTasksPickOne); // the same choices, none picked yet
+            subTasksPickOne: completedCard.SubTasksPickOne, // the same choices, none picked yet
+            nextActions: completedCard.NextActions); // carried over, as the notes are
     }
 
     internal static DateTime CalculateNextDueDate(DateTime anchor, string pattern) =>

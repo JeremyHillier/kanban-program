@@ -22,6 +22,7 @@ public class TaskTemplate
     public List<string> SubTasks { get; set; } = [];
     public bool SubTasksPickOne { get; set; } // the sub-tasks are choices; a task made from the template has none picked
     public string? Notes { get; set; }
+    public string? NextActions { get; set; }
     public bool IsRecurring { get; set; }
     public string? RecurrencePattern { get; set; }
     public int? RecurrenceCount { get; set; } // times in all, counting the first; null has no end

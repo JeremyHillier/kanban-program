@@ -191,7 +191,7 @@ public partial class MainViewModel
             {
                 EditCard(existing, row.Title.Trim(), column, project, priority, row.DueDate, people,
                     pattern is not null, pattern, goal, flags, subTasks, notes, existing.Attachments, existing.ForceEditOnComplete,
-                    website, dueTime, startDate, row.WaitingOn, recurrencesLeft, CustomValuesFromRow(row, existing.CustomValues), row.SubTasksPickOne);
+                    website, dueTime, startDate, row.WaitingOn, recurrencesLeft, CustomValuesFromRow(row, existing.CustomValues), row.SubTasksPickOne, row.NextActions);
                 if (markForReview) SetCardImported(existing, true); // listed on the review screen with the new tasks
                 RememberExchanged(existing);
                 imported.Add(existing);
@@ -205,7 +205,7 @@ public partial class MainViewModel
                 pattern is not null, pattern, goal, flags, subTasks,
                 notes: notes, isImported: markForReview, websiteUrl: website, dueTime: dueTime, startDate: startDate,
                 waitingOn: row.WaitingOn, people: people, recurrencesLeft: recurrencesLeft, customValues: CustomValuesFromRow(row, null),
-                subTasksPickOne: row.SubTasksPickOne);
+                subTasksPickOne: row.SubTasksPickOne, nextActions: row.NextActions);
 
             // Keeps the sender's ID, so a later update of the same task finds this one, and who sent it,
             // so it can be sent back. A copy kept beside the board's own task is a task of its own.
