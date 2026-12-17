@@ -49,7 +49,7 @@ public sealed class CardPartsShownTests
         Assert.Equal(Enum.GetValues<CardPart>().Order(), CardPartsShown.DetailParts.Concat(CardPartsShown.ButtonParts).Order());
         Assert.Empty(CardPartsShown.DetailParts.Intersect(CardPartsShown.ButtonParts));
         Assert.Equal(9, CardPartsShown.ButtonParts.Count);
-        Assert.Equal(10, CardPartsShown.DetailParts.Count());
+        Assert.Equal(11, CardPartsShown.DetailParts.Count());
     }
 
     [Fact]

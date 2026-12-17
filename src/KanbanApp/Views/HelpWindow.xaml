@@ -225,6 +225,7 @@
                 <local:BulletItem Text="Settings, General tab, chooses which view the window opens in."/>
                 <TextBlock Text="Next actions" Style="{StaticResource HelpSubHeaderStyle}"/>
                 <local:BulletItem Text="Next Actions, above Notes, says what to do next on the task. Put each action on its own line."/>
+                <local:BulletItem Text="Large cards show the first lines of it. Settings, Board tab, Large cards show, turns that off and on."/>
                 <local:BulletItem Text="The Keyword filter searches it. Copy as Text, emails, Excel files and exports include it."/>
                 <local:BulletItem Text="A repeating task's next copy, a duplicate and a template keep it."/>
                 <TextBlock Text="Notes" Style="{StaticResource HelpSubHeaderStyle}"/>
@@ -782,7 +783,7 @@
                 <local:BulletItem Text="The button colours are chosen in Settings, on the Board tab. Dark Mode keeps the choice."/>
                 <local:BulletItem Text="Large or Compact Cards sets how much each card shows."/>
                 <local:BulletItem Text="Compact cards still show what a task is waiting on."/>
-                <local:BulletItem Text="Large cards show, in Settings, Board tab, picks which details a large card has: goal, dates, people, sub-tasks and more."/>
+                <local:BulletItem Text="Large cards show, in Settings, Board tab, picks which details a large card has: goal, dates, people, next actions, sub-tasks and more."/>
                 <local:BulletItem Text="Card buttons, in Settings, Board tab, picks which buttons a card has: the move letters, Done, Delete, flag, email and calendar."/>
                 <local:BulletItem Text="Each column you add has a move button there too. The list reads top to bottom, move buttons first."/>
                 <local:BulletItem Text="Hide Buttons, or Alt+U, takes every button off every card, whatever Card buttons has ticked."/>
@@ -832,6 +833,7 @@
                 <local:BulletItem Text="Use Standard Names puts the original names back."/>
                 <local:BulletItem Text="Manage Custom Fields, under Priorities, defines fields of your own for tasks."/>
                 <local:BulletItem Text="Large cards show picks which details a large card has."/>
+                <local:BulletItem Text="Next actions there shows the first few lines of a task's next actions on its card. Point at them to read them all."/>
                 <local:BulletItem Text="Card buttons picks which buttons a card has. Hide Buttons, or Alt+U, still takes them all off."/>
                 <local:BulletItem Text="Manage Priorities changes the priority names and colours."/>
                 <TextBlock Text="General tab" Style="{StaticResource HelpSubHeaderStyle}"/>

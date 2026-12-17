@@ -9,7 +9,8 @@ public enum CardPart
 {
     Goal, Flags, DueDate, AssignedTo, WaitingOn, StartDate, Repeats, Updated, Attachments, SubTasks,
     FlagButton, EmailButton, CalendarButton,
-    MoveToDoButton, MoveInProgressButton, MoveOnHoldButton, MoveWaitingButton, DoneButton, DeleteButton
+    MoveToDoButton, MoveInProgressButton, MoveOnHoldButton, MoveWaitingButton, DoneButton, DeleteButton,
+    NextActions
 }
 
 public sealed class CardPartsShown
@@ -46,6 +47,7 @@ public sealed class CardPartsShown
     public bool Updated => Shows(CardPart.Updated);
     public bool Attachments => Shows(CardPart.Attachments);
     public bool SubTasks => Shows(CardPart.SubTasks);
+    public bool NextActions => Shows(CardPart.NextActions);
     public bool FlagButton => Shows(CardPart.FlagButton);
     public bool EmailButton => Shows(CardPart.EmailButton);
     public bool CalendarButton => Shows(CardPart.CalendarButton);
@@ -118,6 +120,7 @@ public sealed class CardPartsShown
         CardPart.Updated => "Updated / completed",
         CardPart.Attachments => "Attachments",
         CardPart.SubTasks => "Sub-tasks",
+        CardPart.NextActions => "Next actions",
         CardPart.FlagButton => "Flag button",
         CardPart.EmailButton => "Email button",
         CardPart.CalendarButton => "Calendar button",

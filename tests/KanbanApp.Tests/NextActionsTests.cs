@@ -167,6 +167,28 @@ public sealed class NextActionsTests(WpfDispatcherFixture wpf) : IDisposable
         Assert.Equal(("the box", "the field"), (row.NextActions, row.CustomFields!["Next Actions"]));
     }
 
+    // Settings, Large cards show, Next actions.
+    [Fact]
+    public void ALargeCard_ShowsTheFirstLines_AndFollowsAnEdit() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        var card = Add(board);
+        Assert.Equal("Next: Ring Sam\nBook the room", card.NextActionsDisplay);
+
+        var changed = new List<string?>();
+        card.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        Edit(board, card, "One\r\n\r\nTwo\r\nThree\r\nFour");
+        Assert.Equal("Next: One\nTwo\nThree ...", card.NextActionsDisplay);
+        Assert.Contains(nameof(CardViewModel.NextActionsDisplay), changed);
+
+        Edit(board, card, string.Empty);
+        Assert.Equal(string.Empty, card.NextActionsDisplay);
+
+        Assert.True(board.CardParts.NextActions);
+        board.SetCardPartShown(CardPart.NextActions, false);
+        Assert.False(OpenBoard().CardParts.NextActions);
+    });
+
     [Fact]
     public void TheHistory_SaysTheyChanged_AndKeepsTheOldOnes() => wpf.Run(() =>
     {

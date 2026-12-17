@@ -794,6 +794,12 @@
                                                                                MouseLeftButtonUp="WaitingOnDisplay_MouseLeftButtonUp"
                                                                                Visibility="{Binding WaitingOnDisplay, Converter={StaticResource EmptyStringToVisibilityConverter}}"/>
                                                                     </Border>
+                                                                    <!-- What to do next: the first lines, at most four once wrapped (NextActionsDisplay). -->
+                                                                    <Border Visibility="{Binding Data.CardParts.NextActions, Source={StaticResource Board}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                                    <TextBlock Text="{Binding NextActionsDisplay}" FontSize="10" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="55"
+                                                                               Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,3,0,0" HorizontalAlignment="Left" ToolTip="{Binding NextActions}"
+                                                                               Visibility="{Binding NextActionsDisplay, Converter={StaticResource EmptyStringToVisibilityConverter}}"/>
+                                                                    </Border>
                                                                     <Border Visibility="{Binding Data.CardParts.StartDate, Source={StaticResource Board}, Converter={StaticResource BooleanToVisibilityConverter}}">
                                                                     <TextBlock Text="{Binding StartDateDisplay}" FontSize="10" FontStyle="Italic" TextWrapping="Wrap"
                                                                                Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,1,0,0"

@@ -45,7 +45,7 @@ public sealed class SettingsCardButtonsTests(WpfDispatcherFixture wpf) : IDispos
 
         var details = Boxes(window.CardPartsGrid);
         var buttons = Boxes(window.CardButtonsGrid);
-        Assert.Equal(10, details.Count);
+        Assert.Equal(11, details.Count);
         Assert.DoesNotContain(details, b => b.Content is string text && text.Contains("button", StringComparison.OrdinalIgnoreCase));
         Assert.Equal(["Move to To Do", "Move to In Progress", "Move to On Hold", "Move to Waiting", "Mark Done", "Delete", "Flag button", "Email button", "Calendar button"],
             buttons.Select(b => b.Content));

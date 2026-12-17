@@ -217,6 +217,21 @@ public class CardViewModel(CardItem model) : ObservableObject
             if (Model.NextActions == cleaned) return;
             Model.NextActions = cleaned;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(NextActionsDisplay));
+        }
+    }
+
+    private const int NextActionsLinesOnCard = 3;
+
+    // On a large card: the first few lines, "..." when there are more. The tooltip has all of them.
+    public string NextActionsDisplay
+    {
+        get
+        {
+            var lines = (NextActions ?? string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (lines.Length == 0) return string.Empty;
+            var shown = "Next: " + string.Join("\n", lines.Take(NextActionsLinesOnCard));
+            return lines.Length > NextActionsLinesOnCard ? shown + " ..." : shown;
         }
     }
 
