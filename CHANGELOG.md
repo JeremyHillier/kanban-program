@@ -14,6 +14,12 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - New: Next Actions, a box above Notes in the task window, for what to do next on a task. Search, emails, Excel files, exports, reports, templates and repeating tasks all carry it.
 > - New: Large cards show a task's next actions. A checkbox in Settings, Board tab, under Large cards show, turns them off and on.
 > - New: The Imported Tasks list has a box at the top of its Imported column that checks or unchecks every task at once.
+> - Changed: In the New Task and Edit Task windows, the task is one line, up to 255 characters, and Enter saves the task. Text pasted with line breaks comes in on one line. A task written on several lines before keeps them unless its words are changed.
+> - Improved: In the Edit Task window, the green Mark Done tick sits above Cancel.
+> - New: A task with a colour shows it behind the whole New Task or Edit Task window, which changes as you pick another colour.
+> - Improved: Sub-tasks sit in two columns on the Secondary tab, taking half the room. Drag one by its handle to move it, across or down.
+> - Improved: The Secondary tab now runs flags, link, related tasks, sub-tasks, custom fields, then attachments.
+> - Improved: The import template keeps a task's title to one line of up to 255 characters, and a line break in an imported title becomes a space.
 > - Improved: Saving a custom filter to a slot already in use asks before replacing the filter it holds.
 > - Improved: When an update adds something new to the task file, a copy of the file is saved to the Backups folder first, even with automatic backups turned off.
 > - Improved: If the app stops responding, its error log now records when, for how long and what it was waiting on, so a problem report can show the cause. Nothing is sent unless you send it, and the Privacy Note describes what is recorded.

@@ -231,13 +231,11 @@
 
                 <!-- Task details -->
                 <TextBlock Text="Task" Style="{StaticResource FieldLabelStyle}"/>
-                <TextBox x:Name="DetailsTextBox" Height="54" Padding="6" MaxLength="255"
-                          TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                <!-- One line: Enter saves, as in any other box. A pasted line break becomes a space (AddTaskWindow.xaml.cs). -->
+                <TextBox x:Name="DetailsTextBox" Padding="6" MaxLength="255"
                           Language="en-CA"
                           Style="{StaticResource HoverTextBoxStyle}"
                           Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                <Thumb Style="{StaticResource ResizeGripStyle}" DragDelta="TaskGrip_DragDelta" DragCompleted="Grip_DragCompleted"
-                       AutomationProperties.Name="Resize the Task box"/>
 
                 <!-- Compact three-column fields -->
                 <Grid>
@@ -548,6 +546,13 @@
                     </StackPanel>
                 </Grid>
 
+                <!-- Flags -->
+                <StackPanel Style="{StaticResource FieldLabelRowStyle}" Tag="FullOnly">
+                    <TextBlock Text="Flags" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
+                    <Button views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add new flag" Click="NewFlag_Click"/>
+                </StackPanel>
+                <WrapPanel x:Name="FlagsPanel" VerticalAlignment="Top" Tag="FullOnly"/>
+
                 <!-- Link -->
                 <Grid Tag="FullOnly">
                     <Grid.ColumnDefinitions>
@@ -582,12 +587,13 @@
 
                 </Grid>
 
-                <!-- Flags -->
+                <!-- Related tasks: links to other tasks, each a clickable title (AddTaskWindow.Related.cs). -->
                 <StackPanel Style="{StaticResource FieldLabelRowStyle}" Tag="FullOnly">
-                    <TextBlock Text="Flags" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
-                    <Button views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Add new flag" Click="NewFlag_Click"/>
+                    <TextBlock Text="Related tasks" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
+                    <Button views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Link this task to another: related to, depends on, blocks, child or parent" Click="AddRelated_Click"/>
+                    <TextBlock x:Name="RelatedCountLabel" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
                 </StackPanel>
-                <WrapPanel x:Name="FlagsPanel" VerticalAlignment="Top" Tag="FullOnly"/>
+                <StackPanel x:Name="RelatedPanel" Tag="FullOnly"/>
 
                 <!-- Sub-tasks -->
                 <StackPanel Style="{StaticResource FieldLabelRowStyle}" Tag="FullOnly">
@@ -602,21 +608,27 @@
                             Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
                             Click="ClearSubTaskPick_Click" ToolTip="Pick none of the sub-tasks"/>
                 </StackPanel>
-                <Grid Tag="FullOnly">
-                    <StackPanel x:Name="SubTasksPanel" AllowDrop="True"
-                                DragOver="SubTasksPanel_DragOver" DragLeave="SubTasksPanel_DragLeave" Drop="SubTasksPanel_Drop"/>
-                    <Border x:Name="SubTaskInsertionIndicator" Height="2" Background="{DynamicResource AccentTextBrush}"
-                            VerticalAlignment="Top" HorizontalAlignment="Stretch" Visibility="Collapsed" IsHitTestVisible="False"/>
+                <!-- Two columns, read across: 1 2 / 3 4. Each row has 3 px either side, which the -3 here takes back at the edges. -->
+                <Grid Tag="FullOnly" Margin="-3,0,-3,0">
+                    <UniformGrid x:Name="SubTasksPanel" Columns="2" AllowDrop="True" Background="Transparent"
+                                 DragOver="SubTasksPanel_DragOver" DragLeave="SubTasksPanel_DragLeave" Drop="SubTasksPanel_Drop"/>
+                    <Border x:Name="SubTaskInsertionIndicator" Width="2" Background="{DynamicResource AccentTextBrush}"
+                            VerticalAlignment="Top" HorizontalAlignment="Left" Visibility="Collapsed" IsHitTestVisible="False"/>
                 </Grid>
 
-                <!-- Related tasks: links to other tasks, each a clickable title (AddTaskWindow.Related.cs). -->
-                <StackPanel Style="{StaticResource FieldLabelRowStyle}" Tag="FullOnly">
-                    <TextBlock Text="Related tasks" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
-                    <Button views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" ToolTip="Link this task to another: related to, depends on, blocks, child or parent" Click="AddRelated_Click"/>
-                    <TextBlock x:Name="RelatedCountLabel" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                <!-- The task file's custom fields. A task has the ones it chooses with the + (AddTaskWindow.CustomFields.cs). -->
+                <StackPanel x:Name="CustomFieldsSection" Margin="0,10,0,8" Visibility="Collapsed">
+                    <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Custom fields" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <Button x:Name="AddCustomFieldButton" views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" Margin="8,0,0,0"
+                                    ToolTip="Add one of your custom fields to this task" Click="AddCustomField_Click"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="CustomFieldsHint" Text="None on this task. Click + to add one." FontSize="11" Margin="0,6,0,0"
+                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    <StackPanel x:Name="CustomFieldsPanel"/>
                 </StackPanel>
-                <StackPanel x:Name="RelatedPanel" Tag="FullOnly"/>
-
                 <!-- Attachments -->
                 <Border Tag="FullOnly" AllowDrop="True"
                         BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="4"
@@ -654,19 +666,6 @@
                         <StackPanel x:Name="AttachmentsPanel" MinHeight="8"/>
                     </StackPanel>
                 </Border>
-                <!-- The task file's custom fields. A task has the ones it chooses with the + (AddTaskWindow.CustomFields.cs). -->
-                <StackPanel x:Name="CustomFieldsSection" Margin="0,10,0,0" Visibility="Collapsed">
-                    <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Custom fields" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <Button x:Name="AddCustomFieldButton" views:ButtonGlyph.Shape="Plus" Style="{StaticResource NewLinkButtonStyle}" Margin="8,0,0,0"
-                                    ToolTip="Add one of your custom fields to this task" Click="AddCustomField_Click"/>
-                        </StackPanel>
-                    </Border>
-                    <TextBlock x:Name="CustomFieldsHint" Text="None on this task. Click + to add one." FontSize="11" Margin="0,6,0,0"
-                               Foreground="{DynamicResource SecondaryTextBrush}"/>
-                    <StackPanel x:Name="CustomFieldsPanel"/>
-                </StackPanel>
             </StackPanel>
         </ScrollViewer>
             </Grid>
@@ -687,7 +686,7 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" x:Name="TaskActionsPanel" Orientation="Horizontal" Margin="0,0,0,8">
+            <StackPanel Grid.Row="0" Grid.Column="0" x:Name="TaskActionsPanel" Orientation="Horizontal" Margin="0,0,0,8">
                 <!-- Task actions: they act on the task being edited, so they sit away from Add Task / Cancel. -->
                 <Button MinWidth="96" Padding="14,6" Content="Save as _Template..." Click="SaveAsTemplate_Click"
                         ToolTip="Save what is filled in here as a template for new tasks. Dates are kept as so many days from today; attachments and Waiting On are not kept."
@@ -702,6 +701,10 @@
                         Visibility="Collapsed" ToolTip="Email this task back to the person who sent it, with its status. Their copy is updated when they import it."
                         Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
             </StackPanel>
+            <!-- Edit mode only, and not for a task already in Done: saves what is on screen and finishes the task. Above Cancel, as wide. -->
+            <Button x:Name="MarkDoneButton" Visibility="Collapsed" views:ButtonGlyph.Shape="Tick" FontSize="20" FontWeight="Bold" Width="96" Padding="12,0" Margin="0,0,0,8" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Right"
+                    Click="MarkDone_Click" Background="#FF2E7D32" Foreground="White" BorderBrush="#FF1B5E20"
+                    ToolTip="Mark the task as done. Saves any changes first."/>
             <DockPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,0">
                 <Button MinWidth="96" Padding="14,6" Content="Help" Command="{x:Static views:HelpKey.ShowCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}" Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="Help for this window. (F1)" DockPanel.Dock="Left"/>
                 <!-- Edit mode only: when the task was finished (if it has been) and last changed. -->
@@ -719,10 +722,6 @@
                 </StackPanel>
             </DockPanel>
             <StackPanel Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal">
-                <!-- Edit mode only, and not for a task already in Done: saves what is on screen and finishes the task. -->
-                <Button x:Name="MarkDoneButton" Visibility="Collapsed" views:ButtonGlyph.Shape="Tick" FontSize="20" FontWeight="Bold" MinWidth="60" Padding="12,2" Margin="0,0,8,0"
-                        Click="MarkDone_Click" Background="#FF2E7D32" Foreground="White" BorderBrush="#FF1B5E20"
-                        ToolTip="Mark the task as done. Saves any changes first."/>
                 <!-- Switches this window between the full form and the short one (project, goal, task, due, recurring, who).
                      Only this window: the starting view is a setting. Nothing hidden is lost or changed. -->
                 <Button MinWidth="96" Padding="14,6" x:Name="ViewModeButton" Content="Simple View" Margin="0,0,8,0" Click="ViewMode_Click"

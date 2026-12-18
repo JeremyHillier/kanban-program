@@ -26,7 +26,7 @@ public static class ImportService
         sheet.Cell(1, 1).Value = "One task per row below. Category, Priority and Repeats must be chosen from their dropdown. "
             + "Project, Goal, and Who offer a dropdown of existing values, but you can type a new one instead. For more than one person, type the names in the Who cell with a semicolon between them (Sam Lee; Priya Patel) - the first is the lead. Flags work the same way. "
             + "Due Date and Start Date (optional, the earliest the task can be worked on): enter as MM/DD/YYYY (year optional, defaults to this year) — shown as DD-MMM-YYYY. Due Time like 2:30 PM. "
-            + "Repeat Times: how many times the task happens in all, counting this one (blank keeps repeating). Sub-tasks: one per line, starting [x] for one already done. Task ID, Shared By and Shared By Email are filled in by the app - leave them blank. Only Title is required.";
+            + "Repeat Times: how many times the task happens in all, counting this one (blank keeps repeating). Sub-tasks: one per line, starting [x] for one already done. Task ID, Shared By and Shared By Email are filled in by the app - leave them blank. Only Title is required, on one line (up to 255 characters).";
         sheet.Cell(1, 1).Style.Font.Italic = true;
         sheet.Cell(1, 1).Style.Font.FontColor = XLColor.FromArgb(0x88, 0x88, 0x88);
         sheet.Cell(1, 1).Style.Alignment.WrapText = true;
@@ -60,6 +60,12 @@ public static class ImportService
         {
             sheet.Range(3, Col(wrapped), maxDataRow, Col(wrapped)).Style.Alignment.WrapText = true;
         }
+
+        // A title is one line of up to 255 characters, as on the task screen. A line break in one becomes a space on import.
+        var titleRule = sheet.Range(3, Col("Title"), maxDataRow, Col("Title")).CreateDataValidation();
+        titleRule.TextLength.EqualOrLessThan(255);
+        titleRule.ErrorTitle = "Title too long";
+        titleRule.ErrorMessage = "A task's title can be up to 255 characters. Put the rest in Next Actions or Notes.";
 
         var listsSheet = workbook.AddWorksheet("ValidationLists");
         listsSheet.Visibility = XLWorksheetVisibility.VeryHidden;
@@ -351,7 +357,7 @@ public static class ImportService
         var results = new List<ImportedTaskRow>();
         foreach (var row in sheet.RowsUsed().Where(r => r.RowNumber() > headerRow.RowNumber()))
         {
-            var title = row.Cell(titleCol.Value).GetString().Trim();
+            var title = TaskTitle.OneLine(row.Cell(titleCol.Value).GetString()); // a title is one line
             if (string.IsNullOrWhiteSpace(title)) continue;
 
             string? Text(int? col) => col is null ? null : row.Cell(col.Value).GetString().Trim();

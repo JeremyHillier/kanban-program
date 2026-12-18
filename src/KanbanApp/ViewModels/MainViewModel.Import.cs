@@ -189,7 +189,7 @@ public partial class MainViewModel
 
             if (existing is not null)
             {
-                EditCard(existing, row.Title.Trim(), column, project, priority, row.DueDate, people,
+                EditCard(existing, TaskTitle.Keep(row.Title.Trim(), existing.Title), column, project, priority, row.DueDate, people,
                     pattern is not null, pattern, goal, flags, subTasks, notes, existing.Attachments, existing.ForceEditOnComplete,
                     website, dueTime, startDate, row.WaitingOn, recurrencesLeft, CustomValuesFromRow(row, existing.CustomValues), row.SubTasksPickOne, row.NextActions);
                 if (markForReview) SetCardImported(existing, true); // listed on the review screen with the new tasks

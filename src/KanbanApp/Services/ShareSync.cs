@@ -56,7 +56,7 @@ public static class ShareSync
         var pattern = T(row.RecurrencePattern);
         return
         [
-            ("Task", T(row.Title)),
+            ("Task", TaskTitle.OneLine(row.Title)), // an older title with line breaks reads back on one line
             ("Status", T(category is null ? row.Category : category(row.Category))),
             ("Priority", T(row.Priority)),
             ("Project", T(row.Project)),

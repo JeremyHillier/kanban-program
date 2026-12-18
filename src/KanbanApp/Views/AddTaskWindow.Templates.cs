@@ -58,7 +58,7 @@ public partial class AddTaskWindow
     // the template refers to that no longer exists (or has been retired) is simply left unset.
     private void ApplyTemplate(TaskTemplate template)
     {
-        DetailsTextBox.Text = template.Title;
+        DetailsTextBox.Text = TaskTitle.OneLine(template.Title);
         RebuildProjectItems(_viewModel.Projects.FirstOrDefault(p => p.Id == template.ProjectId && p.IsActive));
         RebuildGoalItems(_viewModel.Goals.FirstOrDefault(g => g.Id == template.GoalId && g.IsOffered));
         SetSelectedPeople(template.AllPeopleIds.Select(id => _viewModel.People.FirstOrDefault(p => p.Id == id && p.IsActive)).OfType<PersonViewModel>());

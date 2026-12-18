@@ -17,11 +17,12 @@ namespace KanbanApp.Views;
 // the progress label. With Pick one ticked the rows are choices: each has a round button instead of a tick box,
 // at most one is picked (stored as the one done), and Clear picks none.
 // Each row is a Grid: drag handle, the tick (a CheckBox, or a RadioButton for a choice), the title box, the remove button.
+// The rows sit in two columns, read across (1 2 / 3 4), so a drop lands before the row the pointer is in the first half of.
 public partial class AddTaskWindow
 {
     private void AddSubTaskRow(string title = "", bool isDone = false)
     {
-        var row = new Grid { Margin = new Thickness(0, 0, 0, 3) };
+        var row = new Grid { Margin = new Thickness(3, 0, 3, 3) };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -32,7 +33,7 @@ public partial class AddTaskWindow
             Text = "☰",
             FontSize = 12,
             Foreground = (Brush)FindResource("SecondaryTextBrush"),
-            Cursor = Cursors.SizeNS,
+            Cursor = Cursors.SizeAll,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 6, 0),
             ToolTip = "Drag to reorder"
@@ -204,8 +205,9 @@ public partial class AddTaskWindow
         e.Handled = true;
 
         e.Effects = DragDropEffects.Move;
-        var (_, indicatorY) = GetSubTaskDropTarget(e.GetPosition(SubTasksPanel), draggedRow);
-        SubTaskInsertionIndicator.Margin = new Thickness(0, indicatorY, 0, 0);
+        var (_, at, height) = GetSubTaskDropTarget(e.GetPosition(SubTasksPanel), draggedRow);
+        SubTaskInsertionIndicator.Margin = new Thickness(Math.Max(0, at.X - 2), at.Y, 0, 0);
+        SubTaskInsertionIndicator.Height = height;
         SubTaskInsertionIndicator.Visibility = Visibility.Visible;
     }
 
@@ -233,7 +235,7 @@ public partial class AddTaskWindow
         e.Handled = true;
 
         var dropPosition = e.GetPosition(SubTasksPanel);
-        var (newIndex, _) = GetSubTaskDropTarget(dropPosition, draggedRow);
+        var (newIndex, _, _) = GetSubTaskDropTarget(dropPosition, draggedRow);
 
         // Deferred via BeginInvoke: same reasoning as SubTaskCheckBox_Changed above - this handler
         // still runs nested inside DoDragDrop's own message loop when Drop fires (Drop fires before
@@ -252,25 +254,24 @@ public partial class AddTaskWindow
         }), DispatcherPriority.Background);
     }
 
-    // Returns both where a drop would land (Index, in "before removal" Children-count space - see
-    // the adjustment in SubTasksPanel_Drop above) and the Y position (relative to SubTasksPanel) for
-    // the insertion-line indicator, so DragOver and Drop always agree on the same target.
-    private (int Index, double IndicatorY) GetSubTaskDropTarget(Point positionInPanel, Grid draggedRow)
+    // Where a drop would land (Index, in "before removal" Children-count space - see the adjustment in SubTasksPanel_Drop
+    // above), and where the insertion bar goes: the left edge of the row it lands before, or the right edge of the last
+    // row, relative to SubTasksPanel. DragOver and Drop both ask here, so they always agree.
+    private (int Index, Point Bar, double Height) GetSubTaskDropTarget(Point positionInPanel, Grid draggedRow)
     {
         var rows = SubTasksPanel.Children.OfType<Grid>().Where(r => !ReferenceEquals(r, draggedRow)).ToList();
-        for (var i = 0; i < rows.Count; i++)
+        foreach (var row in rows)
         {
-            var top = rows[i].TranslatePoint(new Point(0, 0), SubTasksPanel).Y;
-            if (positionInPanel.Y < top + rows[i].ActualHeight / 2)
-            {
-                return (SubTasksPanel.Children.IndexOf(rows[i]), top);
-            }
+            var corner = row.TranslatePoint(new Point(0, 0), SubTasksPanel);
+            var above = positionInPanel.Y < corner.Y;
+            var leftHalfOfIt = positionInPanel.Y < corner.Y + row.ActualHeight && positionInPanel.X < corner.X + row.ActualWidth / 2;
+            if (above || leftHalfOfIt) return (SubTasksPanel.Children.IndexOf(row), corner, row.ActualHeight);
         }
 
-        var bottom = rows.Count > 0
-            ? rows[^1].TranslatePoint(new Point(0, 0), SubTasksPanel).Y + rows[^1].ActualHeight
-            : 0;
-        return (SubTasksPanel.Children.Count, bottom);
+        if (rows.Count == 0) return (SubTasksPanel.Children.Count, new Point(0, 0), 0);
+        var last = rows[^1];
+        var end = last.TranslatePoint(new Point(last.ActualWidth, 0), SubTasksPanel);
+        return (SubTasksPanel.Children.Count, end, last.ActualHeight);
     }
 
     private void UpdateSubTaskProgressLabel()

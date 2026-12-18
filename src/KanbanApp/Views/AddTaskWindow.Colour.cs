@@ -10,7 +10,8 @@ namespace KanbanApp.Views;
 // The card's background colour, picked on the task screen as well as from the card's right-click menu: a row of
 // swatches beside the Force edit box, None first. Each swatch is the theme's own CardColor brush, so it shows the
 // shade the card will really have, in light or dark. The colour is saved through SetCardColor, not with the
-// other fields (see MainViewModel.Cards.cs), so it is one more step for Undo when it changed.
+// other fields (see MainViewModel.Cards.cs), so it is one more step for Undo when it changed. The window's own
+// background shows the colour picked.
 public partial class AddTaskWindow
 {
     public string? SelectedColor { get; private set; }
@@ -51,7 +52,11 @@ public partial class AddTaskWindow
             Template = (ControlTemplate)FindResource("ColourSwatchTemplate")
         };
         AutomationProperties.SetName(button, $"Colour {key ?? "None"}");
-        button.Checked += (_, _) => SelectedColor = key;
+        button.Checked += (_, _) =>
+        {
+            SelectedColor = key;
+            ShowColourBehind(key);
+        };
         ColourPanel.Children.Add(button);
     }
 
@@ -64,5 +69,10 @@ public partial class AddTaskWindow
             button.IsChecked = string.Equals(button.Tag as string, key, StringComparison.OrdinalIgnoreCase);
         }
         SelectedColor = key;
+        ShowColourBehind(key);
     }
+
+    // The window takes the task's colour, so it looks like its card; None is the ordinary window. The boxes keep their own.
+    private void ShowColourBehind(string? key) =>
+        SetResourceReference(BackgroundProperty, key is null ? "WindowBackgroundBrush" : CardColors.ResourceKey(key));
 }

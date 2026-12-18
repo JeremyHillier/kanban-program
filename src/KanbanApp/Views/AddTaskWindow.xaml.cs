@@ -123,6 +123,7 @@ public partial class AddTaskWindow : Window
         var americanVariantsDictionary = new Uri("pack://application:,,,/Assets/AmericanSpellingVariants.lex", UriKind.Absolute);
         // The user's own words come with the American spellings: Add to Dictionary on a flagged word's menu.
         viewModel.Dictionary.Attach(DetailsTextBox, americanVariantsDictionary);
+        DataObject.AddPastingHandler(DetailsTextBox, PasteTaskOnOneLine);
         viewModel.Dictionary.Attach(NextActionsTextBox, americanVariantsDictionary);
         viewModel.Dictionary.AttachRich(NotesEditor.TextBox, americanVariantsDictionary);
         // Spell check starts just after the window is drawn (StartSpellCheck), not while it is built: Windows takes
@@ -281,7 +282,7 @@ public partial class AddTaskWindow : Window
         RefreshSendBackButton();
         MarkDoneButton.Visibility = currentColumn.Name == "Done" ? Visibility.Collapsed : Visibility.Visible;
 
-        DetailsTextBox.Text = cardToEdit.Title;
+        DetailsTextBox.Text = TaskTitle.OneLine(cardToEdit.Title); // an older title may have line breaks
         CategoryComboBox.SelectedItem = currentColumn;
         RebuildProjectItems(_viewModel.Projects.FirstOrDefault(p => p.Id == cardToEdit.ProjectId));
         RebuildGoalItems(_viewModel.Goals.FirstOrDefault(g => g.Id == cardToEdit.GoalId));
@@ -399,10 +400,19 @@ public partial class AddTaskWindow : Window
         UrlLauncher.Open(WebsiteUrlTextBox.Text, this);
     }
 
+    // The Task box is one line: text pasted with line breaks comes in with spaces instead, rather than cut at the first break.
+    private static void PasteTaskOnOneLine(object sender, DataObjectPastingEventArgs e)
+    {
+        if (e.DataObject.GetData(DataFormats.UnicodeText) is not string text || !text.Contains('\n') && !text.Contains('\r')) return;
+        var oneLine = new DataObject();
+        oneLine.SetData(DataFormats.UnicodeText, TaskTitle.OneLine(text));
+        e.DataObject = oneLine;
+    }
+
     private void Add_Click(object sender, RoutedEventArgs e)
     {
         _fixEndsOfAutoCorrectBoxes(); // Ctrl+S and Enter move no focus, so a slip ending the box is fixed here
-        var details = DetailsTextBox.Text.Trim();
+        var details = TaskTitle.Keep(DetailsTextBox.Text.Trim(), _cardToEdit?.Title);
         if (string.IsNullOrWhiteSpace(details) ||
             CategoryComboBox.SelectedItem is not ColumnViewModel column ||
             PriorityComboBox.SelectedItem is not ComboBoxItem priorityItem)

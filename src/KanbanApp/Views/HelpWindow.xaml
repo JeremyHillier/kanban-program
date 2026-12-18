@@ -206,19 +206,23 @@
                 </Border>
 
                 <TextBlock x:Name="HelpSection_AddEditTask" Text="Adding and editing tasks" Style="{StaticResource HelpSectionHeaderStyle}"/>
-                <local:BulletItem Text="Drag the grip under the Task, Next Actions or Notes box to make it taller or shorter. Each task remembers its own heights; a new task starts at the last heights used for a new task."/>
+                <local:BulletItem Text="The task is one line, up to 255 characters. Enter saves the task, as in any other box."/>
+                <local:BulletItem Text="Text pasted into it with line breaks comes in on one line. An older task written on several lines shows on one, and keeps its lines unless you change its words."/>
+                <local:BulletItem Text="Drag the grip under the Next Actions or Notes box to make it taller or shorter. Each task remembers its own heights; a new task starts at the last heights used for a new task."/>
                 <local:BulletItem Text="The window opens where you last left it, for every task."/>
                 <local:BulletItem Text="An email or file dropped on the window is attached, even over the Task, Next Actions or Notes box. Its details are never pasted in as text."/>
                 <local:BulletItem Text="On an existing task, the foot of the window says when it was finished, last changed, emailed and scheduled."/>
                 <local:BulletItem Text="The blue band at the top shows the task's words after the window's name, and follows them as you type."/>
-                <local:BulletItem Text="Only the first line fits there. Point at it to read the whole task."/>
+                <local:BulletItem Text="A long task is cut short there. Point at it to read the whole task."/>
+                <local:BulletItem Text="On an existing task, the green tick above Cancel saves any changes and marks the task done."/>
+                <local:BulletItem Text="A task with a colour shows it behind the whole window, and the window follows as you pick another."/>
                 <TextBlock Text="Creating" Style="{StaticResource HelpSubHeaderStyle}"/>
                 <local:BulletItem Text="New Task, or Ctrl+N, creates a task."/>
                 <local:BulletItem Text="Double-click a column heading to create a task in that column."/>
                 <local:BulletItem Text="Double-click a card to edit it."/>
                 <local:BulletItem Text="Project is required. Everything else is optional."/>
                 <local:BulletItem Text="The task screen has two tabs. Main holds the essentials: project, goal, task, priority, category, who, dates, repeating, next actions and notes."/>
-                <local:BulletItem Text="Secondary holds the rest: edit on completion, colour, link, flags, sub-tasks, related tasks, attachments and the custom fields you add to the task."/>
+                <local:BulletItem Text="Secondary holds the rest, in this order: edit on completion and colour, flags, link, related tasks, sub-tasks, the custom fields you add to the task, and attachments."/>
                 <local:BulletItem Text="Waiting On sits under Category. It shows when the category is Waiting, or when the task already waits on something."/>
                 <local:BulletItem Text="Simple View, beside Add Task, shows only project, goal, task, due date, recurring and who."/>
                 <local:BulletItem Text="Full View brings every field back. Nothing hidden is lost or changed by switching."/>
@@ -369,6 +373,7 @@
 
                 <TextBlock Text="Sub-tasks" Style="{StaticResource HelpSectionHeaderStyle}"/>
                 <local:BulletItem Text="Add sub-task rows on the task screen, each with its own tickbox."/>
+                <local:BulletItem Text="The rows sit in two columns, read across. Drag a row by its handle to move it; the blue bar shows where it will go."/>
                 <local:BulletItem Text="Tick Pick one to make the sub-tasks choices. Each gets a round button, and only one can be picked."/>
                 <local:BulletItem Text="Click another choice to change it. Clear, or clicking the picked one on a card, picks none."/>
                 <local:BulletItem Text="The card shows the choice, such as Chosen: Option B, instead of a count."/>
@@ -461,7 +466,7 @@
 
                 <TextBlock Text="Quick actions on a card" Style="{StaticResource HelpSectionHeaderStyle}"/>
                 <local:BulletItem Text="Right-click a card, Colour, to give it a background colour. None takes it off. With several selected, Colour All."/>
-                <local:BulletItem Text="Or pick the colour on the task screen, from the swatches beside Force edit upon completion."/>
+                <local:BulletItem Text="Or pick the colour on the task screen, from the swatches beside Force edit upon completion. The window shows the colour behind it."/>
                 <local:BulletItem Text="The colour has a lighter shade in the light theme and a darker one in the dark theme, so the text stays readable."/>
                 <local:BulletItem Text="The letter buttons move a card to To Do, In Progress, On Hold or Waiting."/>
                 <local:BulletItem Text="The check mark moves it to Done. X deletes it."/>
@@ -640,6 +645,7 @@
                 <local:BulletItem Text="Optional columns: Due Time, Repeats, Repeat Times, Flags, Link (or Website), Next Actions, Notes and Sub-tasks."/>
                 <local:BulletItem Text="A column headed by the name of one of your active custom fields is read into it. A cell that does not suit the field is left empty."/>
                 <local:BulletItem Text="Sub-tasks go one per line in their cell; start a line [x] for one already done."/>
+                <local:BulletItem Text="Title is one line, up to 255 characters. A line break in it becomes a space."/>
                 <local:BulletItem Text="For choices (Pick one), start each line ( ), and the picked one (x)."/>
                 <local:BulletItem Text="New projects, goals, people and flags in the file are added."/>
                 <local:BulletItem Text="A task you already have is updated, not added again. The list before importing says which."/>
