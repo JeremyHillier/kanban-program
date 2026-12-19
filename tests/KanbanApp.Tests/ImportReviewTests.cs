@@ -121,4 +121,52 @@ public sealed class ImportReviewTests(WpfDispatcherFixture wpf) : IDisposable
         Assert.Empty(board.GetImportedCards());
         window.Close();
     });
+
+    // Who on the review list takes several people, the first ticked the lead; nothing is written until it is saved.
+    [Fact]
+    public void WhoOnTheReviewList_TakesSeveralPeople_TheFirstTheLead() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        board.ImportCards([new ImportedTaskRow { Title = "Plan the launch", Who = "Sam Lee" }]);
+        var priya = board.AddPerson("Priya Patel").Item!;
+        var ola = board.AddPerson("Ola Berg").Item!;
+        var sam = board.People.Single(p => p.Name == "Sam Lee");
+
+        var window = new ImportedTasksWindow(board);
+        var row = ((ObservableCollection<ImportedRowEditViewModel>)window.RowsList.ItemsSource).Single();
+        Assert.Equal("Sam Lee", row.WhoText);
+        Assert.Contains(priya, row.AvailablePeople);
+
+        row.TogglePerson(priya.Id);
+        row.TogglePerson(sam.Id);                       // the lead unticked: the next one leads
+        row.TogglePerson(ola.Id);
+        Assert.Equal("Priya Patel; Ola Berg", row.WhoText);
+        Assert.Equal(["Sam Lee"], All(board).Single().People.Select(p => p.Name)); // not saved yet
+
+        Assert.Equal(0, window.SaveRows());
+        var card = All(board).Single();
+        Assert.Equal(["Priya Patel", "Ola Berg"], card.People.Select(p => p.Name));
+        Assert.Equal(priya.Id, card.WhoId);
+
+        row.ClearPeople();
+        Assert.Equal("Unassigned", row.WhoText);
+        Assert.Equal(0, window.SaveRows());
+        Assert.Empty(card.People);
+        window.Close();
+    });
+
+    [Fact]
+    public void AWhoCell_TakesSemicolonsOrANamePerLine_AndTheTemplateSaysSo()
+    {
+        Assert.Equal(["Sam Lee", "Priya Patel", "Ola Berg"], MainViewModel.SplitPeopleNames("Sam Lee; Priya Patel\nOla Berg\r\nsam lee"));
+        Assert.Equal(["Lee, Sam"], MainViewModel.SplitPeopleNames("Lee, Sam"));
+
+        using var temp = new TempFolder();
+        var path = temp.File("template.xlsx");
+        ImportService.SaveTemplate(path, ["To Do"], [], [], ["Sam Lee", "Priya Patel"]);
+        using var workbook = new ClosedXML.Excel.XLWorkbook(path);
+        var who = workbook.Worksheet("Tasks").DataValidations.Single(v => v.Ranges.Any(r => r.FirstColumn().ColumnNumber() == 7));
+        Assert.Contains("semicolon", who.InputMessage);
+        Assert.Contains("The first is the lead", who.InputMessage);
+    }
 }

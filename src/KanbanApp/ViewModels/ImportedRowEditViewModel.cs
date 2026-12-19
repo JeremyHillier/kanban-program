@@ -9,8 +9,9 @@ public class ImportedRowEditViewModel(CardViewModel card, MainViewModel viewMode
         viewModel.Projects.Where(p => p.IsActive || p.Id == Card.ProjectId);
     public IEnumerable<GoalViewModel> AvailableGoals =>
         viewModel.Goals.Where(g => g.IsOffered || g.Id == Card.GoalId);
+    // Everyone who can be picked: the active people, and anyone the task already has.
     public IEnumerable<PersonViewModel> AvailablePeople =>
-        viewModel.People.Where(p => p.IsActive || p.Id == Card.WhoId);
+        viewModel.People.Where(p => p.IsActive || Card.IsAssignedTo(p.Id));
 
     private string _title = card.Title;
     public string Title
@@ -54,11 +55,33 @@ public class ImportedRowEditViewModel(CardViewModel card, MainViewModel viewMode
         set => SetField(ref _dueDate, value);
     }
 
-    private int? _whoId = card.WhoId;
-    public int? WhoId
+    // The people on the task, the lead first. Ticking someone adds them at the end; unticking the lead makes the next one
+    // the lead. Nothing is written until the list is saved.
+    private List<int> _peopleIds = [.. card.People.Select(p => p.Id)];
+    public IReadOnlyList<int> PeopleIds => _peopleIds;
+
+    public bool HasPerson(int personId) => _peopleIds.Contains(personId);
+
+    public void TogglePerson(int personId)
     {
-        get => _whoId;
-        set => SetField(ref _whoId, value);
+        if (!_peopleIds.Remove(personId)) _peopleIds.Add(personId);
+        PeopleChanged();
+    }
+
+    public void ClearPeople()
+    {
+        _peopleIds = [];
+        PeopleChanged();
+    }
+
+    // "Sam Lee; Priya Patel", or Unassigned.
+    public string WhoText => _peopleIds.Count == 0 ? "Unassigned"
+        : string.Join("; ", _peopleIds.Select(id => viewModel.People.FirstOrDefault(p => p.Id == id)?.Name).OfType<string>());
+
+    private void PeopleChanged()
+    {
+        OnPropertyChanged(nameof(PeopleIds));
+        OnPropertyChanged(nameof(WhoText));
     }
 
     // Marked with the row's Delete button: the task is deleted (it goes to Deleted Tasks) when the list is saved,

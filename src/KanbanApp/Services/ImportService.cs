@@ -37,7 +37,7 @@ public static class ImportService
         var widths = new Dictionary<string, double>
         {
             ["Title"] = 40, ["Category"] = 16, ["Priority"] = 12, ["Project"] = 20, ["Goal"] = 20, ["Due Date"] = 14,
-            ["Who"] = 14, ["Start Date"] = 14, ["Waiting On"] = 24, ["Due Time"] = 11, ["Repeats"] = 14, ["Repeat Times"] = 13,
+            ["Who"] = 24, ["Start Date"] = 14, ["Waiting On"] = 24, ["Due Time"] = 11, ["Repeats"] = 14, ["Repeat Times"] = 13,
             ["Flags"] = 18, ["Website"] = 30, ["Next Actions"] = 34, ["Notes"] = 40, ["Sub-tasks"] = 34, ["Task ID"] = 12, ["Shared By"] = 18, ["Shared By Email"] = 26
         };
         foreach (var (header, width) in widths) sheet.Column(Col(header)).Width = width;
@@ -74,7 +74,8 @@ public static class ImportService
         AddValidationList(sheet, listsSheet, column: Col("Priority"), dataColumn: 2, maxDataRow, priorities ?? ViewModels.PriorityList.Fallback.Names, restrict: true);
         AddValidationList(sheet, listsSheet, column: Col("Project"), dataColumn: 3, maxDataRow, projects, restrict: false);
         AddValidationList(sheet, listsSheet, column: Col("Goal"), dataColumn: 4, maxDataRow, goals, restrict: false);
-        AddValidationList(sheet, listsSheet, column: Col("Who"), dataColumn: 5, maxDataRow, people, restrict: false);
+        AddValidationList(sheet, listsSheet, column: Col("Who"), dataColumn: 5, maxDataRow, people, restrict: false,
+            message: ("One or more people", "Pick a person from the list. For more than one, type the names with a semicolon between them: Sam Lee; Priya Patel. The first is the lead."));
         AddValidationList(sheet, listsSheet, column: Col("Repeats"), dataColumn: 6, maxDataRow, RecurrencePatterns.All, restrict: true);
 
         sheet.SheetView.FreezeRows(2);
@@ -96,7 +97,7 @@ public static class ImportService
     }
 
     private static void AddValidationList(IXLWorksheet sheet, IXLWorksheet listsSheet, int column, int dataColumn, int maxDataRow,
-        IEnumerable<string> values, bool restrict)
+        IEnumerable<string> values, bool restrict, (string Title, string Text)? message = null)
     {
         var list = values.Where(v => !string.IsNullOrWhiteSpace(v)).Distinct().ToList();
         if (list.Count == 0) return;
@@ -115,8 +116,8 @@ public static class ImportService
             // Still shows the dropdown for convenience, but a typed value that isn't on the list is accepted silently.
             validation.ShowErrorMessage = false;
             validation.ShowInputMessage = true;
-            validation.InputTitle = "Existing or new";
-            validation.InputMessage = "Pick from the list, or type a new value.";
+            validation.InputTitle = message?.Title ?? "Existing or new";
+            validation.InputMessage = message?.Text ?? "Pick from the list, or type a new value.";
         }
     }
 

@@ -130,11 +130,17 @@
                                                 Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
                                                 BorderBrush="{DynamicResource CardBorderBrush}"/>
 
-                                    <ComboBox Grid.Column="6" Style="{StaticResource CellMargin}" Padding="4,2"
-                                              ItemsSource="{Binding AvailablePeople}"
-                                              SelectedValuePath="Id" DisplayMemberPath="Name" SelectedValue="{Binding WhoId, Mode=TwoWay}"
-                                              Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
-                                              BorderBrush="{DynamicResource CardBorderBrush}"/>
+                                    <!-- Several people: a list of tick boxes that stays open while they are ticked (WhoCell_Click). -->
+                                    <Button Grid.Column="6" Style="{StaticResource CellMargin}" Padding="4,2" HorizontalContentAlignment="Stretch"
+                                            Click="WhoCell_Click" ToolTip="{Binding WhoText}"
+                                            AutomationProperties.Name="Who"
+                                            Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
+                                            BorderBrush="{DynamicResource CardBorderBrush}">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="&#x25BE;" Margin="4,0,0,0" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                            <TextBlock Text="{Binding WhoText}" TextTrimming="CharacterEllipsis"/>
+                                        </DockPanel>
+                                    </Button>
 
                                     <CheckBox Grid.Column="7" Style="{StaticResource CellMargin}" IsChecked="{Binding IsImported, Mode=TwoWay}"
                                               HorizontalAlignment="Center" Margin="4,5,4,1"/>

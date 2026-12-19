@@ -640,7 +640,8 @@
                 <local:BulletItem Text="Only Title is required."/>
                 <local:BulletItem Text="Your own spreadsheet works too, with headings on any row, in any order."/>
                 <local:BulletItem Text="Other headings understood include Task, Status, Due, Assigned To and Start."/>
-                <local:BulletItem Text="For several people, separate names with semicolons. The first is the lead."/>
+                <local:BulletItem Text="For several people, separate names with semicolons, or put each on its own line in the cell. The first is the lead."/>
+                <local:BulletItem Text="In the template, Who offers your people in a drop-down. Pick one, or type several with semicolons between them."/>
                 <local:BulletItem Text="Dates are MM/DD/YYYY. The year is optional."/>
                 <local:BulletItem Text="Optional columns: Due Time, Repeats, Repeat Times, Flags, Link (or Website), Next Actions, Notes and Sub-tasks."/>
                 <local:BulletItem Text="A column headed by the name of one of your active custom fields is read into it. A cell that does not suit the field is left empty."/>
@@ -656,6 +657,7 @@
                 <local:BulletItem Text="A copy that only came back unchanged leaves your newer edits alone."/>
                 <local:BulletItem Text="After import, a list opens to fix up the new tasks."/>
                 <local:BulletItem Text="The box at the top of the Imported column checks or unchecks every task at once. A dash means some are checked and some are not."/>
+                <local:BulletItem Text="Click a task's Who to tick as many people as it needs. The first ticked is the lead; Unassigned clears them all."/>
                 <local:BulletItem Text="In that list, Delete leaves a task out of the import. The row fades; Keep changes your mind."/>
                 <local:BulletItem Text="Deleted tasks go to Deleted Tasks when you save, so they can be restored."/>
                 <local:BulletItem Text="Double-click Import Tasks to review tasks still marked Imported."/>

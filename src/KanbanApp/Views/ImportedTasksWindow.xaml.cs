@@ -55,7 +55,7 @@ public partial class ImportedTasksWindow : Window
     }
 
     private string BuildSignature() => string.Join("|", _rows.Select(r =>
-        $"{r.Card.Id}{r.Title}{r.ColumnId}{r.ProjectId}{r.GoalId}{r.WhoId}{r.Priority}{r.DueDate:yyyy-MM-dd}{r.IsImported}{r.IsDeleting}"));
+        $"{r.Card.Id}{r.Title}{r.ColumnId}{r.ProjectId}{r.GoalId}{string.Join(",", r.PeopleIds)}{r.Priority}{r.DueDate:yyyy-MM-dd}{r.IsImported}{r.IsDeleting}"));
 
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
@@ -76,6 +76,38 @@ public partial class ImportedTasksWindow : Window
     {
         var scrollBarWidth = Math.Max(0, RowsScrollViewer.ActualWidth - RowsScrollViewer.ViewportWidth);
         HeaderGrid.Margin = new Thickness(1, 10, 1 + scrollBarWidth, 4);
+    }
+
+    // Who: Unassigned, then a tick box per person. The list stays open, so several can be ticked; the first ticked is the
+    // lead, shown with (lead) once there are two or more.
+    private void WhoCell_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: ImportedRowEditViewModel row } cell) return;
+        var menu = new ContextMenu { PlacementTarget = cell, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, MinWidth = cell.ActualWidth };
+        var unassigned = new MenuItem { Header = "Unassigned", IsCheckable = true, IsChecked = row.PeopleIds.Count == 0, StaysOpenOnClick = true };
+        menu.Items.Add(unassigned);
+        menu.Items.Add(new Separator());
+        var boxes = new List<(MenuItem Item, PersonViewModel Person)>();
+        foreach (var person in row.AvailablePeople)
+        {
+            var item = new MenuItem { IsCheckable = true, StaysOpenOnClick = true };
+            item.Click += (_, _) => { row.TogglePerson(person.Id); Refresh(); };
+            boxes.Add((item, person));
+            menu.Items.Add(item);
+        }
+        unassigned.Click += (_, _) => { row.ClearPeople(); Refresh(); };
+        Refresh();
+        menu.IsOpen = true;
+
+        void Refresh()
+        {
+            unassigned.IsChecked = row.PeopleIds.Count == 0;
+            foreach (var (item, person) in boxes)
+            {
+                item.IsChecked = row.HasPerson(person.Id);
+                item.Header = row.PeopleIds.Count > 1 && row.PeopleIds[0] == person.Id ? $"{person.Name}  (lead)" : person.Name;
+            }
+        }
     }
 
     // Delete on a row marks it (and Keep unmarks it); nothing is deleted until the list is saved.
@@ -111,12 +143,8 @@ public partial class ImportedTasksWindow : Window
 
             var project = row.ProjectId is null ? null : _viewModel.Projects.FirstOrDefault(p => p.Id == row.ProjectId);
             var goal = row.GoalId is null ? null : _viewModel.Goals.FirstOrDefault(g => g.Id == row.GoalId);
-            // This screen edits one person per row - the lead. Left alone, everyone stays. Changed,
-            // the new person takes the lead's place and the others stay; cleared, nobody is assigned.
-            var who = row.WhoId is null ? null : _viewModel.People.FirstOrDefault(p => p.Id == row.WhoId);
-            IReadOnlyList<PersonViewModel> people = row.WhoId == row.Card.WhoId ? row.Card.People
-                : who is null ? []
-                : [who, .. row.Card.People.Skip(1).Where(p => p.Id != who.Id)];
+            // Everyone ticked on the row, the lead first.
+            IReadOnlyList<PersonViewModel> people = [.. row.PeopleIds.Select(id => _viewModel.People.FirstOrDefault(p => p.Id == id)).OfType<PersonViewModel>()];
 
             _viewModel.EditCard(row.Card, row.Title, column, project, row.Priority, row.DueDate, people,
                 row.Card.IsRecurring, row.Card.RecurrencePattern, goal, row.Card.Flags, row.Card.SubTasks, row.Card.Notes,

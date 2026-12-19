@@ -6,6 +6,12 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > stay in 0.x while the app is still under active development; the next release after 1.2.0 was
 > renumbered 0.7.0 and versioning has continued from there.
 
+## 0.187.0 — 2026-12-19
+
+> - New: In the Imported Tasks list, Who takes several people. Click it to tick as many as the task needs; the first ticked is the lead.
+> - Improved: In the import template, the Who column is wider and explains how to give a task several people: pick one from the list, or type the names with a semicolon between them.
+> - Improved: An imported Who cell can also list its people one per line.
+
 ## 0.186.0 — 2026-12-19
 
 > - New: Export tasks to a .kanbanexport file to take them to another task file or another PC, with every detail, formatted notes, colours, attached files and the links between them.

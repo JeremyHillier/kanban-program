@@ -266,9 +266,10 @@ public partial class MainViewModel
     public SharedTaskInfo? SenderOf(CardViewModel card) => GetSharedTaskInfo(card) is { HasSender: true } info ? info : null;
 
     // "Sam Lee; Priya Patel" -> the names, trimmed, blanks and repeats dropped. A name with a comma
-    // in it ("Lee, Sam") stays whole, which is why the separator is a semicolon.
+    // in it ("Lee, Sam") stays whole, which is why the separator is a semicolon. A name per line in the cell
+    // (Alt+Enter in Excel) works too.
     internal static List<string> SplitPeopleNames(string? cell) =>
-        (cell ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        (cell ?? string.Empty).Split([';', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     // A file can come from anyone: a link that isn't a web address, an email address or a file or folder
