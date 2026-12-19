@@ -165,7 +165,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TabControl x:Name="TaskTabs" Grid.Row="0" Margin="16,0,16,4" Padding="0" BorderThickness="0,0,0,1"
+            <TabControl x:Name="TaskTabs" Grid.Row="0" Margin="16,0,16,4" Padding="0" BorderThickness="0,0,0,1" Background="Transparent"
                         SelectionChanged="TaskTabs_SelectionChanged">
                 <TabItem Header="Main" x:Name="MainTab" IsSelected="True"/>
                 <TabItem Header="Secondary" x:Name="SecondaryTab"/>
