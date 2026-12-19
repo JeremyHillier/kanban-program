@@ -28,11 +28,15 @@ public static class TaskPackage
     // The Test build has its own, so the two never open each other's files.
     public static string Extension => AppChannel.IsTest ? ".kanbanexport-test" : ".kanbanexport";
 
+    // Whether the name ends in this build's export extension, existing or not (a file chosen or dropped for import).
     public static bool IsPackagePath(string? path) =>
-        !string.IsNullOrWhiteSpace(path) && path.Trim().Trim('"').EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
+        !string.IsNullOrWhiteSpace(path) && Unquote(path).EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
 
     // Whether a start-up argument or a forwarded path is one of this build's export files that exists.
-    public static bool IsPackage(string? path) => IsPackagePath(path) && File.Exists(path!.Trim().Trim('"'));
+    public static bool IsPackage(string? path) => IsPackagePath(path) && File.Exists(Unquote(path!));
+
+    // A path as Windows passes it on a command line or a drop may carry spaces and quotes around it.
+    private static string Unquote(string path) => path.Trim().Trim('"');
 
     // Writes the package: rows for the workbook, the manifest, and each task's attachments by its Task ID.
     // Written beside the target first and moved into place, so a failure never leaves half a file.
@@ -48,41 +52,8 @@ public static class TaskPackage
             using (var zip = ZipFile.Open(temp, ZipArchiveMode.Create))
             {
                 zip.CreateEntryFromFile(workbook, WorkbookName, CompressionLevel.Optimal);
-
-                var n = 0;
-                foreach (var task in manifest.Tasks)
-                {
-                    task.Attachments = [];
-                    if (!attachments.TryGetValue(task.ShareId, out var files)) continue;
-
-                    foreach (var (filePath, displayName) in files)
-                    {
-                        if (!AttachmentPaths.Exists(filePath)) continue; // gone from disk: nothing to send
-                        n++;
-                        var name = SafeName(AttachmentPaths.IsFolder(filePath) ? AttachmentPaths.FolderName(filePath) : Path.GetFileName(filePath));
-                        var entryRoot = $"{AttachmentsPrefix}{n}/{name}";
-                        if (AttachmentPaths.IsFolder(filePath))
-                        {
-                            foreach (var file in Directory.EnumerateFiles(filePath, "*", SearchOption.AllDirectories))
-                            {
-                                var relative = Path.GetRelativePath(filePath, file).Replace('\\', '/');
-                                zip.CreateEntryFromFile(file, $"{entryRoot}/{relative}", CompressionLevel.Optimal);
-                            }
-                            zip.CreateEntry($"{entryRoot}/"); // an empty folder still arrives
-                        }
-                        else
-                        {
-                            zip.CreateEntryFromFile(filePath, entryRoot, CompressionLevel.Optimal);
-                        }
-                        task.Attachments.Add(new PackagedAttachment { Path = entryRoot, DisplayName = displayName, IsFolder = AttachmentPaths.IsFolder(filePath) });
-                    }
-                }
-
-                manifest.Format = CurrentFormat;
-                manifest.AppVersion = DatabaseService.RunningAppVersion;
-                var entry = zip.CreateEntry(ManifestName, CompressionLevel.Optimal);
-                using var stream = entry.Open();
-                JsonSerializer.Serialize(stream, manifest, JsonOptions);
+                AddAttachments(zip, manifest, attachments);
+                AddManifest(zip, manifest);
             }
 
             File.Move(temp, path, overwrite: true);
@@ -94,15 +65,62 @@ public static class TaskPackage
         }
     }
 
+    // Packs each task's attached files and folders as attachments/<n>/<name>, n counting across the whole export so
+    // two files of the same name never meet, and records in the manifest where each one went. Whatever the manifest
+    // listed before is replaced; a file no longer on disk is left out.
+    private static void AddAttachments(ZipArchive zip, TaskPackageManifest manifest,
+        IReadOnlyDictionary<string, IReadOnlyList<(string FilePath, string DisplayName)>> attachments)
+    {
+        var n = 0;
+        foreach (var task in manifest.Tasks)
+        {
+            task.Attachments = [];
+            if (!attachments.TryGetValue(task.ShareId, out var files)) continue;
+
+            foreach (var (filePath, displayName) in files)
+            {
+                if (!AttachmentPaths.Exists(filePath)) continue; // gone from disk: nothing to send
+                n++;
+                var isFolder = AttachmentPaths.IsFolder(filePath);
+                var name = SafeName(isFolder ? AttachmentPaths.FolderName(filePath) : Path.GetFileName(filePath));
+                var entryRoot = $"{AttachmentsPrefix}{n}/{name}";
+                if (isFolder)
+                {
+                    foreach (var file in Directory.EnumerateFiles(filePath, "*", SearchOption.AllDirectories))
+                    {
+                        var relative = Path.GetRelativePath(filePath, file).Replace('\\', '/');
+                        zip.CreateEntryFromFile(file, $"{entryRoot}/{relative}", CompressionLevel.Optimal);
+                    }
+                    zip.CreateEntry($"{entryRoot}/"); // an empty folder still arrives
+                }
+                else
+                {
+                    zip.CreateEntryFromFile(filePath, entryRoot, CompressionLevel.Optimal);
+                }
+                task.Attachments.Add(new PackagedAttachment { Path = entryRoot, DisplayName = displayName, IsFolder = isFolder });
+            }
+        }
+    }
+
+    // The manifest goes in last, once AddAttachments has filled in where the files are, stamped with the format and
+    // the version that wrote it.
+    private static void AddManifest(ZipArchive zip, TaskPackageManifest manifest)
+    {
+        manifest.Format = CurrentFormat;
+        manifest.AppVersion = DatabaseService.RunningAppVersion;
+        var entry = zip.CreateEntry(ManifestName, CompressionLevel.Optimal);
+        using var stream = entry.Open();
+        JsonSerializer.Serialize(stream, manifest, JsonOptions);
+    }
+
     // Unpacks a package into a new folder under workDir. Returns the workbook to read, the manifest, and the
     // folder the attachments were unpacked into (manifest paths resolve against it through LocalPath).
     public static OpenedPackage Open(string path, string workDir)
     {
         var root = Path.Combine(workDir, "package-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
-        var fullRoot = Path.GetFullPath(root) + Path.DirectorySeparatorChar;
 
-        using var zip = ZipFile.OpenRead(path.Trim().Trim('"'));
+        using var zip = ZipFile.OpenRead(Unquote(path));
         if (zip.Entries.Sum(e => e.Length) > MaxUnpackedBytes) throw new InvalidDataException("The export is larger than the program will unpack.");
 
         var workbookEntry = zip.GetEntry(WorkbookName) ?? throw new InvalidDataException("The export has no tasks in it.");
@@ -120,8 +138,7 @@ public static class TaskPackage
         foreach (var entry in zip.Entries)
         {
             if (!entry.FullName.StartsWith(AttachmentsPrefix, StringComparison.Ordinal)) continue;
-            var target = Path.GetFullPath(Path.Combine(root, entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
-            if (!target.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase)) continue; // a name trying to climb out
+            if (InsideRoot(root, entry.FullName) is not { } target) continue; // a name trying to climb out
 
             if (entry.FullName.EndsWith('/'))
             {
@@ -140,10 +157,16 @@ public static class TaskPackage
     {
         if (string.IsNullOrWhiteSpace(attachment.Path) || !attachment.Path.StartsWith(AttachmentsPrefix, StringComparison.Ordinal)) return null;
 
-        var fullRoot = Path.GetFullPath(package.Root) + Path.DirectorySeparatorChar;
-        var local = Path.GetFullPath(Path.Combine(package.Root, attachment.Path.TrimEnd('/').Replace('/', Path.DirectorySeparatorChar)));
-        if (!local.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase)) return null;
-        return AttachmentPaths.Exists(local) ? local : null;
+        var local = InsideRoot(package.Root, attachment.Path.TrimEnd('/'));
+        return local is not null && AttachmentPaths.Exists(local) ? local : null;
+    }
+
+    // The full path a zip name (forward slashes) stands for under root, or null when ".." or a backslash in it would
+    // land outside root. Both unpacking and looking a file up go through this, so neither trusts a name in the zip.
+    private static string? InsideRoot(string root, string zipName)
+    {
+        var full = Path.GetFullPath(Path.Combine(root, zipName.Replace('/', Path.DirectorySeparatorChar)));
+        return AttachmentPaths.IsInside(full, root) ? full : null;
     }
 
     // A file name safe in a zip and on Windows.
@@ -157,17 +180,23 @@ public static class TaskPackage
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 }
 
+// A package unpacked by Open: the workbook for the ordinary import, the manifest, and the folder holding both and
+// the attachments. The folder is under the caller's work folder, which the caller clears.
 public sealed record OpenedPackage(string WorkbookPath, TaskPackageManifest Manifest, string Root);
 
-// What the workbook cannot carry. Keyed by Task ID, which every exported task has.
+// What the workbook cannot carry. Keyed by Task ID, which every exported task has. The property names are the
+// file format: a rename would leave exports already made unreadable.
 public sealed class TaskPackageManifest
 {
+    // Stamped by Write (1 so far) with the version that wrote it, so a later version can tell an older layout;
+    // nothing reads them yet.
     public int Format { get; set; }
     public string? AppVersion { get; set; }
     public List<PackagedTask> Tasks { get; set; } = [];
     public List<PackagedLink> Links { get; set; } = [];
 }
 
+// One exported task's extras, matched to its workbook row by ShareId (the Task ID).
 public sealed class PackagedTask
 {
     public string ShareId { get; set; } = string.Empty;
@@ -178,6 +207,8 @@ public sealed class PackagedTask
     public List<PackagedAttachment> Attachments { get; set; } = [];
 }
 
+// One attached file or folder: Path is its zip name (attachments/<n>/<name>, a folder's without the trailing slash),
+// DisplayName the name the task showed it under.
 public sealed class PackagedAttachment
 {
     public string Path { get; set; } = string.Empty;

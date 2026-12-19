@@ -6,7 +6,7 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > stay in 0.x while the app is still under active development; the next release after 1.2.0 was
 > renumbered 0.7.0 and versioning has continued from there.
 
-## 0.186.0 — 2026-12-14
+## 0.186.0 — 2026-12-19
 
 > - New: Export tasks to a .kanbanexport file to take them to another task file or another PC, with every detail, formatted notes, colours, attached files and the links between them.
 > - New: Right-click Import Tasks to export the filtered view or the selected tasks; right-click a task, a selection, or a column or block heading to export those tasks.
@@ -25,6 +25,7 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - Improved: If the app stops responding, its error log now records when, for how long and what it was waiting on, so a problem report can show the cause. Nothing is sent unless you send it, and the Privacy Note describes what is recorded.
 > - Fixed: A window moved to a larger screen can now be stretched or maximized to fill it. Before, it stayed limited to the size of the screen it had opened on.
 > - Fixed: A window left large on a second screen opens at that size again, rather than cut down to the size of the main screen.
+> - Maintenance: internal improvements to keep the app reliable and easy to update; no change to how the app looks or works.
 
 ## 0.185.0 — 2026-12-12
 
