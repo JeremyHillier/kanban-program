@@ -616,7 +616,7 @@
                 <local:BulletItem Text="Archived tasks show when they were completed and archived."/>
                 <local:BulletItem Text="From and To narrow either list by date. Clear Dates resets it."/>
                 <local:BulletItem Text="Right-click, Permanently Delete erases a task and its attachments. There is no undo."/>
-                <local:BulletItem Text="In Deleted Tasks, Shift or Ctrl and click selects several tasks. Select All (Ctrl+A) selects every task in the list."/>
+                <local:BulletItem Text="In either list, Shift or Ctrl and click selects several tasks. Select All (Ctrl+A) selects every task in the list."/>
                 <local:BulletItem Text="Reactivate to To Do and Permanently Delete then work on all the selected tasks. Delete does the same as Permanently Delete. It asks first."/>
 
                 <TextBlock x:Name="HelpSection_ImportingTasks" Text="Importing tasks" Style="{StaticResource HelpSectionHeaderStyle}"/>

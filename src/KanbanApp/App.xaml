@@ -75,6 +75,38 @@
             <Setter Property="views:ToolTipPlacement.BesidePointer" Value="True"/>
         </Style>
 
+        <!-- A row in Archived Tasks and Deleted Tasks. Selected rows take the board's selected-task colour and a blue bar,
+             whether or not the list has focus, so several picked tasks are easy to see in both themes. Every other row is
+             shaded when the list sets AlternationCount. -->
+        <Style x:Key="RecoverableTaskRowStyle" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="6,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" BorderThickness="3,0,0,0" BorderBrush="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PanelBackgroundBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectedCardBackgroundBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                    <Setter Property="Background" Value="{DynamicResource AlternateRowBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <!-- Tabs follow the theme: the page is the window's colour (the built-in one stays white in dark mode), each tab a
              button-coloured box, and the chosen one joins the page with a line of the accent colour along its top. -->
         <Style TargetType="TabControl">

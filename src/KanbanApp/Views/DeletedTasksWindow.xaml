@@ -38,32 +38,7 @@
 
         <ListBox x:Name="DeletedList" Grid.Row="2" BorderThickness="0" Background="Transparent" SelectionMode="Extended"
                  SelectionChanged="DeletedList_SelectionChanged" PreviewKeyDown="DeletedList_PreviewKeyDown"
-                 ScrollViewer.VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
-            <!-- Selected rows take the board's selected-task colour, whether or not the list has focus, so several picked
-                 tasks are easy to see in both themes. -->
-            <ListBox.ItemContainerStyle>
-                <Style TargetType="ListBoxItem">
-                    <Setter Property="Padding" Value="6,0"/>
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="ListBoxItem">
-                                <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}" BorderThickness="3,0,0,0" BorderBrush="Transparent">
-                                    <ContentPresenter/>
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PanelBackgroundBrush}"/>
-                                    </Trigger>
-                                    <Trigger Property="IsSelected" Value="True">
-                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectedCardBackgroundBrush}"/>
-                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Style>
-            </ListBox.ItemContainerStyle>
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" ItemContainerStyle="{StaticResource RecoverableTaskRowStyle}">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="0,8"

@@ -5,18 +5,23 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         mc:Ignorable="d"
-        Title="Archived Tasks" Width="520" SizeToContent="Height"
+        Title="Archived Tasks" Width="640" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         ShowInTaskbar="False"
         Background="{DynamicResource WindowBackgroundBrush}">
     <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+        <TextBlock Grid.Row="0" Text="Select one or more to bring them back or erase them for good: Shift or Ctrl and click picks several, Ctrl+A picks them all. Double-click a task to bring it back."
+                   TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,10"/>
+
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+        <StackPanel Orientation="Horizontal">
             <TextBlock Text="Archived from" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,6,0"/>
             <DatePicker x:Name="FromDatePicker" Width="120" Padding="4" SelectedDateChanged="DateRange_Changed" Loaded="DatePicker_Loaded"/>
             <TextBlock Text="to" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" Margin="10,0,6,0"/>
@@ -24,25 +29,21 @@
             <Button Content="_Clear Dates" Padding="8,4" Margin="12,0,0,0" Click="ClearDates_Click" ToolTip="Show every archived task, whatever its date"
                     Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
         </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <TextBlock x:Name="SelectedCountText" VerticalAlignment="Center" FontSize="11" Margin="0,0,8,0" Foreground="{DynamicResource SecondaryTextBrush}"/>
+            <Button x:Name="SelectAllButton" Content="Select _All" Padding="8,4" Click="SelectAll_Click" ToolTip="Select every task in the list. (Ctrl+A)"
+                    Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
+        </StackPanel>
+        </Grid>
 
-        <ListBox x:Name="ArchivedList" Grid.Row="1" BorderThickness="0" Background="Transparent"
-                 AlternationCount="2"
+        <ListBox x:Name="ArchivedList" Grid.Row="2" BorderThickness="0" Background="Transparent" SelectionMode="Extended"
+                 AlternationCount="2" ItemContainerStyle="{StaticResource RecoverableTaskRowStyle}"
+                 SelectionChanged="ArchivedList_SelectionChanged" PreviewKeyDown="ArchivedList_PreviewKeyDown"
                  ScrollViewer.VerticalScrollBarVisibility="Auto" MouseDoubleClick="ArchivedList_MouseDoubleClick">
-            <ListBox.ItemContainerStyle>
-                <Style TargetType="ListBoxItem">
-                    <Setter Property="Padding" Value="0"/>
-                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                    <Style.Triggers>
-                        <Trigger Property="ItemsControl.AlternationIndex" Value="1">
-                            <Setter Property="Background" Value="{DynamicResource AlternateRowBrush}"/>
-                        </Trigger>
-                    </Style.Triggers>
-                </Style>
-            </ListBox.ItemContainerStyle>
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="0,4"
-                            ToolTip="Right-click for more options"
+                            ToolTip="Shift or Ctrl and click selects several. Double-click to bring it back. Right-click to permanently delete."
                             MouseRightButtonDown="ArchivedItem_MouseRightButtonDown">
                         <StackPanel>
                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
@@ -58,15 +59,18 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
-        <TextBlock x:Name="EmptyStateText" Grid.Row="1" Text="No archived tasks yet."
+        <TextBlock x:Name="EmptyStateText" Grid.Row="2" Text="No archived tasks yet."
                    Foreground="{DynamicResource SecondaryTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
                    Visibility="Collapsed"/>
 
-        <Grid Grid.Row="2" Margin="0,12,0,0">
+        <Grid Grid.Row="3" Margin="0,12,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                 <Button MinWidth="96" Padding="14,6" Content="Help" Command="{x:Static views:HelpKey.ShowCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}" Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="Help for this window. (F1)"/>
-                <Button MinWidth="96" Padding="14,6" Content="_Reactivate to To Do" Margin="8,0,0,0" Click="Reactivate_Click" ToolTip="Put the selected tasks back on the board, in To Do"
+                <Button x:Name="ReactivateButton" MinWidth="96" Padding="14,6" Content="_Reactivate to To Do" Margin="8,0,0,0" Click="Reactivate_Click" ToolTip="Put the selected tasks back on the board, in To Do"
                     Background="#FF66BB6A" Foreground="White"/>
+                <Button x:Name="PermanentlyDeleteButton" MinWidth="96" Padding="14,6" Content="_Permanently Delete..." Margin="8,0,0,0" Click="PermanentlyDelete_Click"
+                    ToolTip="Erase the selected tasks and their attachments. It asks first, and cannot be undone. (Delete)"
+                    Background="#FFB14A42" Foreground="White"/>
             </StackPanel>
             <Button MinWidth="96" Padding="14,6" Content="Close" HorizontalAlignment="Right"
                     IsCancel="True" IsDefault="True"

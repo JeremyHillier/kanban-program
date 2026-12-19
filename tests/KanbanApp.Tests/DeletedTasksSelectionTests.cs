@@ -69,4 +69,29 @@ public sealed class DeletedTasksSelectionTests(WpfDispatcherFixture wpf) : IDisp
         Assert.Contains("...and 2 more", many);
         Assert.Contains("cannot be undone", many);
     }
+
+    [Fact]
+    public void ArchivedTasks_SelectSeveral_ThenReactivateOrErase() => wpf.Run(() =>
+    {
+        var board = new MainViewModel(new DatabaseService(_temp.File("archive.db")));
+        foreach (var title in new[] { "One", "Two", "Three" })
+            board.MoveCardCommand.Execute((board.AddCard(title, board.ToDoColumn!, board.Projects.First(), "Normal", null, null, false, null, null), board.DoneColumn!));
+        board.ArchiveDoneTasks();
+        var window = new ArchivedTasksWindow(board, board.GetArchivedCards());
+        Assert.Equal(System.Windows.Controls.SelectionMode.Extended, window.ArchivedList.SelectionMode);
+        Assert.False(window.PermanentlyDeleteButton.IsEnabled);
+
+        var items = window.ArchivedList.Items.Cast<ArchivedCardInfo>().ToList();
+        window.ArchivedList.SelectedItems.Add(items.Single(i => i.Title == "Two"));
+        Assert.Equal("1 of 3 selected", window.SelectedCountText.Text);
+        window.Reactivate([.. window.ArchivedList.SelectedItems.Cast<ArchivedCardInfo>()]);
+        Assert.Equal(["Two"], board.ToDoColumn!.Cards.Select(c => c.Title));
+
+        window.ArchivedList.SelectAll();
+        Assert.Equal("2 of 2 selected", window.SelectedCountText.Text);
+        window.PermanentlyDelete([.. window.ArchivedList.SelectedItems.Cast<ArchivedCardInfo>()]);
+        Assert.Empty(board.GetArchivedCards());
+        Assert.False(window.SelectAllButton.IsEnabled);
+        window.Close();
+    });
 }
