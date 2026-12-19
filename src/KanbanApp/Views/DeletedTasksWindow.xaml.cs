@@ -8,8 +8,8 @@ using KanbanApp.ViewModels;
 
 namespace KanbanApp.Views;
 
-// Deleted tasks: filter by when they were deleted, bring one back, or permanently delete it. The
-// list logic is shared with Archived Tasks in RecoverableTaskList.
+// Deleted tasks: filter by when they were deleted, then bring back or permanently delete the selected ones (Shift/Ctrl
+// and click, Ctrl+A or Select All pick several). The list logic is shared with Archived Tasks in RecoverableTaskList.
 public partial class DeletedTasksWindow : Window
 {
     private readonly MainViewModel _viewModel;
@@ -24,6 +24,34 @@ public partial class DeletedTasksWindow : Window
         DeletedList.ItemsSource = _list.Shown;
         UpdateEmptyState();
     }
+
+    private List<DeletedCardInfo> Selected => [.. DeletedList.SelectedItems.Cast<DeletedCardInfo>()];
+
+    private void SelectAll_Click(object sender, RoutedEventArgs e)
+    {
+        DeletedList.SelectAll();
+        DeletedList.Focus();
+    }
+
+    private void DeletedList_SelectionChanged(object sender, SelectionChangedEventArgs e) => ShowSelection();
+
+    // The buttons work on the selection, so they wait for one; the count says how many of the list it is.
+    private void ShowSelection()
+    {
+        var count = DeletedList.SelectedItems.Count;
+        ReactivateButton.IsEnabled = PermanentlyDeleteButton.IsEnabled = count > 0;
+        SelectAllButton.IsEnabled = !_list.IsEmpty;
+        SelectedCountText.Text = count == 0 ? "" : $"{count} of {_list.Shown.Count} selected";
+    }
+
+    private void DeletedList_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Delete || Keyboard.Modifiers != ModifierKeys.None) return;
+        ConfirmAndPermanentlyDelete(Selected);
+        e.Handled = true;
+    }
+
+    private void PermanentlyDelete_Click(object sender, RoutedEventArgs e) => ConfirmAndPermanentlyDelete(Selected);
 
     private void DateRange_Changed(object sender, SelectionChangedEventArgs e) => ApplyDateFilter();
 
@@ -44,42 +72,60 @@ public partial class DeletedTasksWindow : Window
 
     private void Reactivate_Click(object sender, RoutedEventArgs e)
     {
-        if (DeletedList.SelectedItem is not DeletedCardInfo selected)
+        var selected = Selected;
+        if (selected.Count == 0)
         {
             RecoverableTaskPrompts.NothingSelected(this);
             return;
         }
+        Reactivate(selected);
+    }
 
-        _viewModel.ReactivateCard(selected.Id, selected.Title);
-        _list.Remove(selected);
+    internal void Reactivate(IReadOnlyList<DeletedCardInfo> items)
+    {
+        foreach (var item in items)
+        {
+            _viewModel.ReactivateCard(item.Id, item.Title);
+            _list.Remove(item);
+        }
         UpdateEmptyState();
     }
 
+    // Right-click a task outside the selection and it becomes the selection; inside it, the menu covers them all.
     private void DeletedItem_MouseRightButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: DeletedCardInfo item } element) return;
 
-        RecoverableTaskPrompts.ShowPermanentDeleteMenu(element, () => ConfirmAndPermanentlyDelete(item));
+        if (!DeletedList.SelectedItems.Contains(item)) DeletedList.SelectedItem = item;
+        var items = Selected;
+        RecoverableTaskPrompts.ShowPermanentDeleteMenu(element, () => ConfirmAndPermanentlyDelete(items), items.Count);
         e.Handled = true;
     }
 
-    private void ConfirmAndPermanentlyDelete(DeletedCardInfo item)
+    private void ConfirmAndPermanentlyDelete(List<DeletedCardInfo> items)
     {
-        if (!RecoverableTaskPrompts.ConfirmPermanentDelete(this, item.Title)) return;
+        if (items.Count == 0) return;
+        if (!RecoverableTaskPrompts.ConfirmPermanentDelete(this, [.. items.Select(i => i.Title)])) return;
 
-        // Deferred via BeginInvoke: fires from a ContextMenu opened on the very item's container
-        // that's about to be removed - the same WPF deadlock documented on the board's quick-edit
-        // popups if the mutation happens synchronously.
-        Dispatcher.BeginInvoke(new Action(() =>
+        // Deferred via BeginInvoke: it can fire from a ContextMenu opened on an item's container that's about to be
+        // removed - the same WPF deadlock documented on the board's quick-edit popups if the change happens at once.
+        Dispatcher.BeginInvoke(new Action(() => PermanentlyDelete(items)), DispatcherPriority.Background);
+    }
+
+    // Erases them with no question asked: the confirmation is the caller's (tests call this directly).
+    internal void PermanentlyDelete(IReadOnlyList<DeletedCardInfo> items)
+    {
+        foreach (var item in items)
         {
             _viewModel.PermanentlyDeleteCard(item.Id, item.Title, "Deleted");
             _list.Remove(item);
-            UpdateEmptyState();
-        }), DispatcherPriority.Background);
+        }
+        UpdateEmptyState();
     }
 
     private void UpdateEmptyState()
     {
         EmptyStateText.Visibility = _list.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
+        ShowSelection();
     }
 }

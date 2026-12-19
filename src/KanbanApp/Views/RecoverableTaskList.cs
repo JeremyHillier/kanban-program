@@ -42,10 +42,10 @@ internal sealed class RecoverableTaskList<T>(List<T> items, Func<T, string> stam
 // The right-click "Permanently Delete..." on a task in either window, and the question it asks.
 internal static class RecoverableTaskPrompts
 {
-    public static void ShowPermanentDeleteMenu(FrameworkElement element, Action onChoose)
+    public static void ShowPermanentDeleteMenu(FrameworkElement element, Action onChoose, int count = 1)
     {
         var menu = new ContextMenu();
-        var deleteItem = new MenuItem { Header = "Permanently Delete..." };
+        var deleteItem = new MenuItem { Header = count > 1 ? $"Permanently Delete {count} Tasks..." : "Permanently Delete..." };
         deleteItem.Click += (_, _) => onChoose();
         menu.Items.Add(deleteItem);
 
@@ -53,9 +53,23 @@ internal static class RecoverableTaskPrompts
         menu.IsOpen = true;
     }
 
-    public static bool ConfirmPermanentDelete(Window owner, string title) =>
-        Services.Dialogs.Confirm(owner, Services.DialogMessage.AskDanger("Permanently Delete Task",
-            $"Permanently delete \"{title}\"?\n\nThis cannot be undone. Any attachments stored with it are deleted too.", "Delete"));
+    public static bool ConfirmPermanentDelete(Window owner, string title) => ConfirmPermanentDelete(owner, [title]);
+
+    public static bool ConfirmPermanentDelete(Window owner, IReadOnlyList<string> titles) =>
+        Services.Dialogs.Confirm(owner, PermanentDeleteMessage(titles));
+
+    // One task by name; several as a count with the first eight named.
+    internal static Services.DialogMessage PermanentDeleteMessage(IReadOnlyList<string> titles)
+    {
+        if (titles.Count == 1)
+            return Services.DialogMessage.AskDanger("Permanently Delete Task",
+                $"Permanently delete \"{titles[0]}\"?\n\nThis cannot be undone. Any attachments stored with it are deleted too.", "Delete");
+        const int named = 8;
+        var list = string.Join("\n", titles.Take(named).Select(t => $"\u2022 {t}"));
+        if (titles.Count > named) list += $"\n...and {titles.Count - named} more";
+        return Services.DialogMessage.AskDanger("Permanently Delete Tasks",
+            $"Permanently delete these {titles.Count} tasks?\n\n{list}\n\nThis cannot be undone. Any attachments stored with them are deleted too.", "Delete");
+    }
 
     public static void NothingSelected(Window owner) =>
         Services.Dialogs.Tell(owner, "No Task Selected", "Select a task in the list first.");

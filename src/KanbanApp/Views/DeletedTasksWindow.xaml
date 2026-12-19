@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         mc:Ignorable="d"
-        Title="Deleted Tasks" Width="520" SizeToContent="Height"
+        Title="Deleted Tasks" Width="640" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         ShowInTaskbar="False"
         Background="{DynamicResource WindowBackgroundBrush}">
@@ -17,10 +17,11 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="Deleted tasks are kept here instead of being erased. Select one to bring it back."
+        <TextBlock Grid.Row="0" Text="Deleted tasks are kept here instead of being erased. Select one or more to bring them back or erase them for good: Shift or Ctrl and click picks several, Ctrl+A picks them all."
                    TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,10"/>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+        <StackPanel Orientation="Horizontal">
             <TextBlock Text="Deleted from" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,6,0"/>
             <DatePicker x:Name="FromDatePicker" Padding="4" Width="120" SelectedDateChanged="DateRange_Changed" Loaded="DatePicker_Loaded"/>
             <TextBlock Text="to" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" Margin="10,0,6,0"/>
@@ -28,13 +29,45 @@
             <Button Content="_Clear Dates" Padding="8,4" Margin="12,0,0,0" Click="ClearDates_Click" ToolTip="Show every deleted task, whatever its date"
                     Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
         </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <TextBlock x:Name="SelectedCountText" VerticalAlignment="Center" FontSize="11" Margin="0,0,8,0" Foreground="{DynamicResource SecondaryTextBrush}"/>
+            <Button x:Name="SelectAllButton" Content="Select _All" Padding="8,4" Click="SelectAll_Click" ToolTip="Select every task in the list. (Ctrl+A)"
+                    Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
+        </StackPanel>
+        </Grid>
 
-        <ListBox x:Name="DeletedList" Grid.Row="2" BorderThickness="0" Background="Transparent"
-                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+        <ListBox x:Name="DeletedList" Grid.Row="2" BorderThickness="0" Background="Transparent" SelectionMode="Extended"
+                 SelectionChanged="DeletedList_SelectionChanged" PreviewKeyDown="DeletedList_PreviewKeyDown"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
+            <!-- Selected rows take the board's selected-task colour, whether or not the list has focus, so several picked
+                 tasks are easy to see in both themes. -->
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="6,0"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}" BorderThickness="3,0,0,0" BorderBrush="Transparent">
+                                    <ContentPresenter/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PanelBackgroundBrush}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectedCardBackgroundBrush}"/>
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="0,8"
-                            ToolTip="Right-click for more options"
+                            ToolTip="Shift or Ctrl and click selects several. Right-click to permanently delete."
                             MouseRightButtonDown="DeletedItem_MouseRightButtonDown">
                         <StackPanel>
                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
@@ -58,8 +91,11 @@
         <Grid Grid.Row="3" Margin="0,12,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                 <Button MinWidth="96" Padding="14,6" Content="Help" Command="{x:Static views:HelpKey.ShowCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}" Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="Help for this window. (F1)"/>
-                <Button MinWidth="96" Padding="14,6" Content="_Reactivate to To Do" Margin="8,0,0,0" Click="Reactivate_Click" ToolTip="Put the selected tasks back on the board, in To Do"
+                <Button x:Name="ReactivateButton" MinWidth="96" Padding="14,6" Content="_Reactivate to To Do" Margin="8,0,0,0" Click="Reactivate_Click" ToolTip="Put the selected tasks back on the board, in To Do"
                     Background="#FF66BB6A" Foreground="White"/>
+                <Button x:Name="PermanentlyDeleteButton" MinWidth="96" Padding="14,6" Content="_Permanently Delete..." Margin="8,0,0,0" Click="PermanentlyDelete_Click"
+                    ToolTip="Erase the selected tasks and their attachments. It asks first, and cannot be undone. (Delete)"
+                    Background="#FFB14A42" Foreground="White"/>
             </StackPanel>
             <Button MinWidth="96" Padding="14,6" Content="Close" HorizontalAlignment="Right"
                     IsCancel="True" IsDefault="True"

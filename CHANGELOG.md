@@ -11,6 +11,7 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - New: In the Imported Tasks list, Who takes several people. Click it to tick as many as the task needs; the first ticked is the lead.
 > - Improved: In the import template, the Who column is wider and explains how to give a task several people: pick one from the list, or type the names with a semicolon between them.
 > - Improved: An imported Who cell can also list its people one per line.
+> - New: In Deleted Tasks, select several tasks with Shift or Ctrl and click, or all of them with Select All (Ctrl+A). Reactivate to To Do and the new Permanently Delete button work on everything selected, after one question.
 > - Fixed: Settings is dark in dark mode. Before, its pages stayed white, which made their headings and labels hard to read.
 > - Improved: Tabs in Settings, Help, the Report Builder, Task Files and the task window follow the light or dark theme, with a coloured line on the chosen tab.
 
