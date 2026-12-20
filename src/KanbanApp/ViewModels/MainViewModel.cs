@@ -104,6 +104,10 @@ public partial class MainViewModel : ObservableObject
 
         _isDarkMode = _db.GetSetting("Theme") == "Dark";
         Theming.ThemeManager.Apply(_isDarkMode);
+        // Kept in the task file like the theme. A file that has none yet (from before 0.188.0) takes the colours this
+        // PC used for every file until then.
+        _buttonColours = Theming.ButtonColours.Normalise(_db.GetSetting(ButtonColoursKey) ?? AppConfig.Load().ButtonColours);
+        Theming.ButtonColours.Apply(_buttonColours);
         ApplyColumnPalette();
 
         _isButtonsOnRight = _db.GetSetting("ButtonPosition") == "Right";

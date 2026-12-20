@@ -51,7 +51,8 @@ public class AppConfig
 
     public string? TemplatesFolder { get; set; }
 
-    // The button colours chosen in Settings (Theming.ButtonColours.Names), kept on this PC. Missing or unknown means Colourful.
+    // The button colours this PC used before 0.188.0, when they were kept here. Now each task file keeps its own; this is
+    // only read for a file that has none yet. Missing or unknown means Colourful.
     public string? ButtonColours { get; set; }
 
     [JsonIgnore]

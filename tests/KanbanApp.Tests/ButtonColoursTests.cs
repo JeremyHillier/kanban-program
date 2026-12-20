@@ -169,4 +169,23 @@ public sealed class ButtonColoursTests(WpfDispatcherFixture wpf)
             ButtonColours.Apply(ButtonColours.Colourful, resources);
         }
     });
+
+    // Each task file keeps its own button colours; a file without a choice yet takes the one this PC used before.
+    [Fact]
+    public void ButtonColours_AreKeptInTheTaskFile_EachFileItsOwn() => wpf.Run(() =>
+    {
+        using var temp = new TempFolder();
+        var first = new KanbanApp.ViewModels.MainViewModel(new KanbanApp.Services.DatabaseService(temp.File("first.db")));
+        first.ButtonColours = "Plum";
+        Assert.Equal("Plum", new KanbanApp.Services.DatabaseService(temp.File("first.db")).GetSetting("ButtonColours"));
+
+        var second = new KanbanApp.ViewModels.MainViewModel(new KanbanApp.Services.DatabaseService(temp.File("second.db")));
+        second.ButtonColours = "Green";
+        Assert.Equal("Plum", new KanbanApp.ViewModels.MainViewModel(new KanbanApp.Services.DatabaseService(temp.File("first.db"))).ButtonColours);
+        Assert.Equal("Green", new KanbanApp.ViewModels.MainViewModel(new KanbanApp.Services.DatabaseService(temp.File("second.db"))).ButtonColours);
+
+        second.ButtonColours = "Nonsense";                          // unknown names fall back to Colourful
+        Assert.Equal("Colourful", second.ButtonColours);
+        ButtonColours.Apply("Colourful");
+    });
 }

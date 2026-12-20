@@ -9,6 +9,23 @@ namespace KanbanApp.ViewModels;
 public partial class MainViewModel
 {
     private bool _isDarkMode;
+    private const string ButtonColoursKey = "ButtonColours";
+    private string _buttonColours = Theming.ButtonColours.Names[0];
+
+    // The button colours chosen in Settings (Theming.ButtonColours.Names), kept in the task file. Setting it saves and
+    // shows it; Settings previews a choice with ButtonColours.Apply and only sets this on Save and Close.
+    public string ButtonColours
+    {
+        get => _buttonColours;
+        set
+        {
+            var name = Theming.ButtonColours.Normalise(value);
+            _db.SetSetting(ButtonColoursKey, name);
+            Theming.ButtonColours.Apply(name);
+            SetField(ref _buttonColours, name);
+        }
+    }
+
     public bool IsDarkMode
     {
         get => _isDarkMode;

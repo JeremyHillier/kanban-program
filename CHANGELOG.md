@@ -6,6 +6,10 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > stay in 0.x while the app is still under active development; the next release after 1.2.0 was
 > renumbered 0.7.0 and versioning has continued from there.
 
+## 0.188.0 — 2026-12-20
+
+> - Changed: Button colours are kept in the task file, like every other setting, so each task file can have its own. A task file without a choice yet starts with the colours used until now.
+
 ## 0.187.0 — 2026-12-19
 
 > - New: In the Imported Tasks list, Who takes several people. Click it to tick as many as the task needs; the first ticked is the lead.

@@ -103,9 +103,9 @@ public partial class SettingsWindow : Window
     private bool _saved;
     private bool _restarting; // the app is shutting down to reopen on another file: nothing to ask
 
-    // Button colours are kept on this PC (config.json), not in the task file, so they are not in the snapshot.
-    // Choosing one shows it at once; Save and Close keeps it, and closing any other way puts back the one kept.
-    private readonly string _keptButtonColours = Theming.ButtonColours.Normalise(AppConfig.Load().ButtonColours);
+    // Button colours are kept in the task file but outside the settings snapshot: choosing one shows it at once (the whole
+    // app's buttons), Save and Close keeps it, and closing any other way puts back the one kept.
+    private string _keptButtonColours => _viewModel.ButtonColours;
     private string ChosenButtonColours => ButtonColoursComboBox.SelectedItem as string ?? _keptButtonColours;
 
     private void Save_Click(object sender, RoutedEventArgs e)
@@ -113,12 +113,7 @@ public partial class SettingsWindow : Window
         // Text boxes save when they lose focus, which pressing Enter doesn't cause on its own.
         FocusManager.SetFocusedElement(this, null);
         _saved = true;
-        if (ChosenButtonColours != _keptButtonColours)
-        {
-            var config = AppConfig.Load();
-            config.ButtonColours = ChosenButtonColours;
-            config.Save();
-        }
+        if (ChosenButtonColours != _keptButtonColours) _viewModel.ButtonColours = ChosenButtonColours;
         Close();
     }
 

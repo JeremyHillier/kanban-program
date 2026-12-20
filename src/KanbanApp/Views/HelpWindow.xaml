@@ -846,6 +846,8 @@
                 <local:BulletItem Text="Next actions there shows the first few lines of a task's next actions on its card. Point at them to read them all."/>
                 <local:BulletItem Text="Card buttons picks which buttons a card has. Hide Buttons, or Alt+U, still takes them all off."/>
                 <local:BulletItem Text="Manage Priorities changes the priority names and colours."/>
+                <local:BulletItem Text="Settings are kept in the task file, so each task file has its own, and every PC opening it shares them."/>
+                <local:BulletItem Text="Start when Windows starts and Mark emails as read belong to the PC, so each PC sets them."/>
                 <TextBlock Text="General tab" Style="{StaticResource HelpSubHeaderStyle}"/>
                 <local:BulletItem Text="Turn the splash screen on or off, and set how long it shows."/>
                 <local:BulletItem Text="Start when Windows starts opens the app when you sign in. It is set on each PC separately."/>
@@ -879,7 +881,7 @@
                 <local:BulletItem Text="crash.log: a record of errors, and of any time the app stopped responding. It is sent only if you choose Report a Problem."/>
                 <local:BulletItem Text="Copy the whole folder to take everything with you."/>
                 <TextBlock Text="On this PC only, in %LOCALAPPDATA%\KanbanApp" Style="{StaticResource HelpSubHeaderStyle}"/>
-                <local:BulletItem Text="config.json: which task file is open and which opens at startup, the task files on the list with their names, where templates are, and the button colours. About shows its location."/>
+                <local:BulletItem Text="config.json: which task file is open and which opens at startup, the task files on the list with their names, and where templates are. About shows its location."/>
                 <local:BulletItem Text="Templates: your task-file templates, in a Templates folder here unless you chose another in Manage Task Files."/>
                 <local:BulletItem Text="UserDictionary.lex, UserDictionary+AmericanSpellingVariants.lex and UserDictionary.words: your spelling dictionary, for the spell checker on this PC."/>
                 <local:BulletItem Text="Start when Windows starts adds an entry to your Windows startup list. It is not a file."/>
