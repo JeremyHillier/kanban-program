@@ -1766,9 +1766,16 @@
                             <ContentControl.Style>
                                 <Style TargetType="ContentControl">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsBlocksOn}" Value="True">
+                                        <!-- Holds its cards only while Done is on screen here. Hidden with its cards still in it, WPF went on laying them out at
+                                             no fixed width, where a card's width comes from the list and the list's from its cards: every filter
+                                             went round that hundreds of times, for seconds. -->
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsBlocksOn}" Value="True"/>
+                                                <Condition Binding="{Binding IsDoneShownInBlocks}" Value="True"/>
+                                            </MultiDataTrigger.Conditions>
                                             <Setter Property="Content" Value="{Binding DoneColumn}"/>
-                                        </DataTrigger>
+                                        </MultiDataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </ContentControl.Style>

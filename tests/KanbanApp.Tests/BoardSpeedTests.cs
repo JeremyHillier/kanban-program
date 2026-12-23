@@ -114,6 +114,26 @@ public sealed class BoardSpeedTests(WpfDispatcherFixture wpf) : IDisposable
         Assert.Contains("Source={StaticResource Board}", card);
     }
 
+    // Done hidden but still holding its cards sent every filter round and round a layout that never settled (0.188.1):
+    // its place beside the blocks has them only while the blocks are on and Done shows.
+    [Fact]
+    public void DoneBesideTheBlocks_HoldsItsCardsOnlyWhileItShows()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "KanbanApp.slnx"))) dir = dir.Parent;
+        var xaml = File.ReadAllText(Path.Combine(dir!.FullName, "src", "KanbanApp", "MainWindow.xaml"));
+
+        const string setter = "<Setter Property=\"Content\" Value=\"{Binding DoneColumn}\"/>";
+        var at = xaml.IndexOf(setter, StringComparison.Ordinal);
+        Assert.True(at > 0);
+        Assert.Equal(at, xaml.LastIndexOf(setter, StringComparison.Ordinal));
+        var trigger = xaml[xaml.LastIndexOf("<Style.Triggers>", at, StringComparison.Ordinal)..at];
+
+        Assert.Contains("<MultiDataTrigger>", trigger);
+        Assert.Contains("<Condition Binding=\"{Binding IsBlocksOn}\" Value=\"True\"/>", trigger);
+        Assert.Contains("<Condition Binding=\"{Binding IsDoneShownInBlocks}\" Value=\"True\"/>", trigger);
+    }
+
     [Fact]
     public void TheBindingProxy_HoldsWhatItIsGiven()
     {
