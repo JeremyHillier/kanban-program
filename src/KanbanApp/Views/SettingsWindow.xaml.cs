@@ -79,6 +79,7 @@ public partial class SettingsWindow : Window
         AddNoteOnCompleteCheckBox.IsChecked = viewModel.AddNoteOnComplete;
         NotifySenderCheckBox.IsChecked = viewModel.NotifySenderOnDone;
         MarkOutlookEmailsReadCheckBox.IsChecked = viewModel.MarkOutlookEmailsRead;
+        ShadeBoxWithCursorCheckBox.IsChecked = viewModel.ShadeBoxWithCursor;
         CustomDictionaryTextBox.Text = viewModel.CustomDictionaryText;
         ShowDueRemindersCheckBox.IsChecked = viewModel.ShowDueReminders;
         ShowTimeAlertsCheckBox.IsChecked = viewModel.ShowTimeAlerts;
@@ -555,6 +556,11 @@ public partial class SettingsWindow : Window
     private void ConfirmDeleteCheckBox_Changed(object sender, RoutedEventArgs e)
     {
         _viewModel.SetConfirmDelete(ConfirmDeleteCheckBox.IsChecked == true);
+    }
+
+    private void ShadeBoxWithCursorCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        _viewModel.SetShadeBoxWithCursor(ShadeBoxWithCursorCheckBox.IsChecked == true);
     }
 
     private void MarkOutlookEmailsReadCheckBox_Changed(object sender, RoutedEventArgs e)

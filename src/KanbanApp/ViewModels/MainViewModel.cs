@@ -148,6 +148,8 @@ public partial class MainViewModel : ObservableObject
         StartFullScreen = _db.GetFlag("StartFullScreen", false);
         ConfirmDelete = _db.GetFlag("ConfirmDelete", true);
         MarkOutlookEmailsRead = _db.GetFlag("MarkOutlookEmailsRead", false);
+        ShadeBoxWithCursor = _db.GetFlag("ShadeBoxWithCursor", false);
+        Theming.FocusLook.SetFill(ShadeBoxWithCursor);
         ConfirmArchive = _db.GetFlag("ConfirmArchive", true);
         AddNoteOnComplete = _db.GetFlag("AddNoteOnComplete", false);
         ShowDueReminders = _db.GetFlag("ShowDueReminders", true);

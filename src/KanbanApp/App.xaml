@@ -36,6 +36,8 @@
         <SolidColorBrush x:Key="PanelBorderBrush" Color="#FF333333"/>
         <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#FFECECEC"/>
         <SolidColorBrush x:Key="InputBackgroundBrush" Color="White"/>
+        <!-- Inside the box that has the cursor, when Settings ask for it (Theming/FocusLook). -->
+        <SolidColorBrush x:Key="FocusFillBrush" Color="#FFE3F0FF"/>
         <SolidColorBrush x:Key="AccentPanelBrush" Color="#FF4B6D96"/>
         <SolidColorBrush x:Key="AccentPanelBorderBrush" Color="#FF7090B6"/>
         <SolidColorBrush x:Key="SidebarPanelBrush" Color="#FFC1C9D4"/>
@@ -218,8 +220,9 @@
                                             </Grid>
                                         </Border>
                                         <ControlTemplate.Triggers>
+                                            <!-- Grey under the mouse: blue is for the box that has the cursor (Theming/FocusLook). -->
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
+                                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="{DynamicResource CardOutlineBrush}"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -296,7 +299,7 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="DatePickerBorder" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
+                                <Setter TargetName="DatePickerBorder" Property="BorderBrush" Value="{DynamicResource CardOutlineBrush}"/>
                             </Trigger>
                             <Trigger Property="Text" Value="">
                                 <Setter TargetName="PART_Watermark" Property="Opacity" Value="1"/>
@@ -328,7 +331,7 @@
             <Setter Property="BorderThickness" Value="2"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource CardOutlineBrush}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -355,11 +358,16 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource PrimaryTextBrush}"/>
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                            <!-- The button that Space or Enter would press: blue, as for any box with the cursor (Theming/FocusLook).
+                                 After the mouse-over rule, so blue wins when both hold. -->
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.5"/>

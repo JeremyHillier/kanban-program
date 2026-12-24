@@ -21,7 +21,7 @@ public partial class MainViewModel
         bool StartWithWindows, bool StartFullScreen, bool ConfirmDelete, bool ConfirmArchive, bool AddNoteOnComplete,
         bool ShowDueReminders, bool ShowTimeAlerts, bool RememberLastView, bool ShowWhatsNew, bool QuickAddHotkeyEnabled, bool CheckForUpdatesEnabled, bool IsCompactButtons, bool IsFitColumnsToWindow,
         bool AutoCorrectEnabled, string AutoCorrectEntries, bool NotifySenderOnDone, string CustomDictionary, string HiddenCardParts, bool WeekStartsOnSunday, bool SimplifiedTaskWindow,
-        bool ShowColumnsAsBlocks, string ColumnColors, bool MarkOutlookEmailsRead, string OverdueHighlightColor);
+        bool ShowColumnsAsBlocks, string ColumnColors, bool MarkOutlookEmailsRead, string OverdueHighlightColor, bool ShadeBoxWithCursor);
 
     private const char ColumnNameSeparator = ''; // can't be typed into a name
 
@@ -35,7 +35,7 @@ public partial class MainViewModel
         StartWithWindows, StartFullScreen, ConfirmDelete, ConfirmArchive, AddNoteOnComplete,
         ShowDueReminders, ShowTimeAlerts, RememberLastView, ShowWhatsNew, QuickAddHotkeyEnabled, CheckForUpdatesEnabled, IsCompactButtons, IsFitColumnsToWindow,
         AutoCorrectEnabled, AutoCorrectEntries, NotifySenderOnDone, CustomDictionaryText, HiddenCardParts, WeekStartsOnSunday, SimplifiedTaskWindow,
-        ShowColumnsAsBlocks, ColumnColors, MarkOutlookEmailsRead, OverdueHighlightColor);
+        ShowColumnsAsBlocks, ColumnColors, MarkOutlookEmailsRead, OverdueHighlightColor, ShadeBoxWithCursor);
 
     // The labels in a snapshot, by column id: a column added or removed since is not in it, and the labels are put
     // back on the columns they belong to, whatever their place now.
@@ -106,5 +106,6 @@ public partial class MainViewModel
         SetColumnColors(snapshot.ColumnColors);
         SetMarkOutlookEmailsRead(snapshot.MarkOutlookEmailsRead);
         SetOverdueHighlightColor(snapshot.OverdueHighlightColor);
+        SetShadeBoxWithCursor(snapshot.ShadeBoxWithCursor);
     }
 }

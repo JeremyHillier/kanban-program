@@ -489,6 +489,7 @@ public partial class MainViewModel
     public bool ShowTimeAlerts { get; private set; } = true;
     public bool RememberLastView { get; private set; }
     public bool MarkOutlookEmailsRead { get; private set; } // Settings, General tab; read when a task started from Outlook is saved
+    public bool ShadeBoxWithCursor { get; private set; } // Settings, General tab: a pale blue inside the box that has the cursor (Theming.FocusLook)
 
     public void SetStartFullScreen(bool value)
     {
@@ -500,6 +501,13 @@ public partial class MainViewModel
     {
         ConfirmDelete = value;
         _db.SetFlag("ConfirmDelete", value);
+    }
+
+    public void SetShadeBoxWithCursor(bool value)
+    {
+        ShadeBoxWithCursor = value;
+        _db.SetFlag("ShadeBoxWithCursor", value);
+        Theming.FocusLook.SetFill(value);
     }
 
     public void SetMarkOutlookEmailsRead(bool value)

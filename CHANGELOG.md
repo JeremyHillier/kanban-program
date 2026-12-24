@@ -11,6 +11,8 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > - New: Redo. Ctrl+Y, or the Redo button under Undo, does again what Undo took back. It is there until the next change to a task.
 > - New: The colour that highlights an overdue task's name and due date can be chosen in Settings, on the Board tab. The text on it turns white when the colour is dark.
 > - Improved: A task started from an Outlook email, or from a file or email dropped on the board, opens with the cursor in Project, since the task already has its name. Ctrl+click on Add to Kanban still starts the task in Waiting, with Waiting On showing.
+> - Improved: The box that has the cursor has a blue border, in every window: text boxes, date boxes, drop-down lists, check boxes and buttons. A box the mouse is only passing over turns grey, so blue always shows where typing will go.
+> - New: Settings, General tab, Typing: Colour the inside of the box the cursor is in. It adds a light blue inside to the blue border. Notes and the other large boxes stay white.
 > - Improved: Mark emails as read now waits until the task is saved. An email stays unread when the task is cancelled, or when it could not be started because another window was open. Close and reopen Outlook once after updating, so its button picks up the change.
 > - Fixed: The Colour menus show each colour beside its name, on a task's right-click menu and for a column's colour in Settings.
 > - Improved: Compact Cards and Swim lanes are outlined while they are on, like Hide Future, Hide Buttons, the sort buttons and the due buttons.

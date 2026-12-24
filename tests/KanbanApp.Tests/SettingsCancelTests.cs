@@ -16,6 +16,7 @@ public sealed class SettingsCancelTests(WpfDispatcherFixture wpf) : IDisposable
     private static void ChangeEverything(MainViewModel board)
     {
         board.SetMarkOutlookEmailsRead(!board.MarkOutlookEmailsRead);
+        board.SetShadeBoxWithCursor(!board.ShadeBoxWithCursor);
         board.RenameColumnDisplayName(board.Columns[0], "Backlog");
         board.ToggleButtonPosition();
         board.SetColumnWidth(board.ColumnWidth + 40);

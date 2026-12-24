@@ -256,6 +256,10 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2">
                 <TextBlock Text="Typing" Style="{StaticResource SectionHeaderStyle}"/>
+                <CheckBox x:Name="ShadeBoxWithCursorCheckBox" Content="Colour the inside of the box the cursor is in"
+                          ToolTip="The box you are typing in, or choosing from, always has a blue border. Tick this to colour its inside light blue as well. Notes and the other large boxes stay white."
+                          Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,8"
+                          Checked="ShadeBoxWithCursorCheckBox_Changed" Unchecked="ShadeBoxWithCursorCheckBox_Changed"/>
                 <CheckBox x:Name="AutoCorrectCheckBox" Content="Auto-correct common typing mistakes in the task and notes boxes"
                           ToolTip="Swaps a word like teh for the as you finish typing it. Press Ctrl+Z straight away to put back what you typed."
                           Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,8"

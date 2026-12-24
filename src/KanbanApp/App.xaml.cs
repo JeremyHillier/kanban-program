@@ -74,6 +74,7 @@ public partial class App : Application
         // whose Loaded fires after this point.
         Theming.DialogBand.Register(); // the title band on every dialog; before the copyright line, which goes round it
         Theming.DialogCopyright.Register();
+        Theming.FocusLook.Register(); // the box that has the cursor is blue, in every window
         Theming.WindowFit.Register(); // every window stays inside its screen, buttons and all
         Theming.WindowReveal.Register(); // no white box while a window draws itself
         Views.HelpKey.Register(); // F1 opens Help from any window, at the section about it

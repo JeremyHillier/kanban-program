@@ -37,6 +37,7 @@ public static class ThemeManager
             res["InputBackgroundBrush"] = Brush(0x33, 0x33, 0x36);
             res["BoardAreaBrush"] = Brush(0x16, 0x16, 0x16);
             res["AccentTextBrush"] = Brush(0x64, 0xB5, 0xF6);
+            res["FocusFillBrush"] = Brush(0x1E, 0x3A, 0x5C);
             // The foot of the button column and the copyright line on dialogs: light enough to read on the dark panels.
             res["FooterTextBrush"] = Brush(0xAA, 0xAA, 0xAA);
             res["FooterLinkBrush"] = Brush(0x64, 0xB5, 0xF6);
@@ -78,6 +79,7 @@ public static class ThemeManager
             res["InputBackgroundBrush"] = Brushes.White;
             res["BoardAreaBrush"] = Brush(0xD4, 0xD4, 0xD8);
             res["AccentTextBrush"] = Brush(0x0B, 0x5F, 0xD9);
+            res["FocusFillBrush"] = Brush(0xE3, 0xF0, 0xFF);
             // The foot of the button column (version, About, copyright, Designed in Canada) in a darker grey
             // than SecondaryTextBrush with the standard Windows link blue, and the dialogs' copyright line in slate.
             res["FooterTextBrush"] = Brush(0x66, 0x66, 0x66);
