@@ -117,6 +117,8 @@
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         </Style>
         <Style TargetType="TabItem">
+            <!-- No dashed line: the blue border below shows the tab that has the cursor (Theming/FocusLook). -->
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Padding" Value="12,5"/>
             <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
             <Setter Property="HeaderTemplate">
@@ -325,6 +327,15 @@
              own BorderBrush as a local value, which always outranks a style setter/trigger, so an
              implicit TargetType-only style here would silently do nothing anywhere. Apply this
              explicitly and drop the local BorderBrush attribute wherever hover feedback is wanted. -->
+        <!-- Every box has the same 2px border, large ones too (Notes, Next Actions), so the blue one that shows the
+             cursor (Theming/FocusLook) is as strong everywhere. A box that sets its own thickness keeps it. -->
+        <Style TargetType="{x:Type TextBox}">
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style TargetType="{x:Type RichTextBox}">
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+
         <Style x:Key="HoverTextBoxStyle" TargetType="{x:Type TextBox}">
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <!-- 2px at rest, same reasoning as the ComboBox style above - keeps hover a color-only change. -->
@@ -340,6 +351,8 @@
              cluster — those use their own named styles (SquareButtonStyle and its derivatives) with an
              explicit Style set, which bypasses this implicit (key-less) style entirely. -->
         <Style TargetType="{x:Type Button}">
+            <!-- No dashed line: the blue border in the template shows the button that has the cursor (Theming/FocusLook). -->
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <!-- 2px at rest, same reasoning as the ComboBox style above - keeps hover a color-only change. -->
             <Setter Property="BorderThickness" Value="2"/>

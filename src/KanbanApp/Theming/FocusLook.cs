@@ -14,6 +14,7 @@ namespace KanbanApp.Theming;
 // style, and Windows' own templates for text boxes and check boxes paint their own blues for both states. So the
 // colours are put on the template's border itself while the state lasts, and taken off again after. Colour only,
 // never thickness, so nothing moves. Buttons get their blue border from the Button template in App.xaml.
+// Windows' dashed line round a box with the cursor is taken off wherever the blue border shows instead.
 public static class FocusLook
 {
     private static readonly Brush TickFill = Frozen(0xE3, 0xF0, 0xFF);  // a check box is white in both themes, so its fill is the light one
@@ -40,7 +41,19 @@ public static class FocusLook
             EventManager.RegisterClassHandler(type, Keyboard.LostKeyboardFocusEvent, new KeyboardFocusChangedEventHandler(Changed), true);
             EventManager.RegisterClassHandler(type, UIElement.MouseEnterEvent, new MouseEventHandler(Changed), true);
             EventManager.RegisterClassHandler(type, UIElement.MouseLeaveEvent, new MouseEventHandler(Changed), true);
+            EventManager.RegisterClassHandler(type, FrameworkElement.LoadedEvent, new RoutedEventHandler(Loaded), true);
         }
+    }
+
+    // A box that shows the cursor with its blue border has no dashed line round it as well.
+    private static void Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is Control box) DropDashedLine(box);
+    }
+
+    internal static void DropDashedLine(Control box)
+    {
+        if (!SystemParameters.HighContrast && Part(box) is not null) box.FocusVisualStyle = null;
     }
 
     private static void Changed(object sender, RoutedEventArgs e)

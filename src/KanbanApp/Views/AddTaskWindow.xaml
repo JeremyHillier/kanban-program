@@ -355,9 +355,9 @@
                                             ToolTip="Optional. The earliest date this task can be worked on. Hide Future on the main screen keeps the task off the board until then."
                                             Background="{DynamicResource InputBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
                                             BorderBrush="{DynamicResource CardBorderBrush}"/>
-                                <Button Grid.Column="2" Content="Toda_y" Padding="8,4" Margin="6,0,0,0" Click="TodayStartDate_Click" ToolTip="Start today" IsTabStop="False"
+                                <Button Grid.Column="2" Content="Toda_y" Padding="8,4" Margin="6,0,0,0" Click="TodayStartDate_Click" ToolTip="Start today"
                                         Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                <Button Grid.Column="3" Content="Clear" Padding="8,4" Margin="6,0,0,0" Click="ClearStartDate_Click" ToolTip="No start date" IsTabStop="False"
+                                <Button Grid.Column="3" Content="Clear" Padding="8,4" Margin="6,0,0,0" Click="ClearStartDate_Click" ToolTip="No start date"
                                         Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             </Grid>
 
@@ -499,13 +499,13 @@
                                         </TextBlock.Style>
                                     </TextBlock>
                                 </Grid>
-                                <Button x:Name="AmButton" Content="_AM" Width="38" Margin="6,0,0,0" Click="Meridiem_Click" IsTabStop="False"
+                                <Button x:Name="AmButton" Content="_AM" Width="38" Margin="6,0,0,0" Click="Meridiem_Click"
                                         ToolTip="Morning - a time typed without AM or PM is read as AM"
                                         Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                <Button x:Name="PmButton" Content="_PM" Width="38" Margin="4,0,0,0" Click="Meridiem_Click" IsTabStop="False"
+                                <Button x:Name="PmButton" Content="_PM" Width="38" Margin="4,0,0,0" Click="Meridiem_Click"
                                         ToolTip="Afternoon / evening - a time typed without AM or PM is read as PM"
                                         Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                <Button x:Name="ClearDueTimeButton" Content="Clear" Padding="6,4" Margin="4,0,0,0" Click="ClearDueTime_Click" IsTabStop="False"
+                                <Button x:Name="ClearDueTimeButton" Content="Clear" Padding="6,4" Margin="4,0,0,0" Click="ClearDueTime_Click"
                                         ToolTip="Remove the time, and with it the alert. The due date stays."
                                         Background="{DynamicResource ButtonBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             </StackPanel>

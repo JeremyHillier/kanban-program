@@ -225,4 +225,50 @@ public sealed class FocusLookTests(WpfDispatcherFixture wpf) : IDisposable
         var who = window[window.IndexOf("<ToggleButton x:Name=\"WhoButton\"", StringComparison.Ordinal)..];
         Assert.Contains("theming:FocusLook.IsBox=\"True\"", who[..who.IndexOf('>')]);
     }
+
+    [Fact]
+    public void EveryBox_HasTheSameBorder_LargeOnesToo() => wpf.Run(() =>
+    {
+        Assert.Equal(new Thickness(2), Built(new TextBox()).BorderThickness);
+        Assert.Equal(new Thickness(2), Built(new TextBox { AcceptsReturn = true }).BorderThickness);
+        Assert.Equal(new Thickness(2), Built(new RichTextBox()).BorderThickness); // Notes
+    });
+
+    [Fact]
+    public void ABoxWithTheBlueBorder_HasNoDashedLineAsWell() => wpf.Run(() =>
+    {
+        var tick = Built(new CheckBox { Content = "Recurring" });
+        var list = Built(new ComboBox());
+        Assert.NotNull(tick.FocusVisualStyle); // Windows' dashed line, until FocusLook takes it off
+
+        FocusLook.DropDashedLine(tick);
+        FocusLook.DropDashedLine(list);
+
+        Assert.Null(tick.FocusVisualStyle);
+        Assert.Null(list.FocusVisualStyle);
+        Assert.Null(Built(new Button()).FocusVisualStyle); // the Button style, whose template has the blue border
+        Assert.Null(Built(new TabItem()).FocusVisualStyle);
+    });
+
+    [Fact]
+    public void ADrawnItsOwnWayBox_KeepsItsDashedLine_SinceItHasNoBlueBorder() => wpf.Run(() =>
+    {
+        var swatch = Built(new RadioButton { Template = new ControlTemplate(typeof(RadioButton)) { VisualTree = new FrameworkElementFactory(typeof(Grid)) } });
+        FocusLook.DropDashedLine(swatch);
+        Assert.NotNull(swatch.FocusVisualStyle);
+    });
+
+    // Tab runs through every button beside a date, Start's as well as Due's, and the time's.
+    [Fact]
+    public void TheTaskWindow_TabsThroughTheButtonsBesideEachDate()
+    {
+        var window = Source("Views", "AddTaskWindow.xaml");
+        foreach (var click in new[] { "TodayStartDate_Click", "ClearStartDate_Click", "TodayDueDate_Click", "ClearDueDate_Click", "Meridiem_Click", "ClearDueTime_Click" })
+        {
+            var at = window.IndexOf($"Click=\"{click}\"", StringComparison.Ordinal);
+            Assert.True(at >= 0, click);
+            var tag = window[window.LastIndexOf('<', at)..window.IndexOf('>', at)];
+            Assert.DoesNotContain("IsTabStop=\"False\"", tag);
+        }
+    }
 }
