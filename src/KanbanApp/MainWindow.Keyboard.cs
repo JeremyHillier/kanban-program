@@ -80,6 +80,12 @@ public partial class MainWindow
                         UndoLastAction();
                         e.Handled = true;
                         break;
+                    case Key.Y:
+                        // A text box keeps its own Ctrl+Y for typing.
+                        if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) break;
+                        RedoLastAction();
+                        e.Handled = true;
+                        break;
                     case Key.N:
                         AddTask_Click(sender, e);
                         e.Handled = true;

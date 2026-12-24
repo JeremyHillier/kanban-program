@@ -110,6 +110,19 @@
                 <TextBlock Text="Colourful gives each button in the main screen's button panel its own colour. Blue, Slate, Green, Beige, Grey and Plum use shades of one colour for every button. Close and Delete stay red in every choice. Only the buttons change."
                            FontSize="11" Margin="0,0,0,20" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
 
+                <TextBlock Text="Overdue highlight" Style="{StaticResource SectionHeaderStyle}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <Button x:Name="OverdueHighlightButton" Width="28" Padding="3" Click="OverdueHighlightButton_Click"
+                            AutomationProperties.Name="Overdue highlight colour"
+                            Background="{DynamicResource ButtonBackgroundBrush}">
+                        <Border x:Name="OverdueHighlightSwatch" Width="16" Height="16" BorderThickness="1" BorderBrush="{DynamicResource CardBorderBrush}"/>
+                    </Button>
+                    <!-- How an overdue task's name looks on the board in the colour chosen. -->
+                    <TextBlock x:Name="OverdueHighlightSample" Text="An overdue task" Padding="4,1" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="The colour behind the name and due date of a task that is past its due date. Click the colour to choose another. The board shows it as you choose."
+                           FontSize="11" Margin="0,0,0,20" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap"/>
+
                 <TextBlock Text="Large cards show" Style="{StaticResource SectionHeaderStyle}"/>
                 <!-- One tick box per detail (CardPartsShown.DetailParts), added by the code behind. -->
                 <UniformGrid x:Name="CardPartsGrid" Columns="2" Margin="0,0,0,4"/>
@@ -212,8 +225,8 @@
                           ToolTip="When you mark a task Done that someone emailed you, offers to email them so their copy is updated."
                           Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,8"
                           Checked="NotifySenderCheckBox_Changed" Unchecked="NotifySenderCheckBox_Changed"/>
-                <CheckBox x:Name="MarkOutlookEmailsReadCheckBox" Content="Mark emails as read when Outlook's Add to Kanban button adds them"
-                          ToolTip="The emails that the Add to Kanban button in classic Outlook adds to a new task are marked as read. This changes them in your mailbox, so your phone and Outlook on the web show them as read too."
+                <CheckBox x:Name="MarkOutlookEmailsReadCheckBox" Content="Mark emails as read once a task started by Outlook's Add to Kanban button is saved"
+                          ToolTip="The emails that the Add to Kanban button in classic Outlook adds to a new task are marked as read when the task is saved. A task that is cancelled, or that could not be started, leaves them unread. This changes them in your mailbox, so your phone and Outlook on the web show them as read too."
                           Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,8"
                           Checked="MarkOutlookEmailsReadCheckBox_Changed" Unchecked="MarkOutlookEmailsReadCheckBox_Changed"/>
                 <CheckBox x:Name="AddNoteOnCompleteCheckBox" Content="Ask to add a note when a task is marked Done"

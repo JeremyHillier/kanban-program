@@ -53,6 +53,7 @@ public sealed class SettingsCancelTests(WpfDispatcherFixture wpf) : IDisposable
         board.SetSimplifiedTaskWindow(!board.SimplifiedTaskWindow);
         board.SetShowColumnsAsBlocks(!board.ShowColumnsAsBlocks);
         board.SetColumnColor(board.Columns[0], "Blue");
+        board.SetOverdueHighlightColor("#EF5350");
     }
 
     [Fact]

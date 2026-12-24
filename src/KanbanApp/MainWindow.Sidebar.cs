@@ -67,6 +67,8 @@ public partial class MainWindow
 
     private void Undo_Click(object sender, RoutedEventArgs e) => UndoLastAction();
 
+    private void Redo_Click(object sender, RoutedEventArgs e) => RedoLastAction();
+
     // FilterOptionViewModel.IsSelected is bound TwoWay to each ListBoxItem, so the Ctrl/Shift-click
     // selection itself is already applied to the view model by the time this fires - it only needs
     // to trigger the actual re-filter pass.

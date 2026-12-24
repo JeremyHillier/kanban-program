@@ -339,18 +339,21 @@ public partial class MainWindow
     private void AddColourSubmenu(System.Windows.Controls.ContextMenu menu, string header, string? current, Action<string?> apply)
     {
         var colour = AddSubmenu(menu, header);
-        AddMenuItem(colour, "None", () => apply(null), isChecked: current is null);
+        AddMenuItem(colour, "None", () => apply(null), isChecked: current is null).Icon = ColourSwatch(null); // an empty box: no colour
         foreach (var entry in CardColors.All)
         {
             var item = AddMenuItem(colour, entry.Key, () => apply(entry.Key), isChecked: string.Equals(current, entry.Key, StringComparison.OrdinalIgnoreCase));
-            item.Icon = new System.Windows.Shapes.Rectangle
-            {
-                Width = 14, Height = 14, RadiusX = 3, RadiusY = 3, StrokeThickness = 1,
-                Fill = Application.Current.Resources[CardColors.ResourceKey(entry.Key)] as System.Windows.Media.Brush,
-                Stroke = Application.Current.Resources["CardOutlineBrush"] as System.Windows.Media.Brush
-            };
+            item.Icon = ColourSwatch(Application.Current.Resources[CardColors.ResourceKey(entry.Key)] as System.Windows.Media.Brush);
         }
     }
+
+    // The small square of colour beside a colour's name in a menu (the menu item template shows an item's Icon there).
+    internal static System.Windows.Shapes.Rectangle ColourSwatch(System.Windows.Media.Brush? fill) => new()
+    {
+        Width = 14, Height = 14, RadiusX = 3, RadiusY = 3, StrokeThickness = 1,
+        Fill = fill ?? System.Windows.Media.Brushes.Transparent,
+        Stroke = Application.Current.Resources["CardOutlineBrush"] as System.Windows.Media.Brush
+    };
 
     private void CopyToClipboard(string text)
     {

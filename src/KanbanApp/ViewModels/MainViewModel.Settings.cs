@@ -488,7 +488,7 @@ public partial class MainViewModel
     public bool ShowDueReminders { get; private set; } = true;
     public bool ShowTimeAlerts { get; private set; } = true;
     public bool RememberLastView { get; private set; }
-    public bool MarkOutlookEmailsRead { get; private set; } // Settings, General tab; the Outlook add-in reads its copy
+    public bool MarkOutlookEmailsRead { get; private set; } // Settings, General tab; read when a task started from Outlook is saved
 
     public void SetStartFullScreen(bool value)
     {
@@ -506,7 +506,6 @@ public partial class MainViewModel
     {
         MarkOutlookEmailsRead = value;
         _db.SetFlag("MarkOutlookEmailsRead", value);
-        OutlookButtonSettings.SetMarkEmailsRead(value);
     }
 
     public void SetConfirmArchive(bool value)

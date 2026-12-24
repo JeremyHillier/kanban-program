@@ -75,8 +75,10 @@
                 <local:BulletItem Text="In classic Outlook, the Add to Kanban button starts a new task from the selected email. The email is attached and the task is named after its subject."/>
                 <local:BulletItem Text="The button is on the Home tab, on the right-click menu of one or several emails, and on an email opened in its own window. Several emails make one task."/>
                 <local:BulletItem Text="The New Task window opens at once, with no question first. You can still cancel there."/>
-                <local:BulletItem Text="Hold Ctrl and click the button to start the task in Waiting, with the cursor in Waiting On."/>
-                <local:BulletItem Text="Settings, General tab, can mark the emails as read when they start a task. Off at first."/>
+                <local:BulletItem Text="The cursor starts in Project, since the task already has its name. The same goes for a dropped file or email."/>
+                <local:BulletItem Text="Hold Ctrl and click the button to start the task in Waiting, with Waiting On showing."/>
+                <local:BulletItem Text="Settings, General tab, can mark the emails as read once the task is saved. Off at first."/>
+                <local:BulletItem Text="A task that is cancelled, or that could not be started because another window was open, leaves the emails unread."/>
                 <local:BulletItem Text="It works with classic Outlook only, not the new Outlook. Setup's check box for Outlook adds it."/>
                 <local:BulletItem Text="In the new Outlook, drag the email onto the board instead."/>
                 <local:BulletItem Text="To remove it, run Setup again and untick the Outlook box."/>
@@ -94,7 +96,7 @@
                         <TextBlock Text="Main screen" FontWeight="SemiBold" Margin="0,6,0,2" Foreground="{DynamicResource PrimaryTextBrush}"/>
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                             <TextBlock Grid.Row="0" Text="Ctrl+N" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Grid.Row="0" Grid.Column="1" Text="New task" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Grid.Row="1" Text="Ctrl+Alt+N" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
@@ -103,44 +105,46 @@
                             <TextBlock Grid.Row="2" Grid.Column="1" Text="Go to the Keyword filter" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Grid.Row="3" Text="Ctrl+Z" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                             <TextBlock Grid.Row="3" Grid.Column="1" Text="Undo the last change to a task. In a text box, it undoes typing" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="4" Text="Ctrl+P" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="4" Grid.Column="1" Text="Report Builder" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="5" Text="Ctrl+Shift+P" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="5" Grid.Column="1" Text="Quick Report" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="6" Text="Ctrl+Q" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="6" Grid.Column="1" Text="Close the program" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="7" Text="Alt+A" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="7" Grid.Column="1" Text="Archive done tasks" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="8" Text="Alt+P, Alt+G, Alt+F, Alt+W" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="8" Grid.Column="1" Text="Manage Projects, Goals, Flags or Who" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="9" Text="Alt+M" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="9" Grid.Column="1" Text="Manage task templates" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="10" Text="Alt+R" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="10" Grid.Column="1" Text="Reminders" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="11" Text="Alt+S" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="11" Grid.Column="1" Text="Settings" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="12" Text="Alt+L, Alt+C" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="12" Grid.Column="1" Text="Gantt, or the Calendar" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="13" Text="Alt+H" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="13" Grid.Column="1" Text="Help" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="14" Text="Alt+B" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="14" Grid.Column="1" Text="Hide or show the button column" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="15" Text="Alt+U" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="15" Grid.Column="1" Text="Hide or show the buttons on the cards" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="16" Text="Alt+T" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="16" Grid.Column="1" Text="Only what is due today or overdue" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="17" Text="Alt+Q" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="17" Grid.Column="1" Text="Review the tasks entered with Quick Add" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="18" Text="Alt+0 to Alt+9" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="18" Grid.Column="1" Text="Apply a saved custom filter" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="19" Text="Click, Ctrl+click, Shift+click, Ctrl+A" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="19" Grid.Column="1" Text="Pick a card, more cards, a range of them in one column, or every card showing" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="20" Text="Delete" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="20" Grid.Column="1" Text="Delete the picked cards, after asking" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="21" Text="Esc" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="21" Grid.Column="1" Text="Clear the selection, then the filters" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="22" Text="Double-click" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            <TextBlock Grid.Row="22" Grid.Column="1" Text="Edit a card; on a column heading, add a task there" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="4" Text="Ctrl+Y" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="Redo the change that Undo took back" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="5" Text="Ctrl+P" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="Report Builder" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="6" Text="Ctrl+Shift+P" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="6" Grid.Column="1" Text="Quick Report" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="7" Text="Ctrl+Q" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="7" Grid.Column="1" Text="Close the program" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="8" Text="Alt+A" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="8" Grid.Column="1" Text="Archive done tasks" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="9" Text="Alt+P, Alt+G, Alt+F, Alt+W" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="9" Grid.Column="1" Text="Manage Projects, Goals, Flags or Who" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="10" Text="Alt+M" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="10" Grid.Column="1" Text="Manage task templates" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="11" Text="Alt+R" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="11" Grid.Column="1" Text="Reminders" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="12" Text="Alt+S" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="12" Grid.Column="1" Text="Settings" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="13" Text="Alt+L, Alt+C" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="13" Grid.Column="1" Text="Gantt, or the Calendar" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="14" Text="Alt+H" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="14" Grid.Column="1" Text="Help" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="15" Text="Alt+B" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="15" Grid.Column="1" Text="Hide or show the button column" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="16" Text="Alt+U" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="16" Grid.Column="1" Text="Hide or show the buttons on the cards" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="17" Text="Alt+T" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="17" Grid.Column="1" Text="Only what is due today or overdue" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="18" Text="Alt+Q" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="18" Grid.Column="1" Text="Review the tasks entered with Quick Add" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="19" Text="Alt+0 to Alt+9" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="19" Grid.Column="1" Text="Apply a saved custom filter" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="20" Text="Click, Ctrl+click, Shift+click, Ctrl+A" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="20" Grid.Column="1" Text="Pick a card, more cards, a range of them in one column, or every card showing" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="21" Text="Delete" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="21" Grid.Column="1" Text="Delete the picked cards, after asking" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="22" Text="Esc" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="22" Grid.Column="1" Text="Clear the selection, then the filters" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="23" Text="Double-click" FontFamily="Consolas" Margin="10,1,0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Grid.Row="23" Grid.Column="1" Text="Edit a card; on a column heading, add a task there" TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource PrimaryTextBrush}"/>
                         </Grid>
                         <TextBlock Text="Every window" FontWeight="SemiBold" Margin="0,6,0,2" Foreground="{DynamicResource PrimaryTextBrush}"/>
                         <Grid>
@@ -465,7 +469,7 @@
                 <local:BulletItem Text="A linked task that was archived or deleted keeps its link and shows that. Deleting a task for good removes its links."/>
 
                 <TextBlock Text="Quick actions on a card" Style="{StaticResource HelpSectionHeaderStyle}"/>
-                <local:BulletItem Text="Right-click a card, Colour, to give it a background colour. None takes it off. With several selected, Colour All."/>
+                <local:BulletItem Text="Right-click a card, Colour, to give it a background colour. Each colour is shown beside its name. None takes it off. With several selected, Colour All."/>
                 <local:BulletItem Text="Or pick the colour on the task screen, from the swatches beside Force edit upon completion. The window shows the colour behind it."/>
                 <local:BulletItem Text="The colour has a lighter shade in the light theme and a darker one in the dark theme, so the text stays readable."/>
                 <local:BulletItem Text="The letter buttons move a card to To Do, In Progress, On Hold or Waiting."/>
@@ -506,13 +510,15 @@
                 <local:BulletItem Text="Renaming an answer rewords it on every task."/>
                 <local:BulletItem Text="Deleting an answer in use asks whether to clear it from those tasks too."/>
 
-                <TextBlock Text="Undo" Style="{StaticResource HelpSectionHeaderStyle}"/>
+                <TextBlock Text="Undo and Redo" Style="{StaticResource HelpSectionHeaderStyle}"/>
                 <local:BulletItem Text="Ctrl+Z, or Undo beside New Task, takes back the last change to a task."/>
-                <local:BulletItem Text="Hover over Undo to see what it will take back."/>
+                <local:BulletItem Text="Ctrl+Y, or Redo under Undo, does again what Undo took back."/>
+                <local:BulletItem Text="Hover over Undo or Redo to see what it will do."/>
+                <local:BulletItem Text="Redo is there until the next change to a task. A new change empties it."/>
                 <local:BulletItem Text="It covers adding, editing, moving, deleting, Archive Done, importing and quick card changes."/>
                 <local:BulletItem Text="A change to several selected tasks is undone in one go."/>
                 <local:BulletItem Text="Undoing a recurring task's completion removes the next occurrence too."/>
-                <local:BulletItem Text="The last 30 actions are kept until the app closes. There is no redo."/>
+                <local:BulletItem Text="The last 30 actions are kept until the app closes."/>
                 <local:BulletItem Text="Not covered: the Manage lists, Settings, attachments, and the Archived and Deleted screens."/>
 
                 <TextBlock x:Name="HelpSection_ProjectsGoals" Text="Projects, Goals, Flags and Who" Style="{StaticResource HelpSectionHeaderStyle}"/>
@@ -792,6 +798,8 @@
                 <local:BulletItem Text="Dark Mode or Light Mode switches the theme."/>
                 <local:BulletItem Text="The button colours are chosen in Settings, on the Board tab. Dark Mode keeps the choice."/>
                 <local:BulletItem Text="Large or Compact Cards sets how much each card shows."/>
+                <local:BulletItem Text="A button with a white outline is switched on: a sort, a due button, Compact Cards, Hide Buttons, Hide Future or Swim lanes."/>
+                <local:BulletItem Text="An overdue task's name and due date are highlighted. Settings, Board tab, Overdue highlight, picks the colour."/>
                 <local:BulletItem Text="Compact cards still show what a task is waiting on."/>
                 <local:BulletItem Text="Large cards show, in Settings, Board tab, picks which details a large card has: goal, dates, people, next actions, sub-tasks and more."/>
                 <local:BulletItem Text="Card buttons, in Settings, Board tab, picks which buttons a card has: the move letters, Done, Delete, flag, email and calendar."/>
@@ -830,6 +838,7 @@
                 <TextBlock Text="Board tab" Style="{StaticResource HelpSubHeaderStyle}"/>
                 <local:BulletItem Text="Move the button panel to the right, or use Compact buttons on a small screen."/>
                 <local:BulletItem Text="Button colours: Colourful, or Blue, Slate, Green, Beige, Grey or Plum for every button. Close and Delete stay red."/>
+                <local:BulletItem Text="Overdue highlight: the colour behind an overdue task's name and due date. Click the colour to pick another, or Other Colour for any colour."/>
                 <local:BulletItem Text="The buttons change as you choose. Save and Close keeps the choice; Cancel puts it back."/>
                 <local:BulletItem Text="Fit the columns to the window, or set a fixed width of at least 240 pixels."/>
                 <local:BulletItem Text="Show the task columns as blocks: a square of four, with Done down the right. Off at first."/>
@@ -847,7 +856,7 @@
                 <local:BulletItem Text="Card buttons picks which buttons a card has. Hide Buttons, or Alt+U, still takes them all off."/>
                 <local:BulletItem Text="Manage Priorities changes the priority names and colours."/>
                 <local:BulletItem Text="Settings are kept in the task file, so each task file has its own, and every PC opening it shares them."/>
-                <local:BulletItem Text="Start when Windows starts and Mark emails as read belong to the PC, so each PC sets them."/>
+                <local:BulletItem Text="Start when Windows starts belongs to the PC, so each PC sets it."/>
                 <TextBlock Text="General tab" Style="{StaticResource HelpSubHeaderStyle}"/>
                 <local:BulletItem Text="Turn the splash screen on or off, and set how long it shows."/>
                 <local:BulletItem Text="Start when Windows starts opens the app when you sign in. It is set on each PC separately."/>
@@ -855,7 +864,7 @@
                 <local:BulletItem Text="Show What's New after an update, or read it any time."/>
                 <local:BulletItem Text="Ask before deleting, and before Archive Done."/>
                 <local:BulletItem Text="Ask to add a note when a task reaches Done."/>
-                <local:BulletItem Text="Mark emails as read when Outlook's Add to Kanban button starts a task. Off at first."/>
+                <local:BulletItem Text="Mark emails as read once a task started by Outlook's Add to Kanban button is saved. Off at first."/>
                 <local:BulletItem Text="Startup reminders and Task Due Now alerts, on or off."/>
                 <local:BulletItem Text="Remember filters, sort and search between sessions."/>
                 <local:BulletItem Text="Calendar and Gantt: weeks start on Monday or Sunday."/>

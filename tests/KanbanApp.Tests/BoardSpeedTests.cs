@@ -114,7 +114,7 @@ public sealed class BoardSpeedTests(WpfDispatcherFixture wpf) : IDisposable
         Assert.Contains("Source={StaticResource Board}", card);
     }
 
-    // Done hidden but still holding its cards sent every filter round and round a layout that never settled (0.188.1):
+    // Done hidden but still holding its cards sent every filter round and round a layout that never settled (0.189.0):
     // its place beside the blocks has them only while the blocks are on and Done shows.
     [Fact]
     public void DoneBesideTheBlocks_HoldsItsCardsOnlyWhileItShows()

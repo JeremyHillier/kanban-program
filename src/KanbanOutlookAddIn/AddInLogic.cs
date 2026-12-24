@@ -17,16 +17,28 @@ internal static class AddInLogic
     // Put first on the command line when Ctrl was held: the task starts in the Waiting column (Services/AddTaskRequest in the app).
     public const string WaitingArgument = "--waiting";
 
-    // Where the app keeps a copy of its Settings choices for the button (Services/OutlookButtonSettings in the app).
-    public const string MarkEmailsReadValue = "MarkEmailsRead";
-
-    public static string SettingsKeyFor(bool isTest) => @"Software\" + (isTest ? "Kanban Task Board (Test)" : "Kanban Task Board") + @"\Outlook";
-
-    // A registry value is on only when it is a non-zero number; missing or anything else means off.
-    public static bool IsOn(object? value) => value is int number && number != 0;
-
     // An email and a meeting request (with its replies and cancellations) can be marked read; an appointment has no read state.
     public static bool HasReadState(int outlookClass) => outlookClass == 43 || (outlookClass >= 53 && outlookClass <= 57);
+
+    // Beside each saved email that can be marked read, a small text file says which email it is: Outlook's own id for
+    // the item on the first line and for its mailbox on the second. The app marks the email read with them once the
+    // task is saved, if its Settings say so (Services/AddTaskRequest.EmailIdFile and Services/OutlookReadState in the app).
+    public const string EmailIdExtension = ".id";
+
+    public static string EmailIdFileFor(string msgPath) => msgPath + EmailIdExtension;
+
+    public static string EmailIdText(string entryId, string? storeId) => entryId + "\n" + (storeId ?? string.Empty);
+
+    // Outlook's ids are hexadecimal text. Anything else is not written, and the email is simply left as it is.
+    public static bool IsOutlookId(string? id)
+    {
+        if (id == null || id.Length == 0 || id.Length > 4096) return false;
+        foreach (var c in id)
+        {
+            if (!Uri.IsHexDigit(c)) return false;
+        }
+        return true;
+    }
 
     public const string NotInstalledMessage = "Kanban Task Board is not installed, or has not been started since it was installed.";
 

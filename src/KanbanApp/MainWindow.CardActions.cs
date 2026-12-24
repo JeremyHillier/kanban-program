@@ -23,8 +23,9 @@ public partial class MainWindow
         e.Handled = true;
     }
 
-    private void OpenAddTaskDialog(MainViewModel viewModel, ColumnViewModel? initialColumn, KanbanApp.Models.TaskTemplate? template = null, LaneViewModel? lane = null,
-        IReadOnlyList<(string FilePath, string DisplayName, bool WasSaved)>? droppedFiles = null, bool focusWaitingOn = false)
+    // True when the task was saved.
+    private bool OpenAddTaskDialog(MainViewModel viewModel, ColumnViewModel? initialColumn, KanbanApp.Models.TaskTemplate? template = null, LaneViewModel? lane = null,
+        IReadOnlyList<(string FilePath, string DisplayName, bool WasSaved)>? droppedFiles = null, bool showWaitingOn = false)
     {
         var dialog = new AddTaskWindow(viewModel) { Owner = this };
         if (initialColumn is not null) dialog.PreselectColumn(initialColumn);
@@ -35,10 +36,17 @@ public partial class MainWindow
             else if (lane.Mode == SwimlaneMode.Goal) dialog.PreselectPlan(null, viewModel.Goals.FirstOrDefault(g => g.Id == laneId));
         }
         if (template is not null) dialog.StartFromTemplate(template);
-        if (droppedFiles is not null) dialog.AttachDroppedFiles(droppedFiles); // files dropped on the board (MainWindow.FileDrop)
-        if (focusWaitingOn) dialog.FocusWaitingOnField(); // Ctrl+click on Outlook's Add to Kanban button
+        if (droppedFiles is not null)
+        {
+            // Files dropped on the board (MainWindow.FileDrop) or emails from Outlook's Add to Kanban button: the task is
+            // named after the first, so the cursor starts in Project. Ctrl+click on the button shows Waiting On as well.
+            dialog.AttachDroppedFiles(droppedFiles);
+            dialog.FocusProjectField(showWaitingOn);
+        }
 
-        if (dialog.ShowDialog() == true) dialog.AddTo(viewModel);
+        if (dialog.ShowDialog() != true) return false;
+        dialog.AddTo(viewModel);
+        return true;
     }
 
     private void EditCard(CardViewModel card, MainViewModel viewModel, bool focusNotes = false)

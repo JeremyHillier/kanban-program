@@ -350,6 +350,242 @@ public sealed class UndoTests(WpfDispatcherFixture wpf) : IDisposable
         Assert.Single(Column(board, "To Do").Cards); // the add itself was pushed off the end
     });
 
+    // Redo (Ctrl+Y): what Undo took back is done again, on the board and in the task file.
+
+    [Fact]
+    public void NothingToRedo_UntilSomethingIsUndone() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        var card = AddMany(board, "To Do", "Write report").Single();
+
+        Assert.False(board.CanRedo);
+        Assert.Null(board.Redo());
+        Assert.Equal("Nothing to redo (Ctrl+Y)", board.RedoToolTip);
+
+        Move(board, card, "Done");
+        board.Undo();
+
+        Assert.True(board.CanRedo);
+        Assert.Equal("Redo: Move \"Write report\" to Done (Ctrl+Y)", board.RedoToolTip);
+    });
+
+    [Fact]
+    public void Move_IsRedone_AndCanBeUndoneAgain() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        var card = AddMany(board, "To Do", "Write report").Single();
+        Move(board, card, "Done");
+        var completed = card.CompletedAt;
+        board.Undo();
+
+        Assert.Equal("Move \"Write report\" to Done", board.Redo());
+
+        Assert.Same(card, Assert.Single(Column(board, "Done").Cards));
+        Assert.Empty(Column(board, "To Do").Cards);
+        Assert.Equal(completed, card.CompletedAt);
+        Assert.False(board.CanRedo);
+        Assert.Equal(completed, Assert.Single(Column(OpenBoard(), "Done").Cards).CompletedAt);
+
+        Assert.Equal("Move \"Write report\" to Done", board.Undo());
+        Assert.Same(card, Assert.Single(Column(board, "To Do").Cards));
+        Assert.Null(card.CompletedAt);
+    });
+
+    [Fact]
+    public void SeveralUndos_AreRedoneInTurn_OldestFirst() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        var card = AddMany(board, "To Do", "A").Single();
+        board.SetCardPriority(card, "High");
+        board.SetCardPriority(card, "Low");
+        board.Undo();
+        board.Undo();
+        Assert.Equal("Normal", card.Priority);
+
+        board.Redo();
+        Assert.Equal("High", card.Priority);
+        board.Redo();
+        Assert.Equal("Low", card.Priority);
+        Assert.Null(board.Redo());
+        Assert.Equal("Low", Assert.Single(Column(OpenBoard(), "To Do").Cards).Priority);
+    });
+
+    [Fact]
+    public void AnUndoneNewTask_ComesBackOnRedo_AsTheSameTask_WithEverythingItHad() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        board.AddFlag("Urgent");
+        var card = board.AddCard("Plan", Column(board, "To Do"), board.Projects.First(), "High", new DateTime(2026, 12, 30), null, false, null, null,
+            flags: [board.Flags.Single()], subTasks: [new SubTaskViewModel(new SubTaskItem { Title = "Step one" })]);
+        var id = card.Id;
+
+        board.Undo();
+        Assert.Empty(Column(board, "To Do").Cards);
+        Assert.Empty(board.GetDeletedCards()); // set aside for Redo, not shown as deleted
+
+        Assert.Equal("Add \"Plan\"", board.Redo());
+
+        Assert.Same(card, Assert.Single(Column(board, "To Do").Cards));
+        Assert.Equal(id, card.Id);
+        var saved = Assert.Single(Column(OpenBoard(), "To Do").Cards);
+        Assert.Equal(id, saved.Id);
+        Assert.Equal("High", saved.Priority);
+        Assert.Equal(new DateTime(2026, 12, 30), saved.DueDate);
+        Assert.Equal("Urgent", Assert.Single(saved.Flags).Name);
+        Assert.Equal("Step one", Assert.Single(saved.SubTasks).Title);
+
+        board.Undo(); // and it can be taken back again
+        Assert.Empty(Column(board, "To Do").Cards);
+    });
+
+    [Fact]
+    public void ANewChange_EmptiesRedo_AndErasesTheNewTaskThatWasUndone() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        var kept = AddMany(board, "To Do", "Kept").Single();
+        AddMany(board, "To Do", "Mistake");
+        board.Undo();
+        Assert.True(board.CanRedo);
+
+        board.SetCardPriority(kept, "High");
+
+        Assert.False(board.CanRedo);
+        Assert.Null(board.Redo());
+        Assert.Empty(board.GetDeletedCards());
+        Assert.Empty(OpenBoard().GetDeletedCards()); // erased, not left in Deleted Tasks
+        Assert.Equal("Kept", Titles(Column(OpenBoard(), "To Do")));
+    });
+
+    [Fact]
+    public void ClosingTheBoard_ErasesANewTaskThatWasUndone_ButKeepsOneWithFiles() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        AddMany(board, "To Do", "Plain");
+        board.Undo();
+        var file = _temp.File("note.txt");
+        System.IO.File.WriteAllText(file, "x");
+        board.AddCard("With file", Column(board, "To Do"), board.Projects.First(), "Normal", null, null, false, null, null,
+            attachments: [new AttachmentViewModel(new CardAttachment { FilePath = file, DisplayName = "note.txt", AddedDate = DateTime.Now })]);
+        board.Undo();
+
+        board.ForgetRedo(); // what closing the board does
+
+        Assert.False(board.CanRedo);
+        Assert.Equal("With file", Assert.Single(OpenBoard().GetDeletedCards()).Title);
+    });
+
+    [Fact]
+    public void ATaskDeletedByHand_IsNeverErasedByRedosTidyUp() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        var card = AddMany(board, "To Do", "Deleted on purpose").Single();
+        board.DeleteCard(card);
+        board.Undo();   // back on the board
+        board.Redo();   // deleted again, by the Delete that was redone
+        var kept = AddMany(board, "To Do", "Kept").Single();
+        AddMany(board, "To Do", "Other");
+        board.Undo();   // Other is set aside
+        board.SetCardPriority(kept, "High"); // a new change: Other is erased, and nothing else
+
+        Assert.Equal("Deleted on purpose", Assert.Single(OpenBoard().GetDeletedCards()).Title);
+    });
+
+    [Fact]
+    public void Delete_AndArchiveDone_AreRedone() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        var cards = AddMany(board, "To Do", "A", "B", "C");
+
+        board.DeleteCard(cards[1]);
+        board.Undo();
+        Assert.Equal("A,B,C", Titles(Column(board, "To Do")));
+        Assert.Equal("Delete \"B\"", board.Redo());
+        Assert.Equal("A,C", Titles(Column(board, "To Do")));
+        Assert.Equal("B", Assert.Single(board.GetDeletedCards()).Title);
+        Assert.Equal("A,C", Titles(Column(OpenBoard(), "To Do")));
+
+        board.MoveCards([cards[0], cards[2]], Column(board, "Done"));
+        board.ArchiveDoneTasks();
+        board.Undo();
+        Assert.Equal(2, Column(board, "Done").Cards.Count);
+        Assert.Equal("Archive 2 tasks", board.Redo());
+        Assert.Empty(Column(board, "Done").Cards);
+        Assert.Equal(2, board.GetArchivedCards().Count);
+
+        board.Undo(); // the archive, once more: the same two cards come back
+        Assert.Same(cards[0], Column(board, "Done").Cards.Single(c => c.Title == "A"));
+    });
+
+    [Fact]
+    public void CompletingARecurringTask_IsRedone_WithTheSameNextOccurrence() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        var todo = Column(board, "To Do");
+        var weekly = board.AddCard("Weekly", todo, board.Projects.First(), "Normal", new DateTime(2026, 9, 21), null, true, "Weekly", null);
+        Move(board, weekly, "Done");
+        var next = Assert.Single(todo.Cards);
+        board.Undo();
+
+        board.Redo();
+
+        Assert.Same(next, Assert.Single(todo.Cards));
+        Assert.Equal(new DateTime(2026, 9, 28), next.DueDate);
+        Assert.Same(weekly, Assert.Single(Column(board, "Done").Cards));
+        Assert.True(weekly.NextOccurrenceSpawned);
+        var reopened = OpenBoard();
+        Assert.Single(Column(reopened, "To Do").Cards);
+        Assert.Single(Column(reopened, "Done").Cards);
+    });
+
+    [Fact]
+    public void DragReorder_IsRedone_WithItsManualOrder() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        var cards = AddMany(board, "To Do", "A", "B", "C", "D");
+        var todo = Column(board, "To Do");
+        board.ReorderCardsWithinColumn([cards[3]], todo, 0); // D,A,B,C
+        board.Undo();
+        Assert.Equal("A,B,C,D", Titles(todo));
+        Assert.False(board.IsManualSort);
+
+        Assert.Equal("Reorder \"D\"", board.Redo());
+
+        Assert.Equal("D,A,B,C", Titles(todo));
+        Assert.True(board.IsManualSort);
+        Assert.Equal("D,A,B,C", Titles(Column(OpenBoard(), "To Do")));
+    });
+
+    [Fact]
+    public void Import_IsRedoneAsOneStep() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        AddMany(board, "To Do", "Existing");
+        board.ImportCards([new ImportedTaskRow { Title = "One" }, new ImportedTaskRow { Title = "Two" }]);
+        board.Undo();
+
+        Assert.Equal("Import 2 tasks", board.Redo());
+
+        Assert.Equal(3, Column(board, "To Do").Cards.Count);
+        Assert.Equal(3, Column(OpenBoard(), "To Do").Cards.Count);
+    });
+
+    [Fact]
+    public void RedoingLeavesANoteInTheTaskHistory() => wpf.Run(() =>
+    {
+        var board = OpenBoard();
+        var card = AddMany(board, "To Do", "B").Single();
+        board.SetCardPriority(card, "High");
+        board.Undo();
+
+        board.Redo();
+
+        using var connection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_temp.File("board.db")}");
+        connection.Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT Details FROM CardHistory WHERE EventType = 'Redone';";
+        Assert.Equal("Redid: Change priority of \"B\"", cmd.ExecuteScalar());
+    });
+
     [Fact]
     public void UndoingLeavesANoteInTheTaskHistory_AndClearsTheSelection() => wpf.Run(() =>
     {

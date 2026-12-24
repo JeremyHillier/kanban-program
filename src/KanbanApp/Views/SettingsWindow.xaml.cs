@@ -88,6 +88,7 @@ public partial class SettingsWindow : Window
         ShowQuickAddHotkeyProblem();
         RememberLastViewCheckBox.IsChecked = viewModel.RememberLastView;
         ShowWhatsNewCheckBox.IsChecked = viewModel.ShowWhatsNew;
+        ShowOverdueHighlight();
         ButtonColoursComboBox.ItemsSource = Theming.ButtonColours.Names;
         ButtonColoursComboBox.SelectedItem = _keptButtonColours;
         ButtonColoursComboBox.SelectionChanged += ButtonColoursComboBox_SelectionChanged; // after showing the kept one, which needs no applying
@@ -303,17 +304,7 @@ public partial class SettingsWindow : Window
     private System.Windows.Controls.MenuItem ColourMenuItem(ColumnViewModel column, Button button, KanbanApp.Models.CardColors.Entry? entry, string label, bool isCurrent)
     {
         var item = new System.Windows.Controls.MenuItem { Header = label, IsChecked = isCurrent };
-        if (entry is not null)
-        {
-            item.Icon = new System.Windows.Controls.Border
-            {
-                Width = 14,
-                Height = 14,
-                BorderThickness = new Thickness(1),
-                BorderBrush = (System.Windows.Media.Brush)FindResource("CardBorderBrush"),
-                Background = MainViewModel.Shade(_viewModel.IsDarkMode ? entry.Dark : entry.Light)
-            };
-        }
+        if (entry is not null) item.Icon = ColourSwatch(MainViewModel.Shade(_viewModel.IsDarkMode ? entry.Dark : entry.Light));
         item.Click += (_, _) =>
         {
             _viewModel.SetColumnColor(column, entry?.Key);
@@ -330,6 +321,57 @@ public partial class SettingsWindow : Window
         _viewModel.SetColumnColor(column, $"#{rgb:X6}");
         button.ToolTip = ColourToolTip(column);
     }
+
+    // The overdue highlight's colour, on a small button like a column's: a click lists the named colours and Other Colour.
+    // The board shows the choice at once, and Cancel puts the old colour back.
+    private void ShowOverdueHighlight()
+    {
+        OverdueHighlightSwatch.Background = _viewModel.OverdueHighlightBrush;
+        OverdueHighlightSample.Background = _viewModel.OverdueHighlightBrush;
+        OverdueHighlightSample.Foreground = _viewModel.OverdueHighlightTextBrush;
+        OverdueHighlightButton.ToolTip = $"Colour: {_viewModel.OverdueHighlightName}. Click to change it.";
+    }
+
+    private void OverdueHighlightButton_Click(object sender, RoutedEventArgs e)
+    {
+        var current = _viewModel.OverdueHighlightRgb;
+        var menu = new System.Windows.Controls.ContextMenu { PlacementTarget = OverdueHighlightButton, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var choice in MainViewModel.OverdueHighlightChoices)
+        {
+            var standard = choice.Rgb == MainViewModel.StandardOverdueHighlight;
+            var item = new System.Windows.Controls.MenuItem
+            {
+                Header = standard ? $"{choice.Name} (Standard)" : choice.Name,
+                IsChecked = choice.Rgb == current,
+                Icon = ColourSwatch(MainViewModel.Shade(choice.Rgb))
+            };
+            item.Click += (_, _) => SetOverdueHighlight(standard ? null : $"#{choice.Rgb:X6}");
+            menu.Items.Add(item);
+        }
+        menu.Items.Add(new System.Windows.Controls.Separator());
+        var other = new System.Windows.Controls.MenuItem { Header = "Other Colour...", IsChecked = _viewModel.OverdueHighlightName == "Custom" };
+        other.Click += (_, _) => Dispatcher.BeginInvoke(() =>
+        {
+            if (ColourPicker.Pick(this, current) is { } rgb) SetOverdueHighlight($"#{rgb:X6}");
+        });
+        menu.Items.Add(other);
+        menu.IsOpen = true;
+    }
+
+    internal void SetOverdueHighlight(string? colour)
+    {
+        _viewModel.SetOverdueHighlightColor(colour);
+        ShowOverdueHighlight();
+    }
+
+    private System.Windows.Controls.Border ColourSwatch(System.Windows.Media.Brush colour) => new()
+    {
+        Width = 14,
+        Height = 14,
+        BorderThickness = new Thickness(1),
+        BorderBrush = (System.Windows.Media.Brush)FindResource("CardBorderBrush"),
+        Background = colour
+    };
 
     private string ColourToolTip(ColumnViewModel column) => $"Colour: {_viewModel.ColumnColorOf(column) ?? "Standard"}. Click to change it.";
 

@@ -382,7 +382,8 @@
                     <ControlTemplate TargetType="{x:Type ContextMenu}">
                         <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="2" SnapsToDevicePixels="True">
-                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                            <!-- One size scope for each menu, so the items' icon column (MenuIcon) is as wide in every row. -->
+                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" Grid.IsSharedSizeScope="True"/>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
@@ -404,16 +405,19 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="18"/>
+                                        <!-- The item's Icon (a colour swatch). As wide as the menu's widest icon, and nothing when no item has one. -->
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="MenuIcon"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock x:Name="CheckMark" Grid.Column="0" Text="&#x2713;" FontWeight="Bold"
                                                VerticalAlignment="Center" Visibility="Collapsed"/>
-                                    <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True"/>
-                                    <TextBlock x:Name="Gesture" Grid.Column="2" Text="{TemplateBinding InputGestureText}" Margin="24,0,0,0"
+                                    <ContentPresenter x:Name="Icon" Grid.Column="1" ContentSource="Icon" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ContentPresenter Grid.Column="2" ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                                    <TextBlock x:Name="Gesture" Grid.Column="3" Text="{TemplateBinding InputGestureText}" Margin="24,0,0,0"
                                                VerticalAlignment="Center" Opacity="0.6"/>
-                                    <TextBlock x:Name="SubmenuArrow" Grid.Column="3" Text="&#x203A;" FontSize="15" Margin="16,0,0,0"
+                                    <TextBlock x:Name="SubmenuArrow" Grid.Column="4" Text="&#x203A;" FontSize="15" Margin="16,0,0,0"
                                                VerticalAlignment="Center" Visibility="Collapsed"/>
                                 </Grid>
                             </Border>
@@ -422,7 +426,7 @@
                                    AllowsTransparency="True" Focusable="False" PopupAnimation="None">
                                 <Border Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
                                         BorderThickness="1" CornerRadius="4" Padding="2" SnapsToDevicePixels="True">
-                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" Grid.IsSharedSizeScope="True"/>
                                 </Border>
                             </Popup>
                         </Grid>
@@ -432,6 +436,9 @@
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="Icon" Value="{x:Null}">
+                                <Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
                             </Trigger>
                             <Trigger Property="Role" Value="SubmenuHeader">
                                 <Setter TargetName="SubmenuArrow" Property="Visibility" Value="Visible"/>

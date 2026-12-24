@@ -8,6 +8,10 @@ namespace KanbanApp.Services;
 // A path is only ever taken when it is a .msg file that exists inside the hand-over folder. Anything else is
 // ignored, as a malformed task link is, and nothing in it is ever run. The files are copied into the
 // attachments folder and the hand-over copies are deleted straight away.
+//
+// Beside an email that can be marked read, the add-in leaves a small text file with Outlook's ids for it
+// (EmailIdFile). They are read here, checked to be ids and nothing else, and used once the task is saved to mark
+// the email read, if Settings say so (Services/OutlookReadState).
 public static class AddTaskRequest
 {
     public const string Argument = "--add-task-from";
@@ -85,13 +89,40 @@ public static class AddTaskRequest
         return true;
     }
 
+    // The file the add-in leaves beside a saved email to say which email it is (AddInLogic.EmailIdFileFor in the add-in).
+    internal const string EmailIdExtension = ".id";
+
+    internal static string EmailIdFile(string msgPath) => msgPath + EmailIdExtension;
+
+    // Which email a hand-over file is a copy of, from the file beside it; null when there is none, or it does not hold
+    // Outlook ids (hexadecimal text) and nothing else.
+    internal static OutlookEmailId? ReadEmailId(string msgPath)
+    {
+        try
+        {
+            var file = new FileInfo(EmailIdFile(msgPath));
+            if (!file.Exists || file.Length > 16384) return null;
+
+            var lines = File.ReadAllLines(file.FullName);
+            var entryId = lines.Length > 0 ? lines[0].Trim() : string.Empty;
+            var storeId = lines.Length > 1 ? lines[1].Trim() : string.Empty;
+            if (!OutlookEmailId.IsId(entryId) || (storeId.Length > 0 && !OutlookEmailId.IsId(storeId))) return null;
+            return new OutlookEmailId(entryId, storeId.Length > 0 ? storeId : null);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or System.Security.SecurityException)
+        {
+            return null;
+        }
+    }
+
     // Copies each hand-over file into the attachments folder and deletes the hand-over copy, whether or not the copy worked.
     // The result is shaped like a drop's, so the New Task window takes it the same way and, if it is cancelled, removes the
-    // copies again. failed counts the paths that were not acceptable or could not be copied.
-    public static List<(string FilePath, string DisplayName, bool WasSaved)> TakeIn(IEnumerable<string> paths, string attachmentsDir, out int failed)
-        => TakeIn(paths, attachmentsDir, HandOverFolder, out failed);
+    // copies again. failed counts the paths that were not acceptable or could not be copied. emailIds, when given, takes
+    // which emails the copied files are, for marking them read once the task is saved.
+    public static List<(string FilePath, string DisplayName, bool WasSaved)> TakeIn(IEnumerable<string> paths, string attachmentsDir, out int failed, List<OutlookEmailId>? emailIds = null)
+        => TakeIn(paths, attachmentsDir, HandOverFolder, out failed, emailIds);
 
-    internal static List<(string FilePath, string DisplayName, bool WasSaved)> TakeIn(IEnumerable<string> paths, string attachmentsDir, string handOverFolder, out int failed)
+    internal static List<(string FilePath, string DisplayName, bool WasSaved)> TakeIn(IEnumerable<string> paths, string attachmentsDir, string handOverFolder, out int failed, List<OutlookEmailId>? emailIds = null)
     {
         var taken = new List<(string FilePath, string DisplayName, bool WasSaved)>();
         failed = 0;
@@ -107,6 +138,7 @@ public static class AddTaskRequest
             {
                 var copy = OutlookDragDropHelper.CopyFileIntoAttachmentsDir(accepted, attachmentsDir);
                 taken.Add((copy, Path.GetFileName(copy), true));
+                if (emailIds is not null && ReadEmailId(accepted) is { } emailId) emailIds.Add(emailId);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -128,12 +160,14 @@ public static class AddTaskRequest
         }
     }
 
-    // The file, and the folder the add-in made for this click once nothing is left in it. Best effort, as the task window's own clean-up.
+    // The file, the note of which email it is, and the folder the add-in made for this click once nothing is left in it.
+    // Best effort, as the task window's own clean-up.
     private static void Remove(string path, string handOverFolder)
     {
         try
         {
             File.Delete(path);
+            File.Delete(EmailIdFile(path));
             var folder = Path.GetDirectoryName(path);
             var isRoot = folder is not null && string.Equals(Path.GetFullPath(folder).TrimEnd('\\', '/'), Path.GetFullPath(handOverFolder).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
             if (folder is not null && !isRoot && Directory.GetFileSystemEntries(folder).Length == 0) Directory.Delete(folder);

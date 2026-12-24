@@ -246,7 +246,7 @@ public sealed class AddTaskFromOutlookTests(WpfDispatcherFixture wpf) : IDisposa
     }
 
     [Fact]
-    public void ACtrlClick_OpensNewTask_InWaiting_WithTheCursorInWaitingOn() => wpf.Run(() =>
+    public void ACtrlClick_OpensNewTask_InWaiting_WithWaitingOnShowing_AndTheCursorInProject() => wpf.Run(() =>
     {
         DropFileForNewTaskTests.EnsureAppResources();
         var board = new MainViewModel(new DatabaseService(_temp.File("board.db")));
@@ -257,11 +257,30 @@ public sealed class AddTaskFromOutlookTests(WpfDispatcherFixture wpf) : IDisposa
         var window = new AddTaskWindow(board);
         window.PreselectColumn(board.WaitingColumn!);
         window.AttachDroppedFiles(files);
-        window.FocusWaitingOnField();
+        window.FocusProjectField(showWaitingOn: true);
         window.Show();
 
         Assert.Same(board.WaitingColumn, window.CategoryComboBox.SelectedItem);
-        Assert.Same(window.WaitingOnTextBox, System.Windows.Input.FocusManager.GetFocusedElement(window));
+        Assert.True(window.WaitingOnTextBox.IsVisible);
+        Assert.Same(window.ProjectComboBox, System.Windows.Input.FocusManager.GetFocusedElement(window));
+        Assert.Equal("Quote", window.DetailsTextBox.Text);
+        window.Close();
+    });
+
+    [Fact]
+    public void APlainClick_OpensNewTask_WithTheCursorInProject() => wpf.Run(() =>
+    {
+        DropFileForNewTaskTests.EnsureAppResources();
+        var board = new MainViewModel(new DatabaseService(_temp.File("board.db")));
+        var files = AddTaskRequest.TakeIn([Email("Quote.msg", subject: "Quote")], board.AttachmentsDir, HandOver, out _);
+
+        // What MainWindow.AddTaskFromOutlook does for a plain click, and a drop on the board (OpenAddTaskDialog).
+        var window = new AddTaskWindow(board);
+        window.AttachDroppedFiles(files);
+        window.FocusProjectField();
+        window.Show();
+
+        Assert.Same(window.ProjectComboBox, System.Windows.Input.FocusManager.GetFocusedElement(window));
         Assert.Equal("Quote", window.DetailsTextBox.Text);
         window.Close();
     });

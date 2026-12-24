@@ -23,7 +23,6 @@ public partial class MainWindow : Window
         _db = db;
         var mainViewModel = new MainViewModel(db);
         DataContext = mainViewModel;
-        OutlookButtonSettings.SetMarkEmailsRead(mainViewModel.MarkOutlookEmailsRead); // this task file's choice, for the Outlook add-in
         mainViewModel.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.IsSwimlanesOn)) ApplyBoardScroll(); };
         mainViewModel.DoneRefused += QueueDoneRefused; // a task waiting on an open task can't be finished: say why
         ApplyBoardScroll();
@@ -43,6 +42,7 @@ public partial class MainWindow : Window
             SaveWindowBounds();
             var viewModel = DataContext as MainViewModel;
             viewModel?.SaveLastViewState();
+            viewModel?.ForgetRedo(); // erases the new tasks whose creation was undone and never redone
 
             if (viewModel is { AutoBackupEnabled: true })
             {
@@ -148,6 +148,19 @@ public partial class MainWindow : Window
             if (viewModel.Undo() is not { } undone) return;
 
             ShowStatusMessage($"Undid: {undone}");
+        }), DispatcherPriority.Background);
+    }
+
+    // Does again what Undo last took back (Ctrl+Y, or Redo under Undo).
+    private void RedoLastAction()
+    {
+        if (DataContext is not MainViewModel viewModel || !viewModel.CanRedo) return;
+
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (viewModel.Redo() is not { } redone) return;
+
+            ShowStatusMessage($"Redid: {redone}");
         }), DispatcherPriority.Background);
     }
 

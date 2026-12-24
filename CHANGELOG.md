@@ -6,8 +6,14 @@ All notable changes to the Kanban Task Board app, by version. Newest first.
 > stay in 0.x while the app is still under active development; the next release after 1.2.0 was
 > renumbered 0.7.0 and versioning has continued from there.
 
-## 0.188.1 — 2026-12-23
+## 0.189.0 — 2026-12-24
 
+> - New: Redo. Ctrl+Y, or the Redo button under Undo, does again what Undo took back. It is there until the next change to a task.
+> - New: The colour that highlights an overdue task's name and due date can be chosen in Settings, on the Board tab. The text on it turns white when the colour is dark.
+> - Improved: A task started from an Outlook email, or from a file or email dropped on the board, opens with the cursor in Project, since the task already has its name. Ctrl+click on Add to Kanban still starts the task in Waiting, with Waiting On showing.
+> - Improved: Mark emails as read now waits until the task is saved. An email stays unread when the task is cancelled, or when it could not be started because another window was open. Close and reopen Outlook once after updating, so its button picks up the change.
+> - Fixed: The Colour menus show each colour beside its name, on a task's right-click menu and for a column's colour in Settings.
+> - Improved: Compact Cards and Swim lanes are outlined while they are on, like Hide Future, Hide Buttons, the sort buttons and the due buttons.
 > - Fixed: With the columns shown as blocks and Done hidden, changing a filter could freeze the board for several seconds. It now updates in a fraction of a second.
 
 ## 0.188.0 — 2026-12-20

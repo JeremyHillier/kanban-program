@@ -125,6 +125,7 @@ public partial class MainViewModel
         catch
         {
             Undo();
+            ForgetRedo(); // a half-made update is taken back for good, never offered as a Redo
             throw;
         }
         return moved;

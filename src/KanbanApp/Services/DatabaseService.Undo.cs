@@ -73,8 +73,9 @@ public partial class DatabaseService
 
     // Puts each task back exactly as it was snapshotted, all in one transaction, and notes it in
     // the task's history. A task that no longer exists (erased from the Deleted list since) is
-    // skipped. Returns the ids that were restored.
-    public List<int> RestoreCards(IEnumerable<CardSnapshot> snapshots, string undoneAction)
+    // skipped. Returns the ids that were restored. redo: the copies are the tasks as the action left
+    // them, put back by Redo, and the history says so.
+    public List<int> RestoreCards(IEnumerable<CardSnapshot> snapshots, string undoneAction, bool redo = false)
     {
         var restored = new List<int>();
         using var connection = OpenConnection();
@@ -115,12 +116,33 @@ public partial class DatabaseService
                     ("$id", snapshot.CardId), ("$title", snapshot.SubTasks[i].Title), ("$isDone", snapshot.SubTasks[i].IsDone ? 1 : 0), ("$sortOrder", i));
             }
 
-            LogHistory(connection, snapshot.CardId, row.GetValueOrDefault("Title")?.ToString() ?? string.Empty, "Undone", $"Undid: {undoneAction}");
+            LogHistory(connection, snapshot.CardId, row.GetValueOrDefault("Title")?.ToString() ?? string.Empty, redo ? "Redone" : "Undone", $"{(redo ? "Redid" : "Undid")}: {undoneAction}");
             restored.Add(snapshot.CardId);
         }
 
         transaction.Commit();
         return restored;
+    }
+
+    // The title of a task Undo set aside (a created task, deleted so that Redo could bring it back) that may now be
+    // erased: it is still deleted and has no attachments. Null for anything else, which is left as it is.
+    public string? TitleOfSetAsideCard(int cardId)
+    {
+        using var connection = OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT Title FROM Cards WHERE Id = $id AND IsDeleted = 1 AND NOT EXISTS (SELECT 1 FROM CardAttachments WHERE CardId = $id);";
+        cmd.Parameters.AddWithValue("$id", cardId);
+        return cmd.ExecuteScalar() as string;
+    }
+
+    // True when the task is stored as archived (and not deleted): where Redo sends its files when it leaves the board.
+    public bool IsCardArchived(int cardId)
+    {
+        using var connection = OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT 1 FROM Cards WHERE Id = $id AND IsArchived = 1 AND IsDeleted = 0;";
+        cmd.Parameters.AddWithValue("$id", cardId);
+        return cmd.ExecuteScalar() is not null;
     }
 
     // Ids of the tasks on the board in a column, in stored order - how Undo finds where a restored

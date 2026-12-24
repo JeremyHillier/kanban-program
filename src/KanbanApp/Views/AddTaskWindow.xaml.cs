@@ -237,16 +237,20 @@ public partial class AddTaskWindow : Window
         CategoryComboBox.SelectedItem = column;
     }
 
-    // A task started in Waiting from Outlook: the cursor starts in Waiting On, to say who or what it waits for.
-    public void FocusWaitingOnField()
+    // A task started from an email or a dropped file already has its name, so the cursor starts in Project, the next
+    // thing to choose. showWaitingOn: the task was started in Waiting from Outlook (Ctrl+click), so Waiting On is
+    // shown too, ready to say who or what it waits for.
+    public void FocusProjectField(bool showWaitingOn = false)
     {
         Loaded += (_, _) =>
         {
-            if (_simplified) ApplyViewMode(false); // Waiting On is in the full view only
-            ShowMainTab(); // Waiting On is under Category
-            RefreshWaitingOnRow();
-            WaitingOnTextBox.Focus();
-            WaitingOnTextBox.SelectAll();
+            ShowMainTab(); // Project and Waiting On are on the main page
+            if (showWaitingOn)
+            {
+                if (_simplified) ApplyViewMode(false); // Waiting On is in the full view only
+                RefreshWaitingOnRow();
+            }
+            ProjectComboBox.Focus();
         };
     }
 

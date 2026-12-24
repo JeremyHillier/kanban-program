@@ -144,20 +144,40 @@ internal static class OutlookItems
         return path;
     }
 
-    // Marks an email or a meeting request as read, as chosen in the app's Settings. An appointment has no read state.
-    public static void MarkRead(object item)
+    // Writes, beside the saved copy, which email it is, so the app can mark it read once the task is saved (if its
+    // Settings say so). Only for an email or a meeting request: an appointment has no read state. Never throws: without
+    // the file the email is simply left as it is.
+    public static void SaveId(object item, string msgPath)
     {
+        object? folder = null;
         try
         {
             if (!AddInLogic.HasReadState((int)((dynamic)item).Class)) return;
-            dynamic d = item;
-            if (!(bool)d.UnRead) return;
-            d.UnRead = false;
-            if (!(bool)d.Saved) d.Save();
+
+            var entryId = ((dynamic)item).EntryID as string;
+            if (!AddInLogic.IsOutlookId(entryId)) return; // an email not yet kept in a mailbox has none
+
+            string? storeId = null;
+            try
+            {
+                folder = ((dynamic)item).Parent;
+                storeId = folder == null ? null : ((dynamic)folder).StoreID as string;
+            }
+            catch (Exception)
+            {
+                // The default mailbox is tried.
+            }
+            if (!AddInLogic.IsOutlookId(storeId)) storeId = null;
+
+            File.WriteAllText(AddInLogic.EmailIdFileFor(msgPath), AddInLogic.EmailIdText(entryId!, storeId));
         }
         catch (Exception)
         {
-            // Left as it was: a read-only folder, or Outlook said no.
+            // Left unread.
+        }
+        finally
+        {
+            Release(folder);
         }
     }
 

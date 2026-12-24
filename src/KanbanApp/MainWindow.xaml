@@ -334,11 +334,41 @@
         </Style>
 
         <!-- Greyed while there is nothing to undo. -->
+        <!-- Undo and Redo share one button's place, one above the other: each is half as high, less the gap between them. -->
         <Style x:Key="UndoButtonStyle" BasedOn="{StaticResource SmallSquareButtonStyle}" TargetType="Button">
+            <Setter Property="Height" Value="23"/>
+            <Setter Property="Padding" Value="0"/>
             <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCompactButtons}" Value="True">
+                    <Setter Property="Height" Value="17"/>
+                </DataTrigger>
                 <Trigger Property="IsEnabled" Value="False">
                     <Setter Property="Opacity" Value="0.4"/>
                 </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Outlined while the cards are compact, like Hide Future while it is hiding tasks. -->
+        <Style x:Key="CardSizeButtonStyle" BasedOn="{StaticResource SmallSquareButtonStyle}" TargetType="Button">
+            <Setter Property="BorderThickness" Value="1"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCompactCards}" Value="True">
+                    <Setter Property="BorderBrush" Value="White"/>
+                    <Setter Property="BorderThickness" Value="3"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Outlined while the board is in swimlanes. -->
+        <Style x:Key="SwimlaneButtonStyle" BasedOn="{StaticResource SmallSquareButtonStyle}" TargetType="Button">
+            <Setter Property="BorderThickness" Value="1"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSwimlanesOn}" Value="True">
+                    <Setter Property="BorderBrush" Value="White"/>
+                    <Setter Property="BorderThickness" Value="3"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
+                </DataTrigger>
             </Style.Triggers>
         </Style>
 
@@ -509,9 +539,10 @@
         <Style x:Key="CardTitleStyle" TargetType="TextBlock">
                                                                     <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
                                                                     <Style.Triggers>
+                                                                        <!-- The highlight colour is the task file's (Settings, Board tab); its text is dark or white to suit it. -->
                                                                         <DataTrigger Binding="{Binding IsOverdue}" Value="True">
-                                                                            <Setter Property="Background" Value="#FFFFF176"/>
-                                                                            <Setter Property="Foreground" Value="#FF1A1A1A"/>
+                                                                            <Setter Property="Background" Value="{Binding Data.OverdueHighlightBrush, Source={StaticResource Board}}"/>
+                                                                            <Setter Property="Foreground" Value="{Binding Data.OverdueHighlightTextBrush, Source={StaticResource Board}}"/>
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
                                                                 </Style>
@@ -519,8 +550,8 @@
                                                                                     <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
                                                                                     <Style.Triggers>
                                                                                         <DataTrigger Binding="{Binding IsOverdue}" Value="True">
-                                                                                            <Setter Property="Background" Value="#FFFFF176"/>
-                                                                                            <Setter Property="Foreground" Value="#FF1A1A1A"/>
+                                                                                            <Setter Property="Background" Value="{Binding Data.OverdueHighlightBrush, Source={StaticResource Board}}"/>
+                                                                                            <Setter Property="Foreground" Value="{Binding Data.OverdueHighlightTextBrush, Source={StaticResource Board}}"/>
                                                                                             <Setter Property="FontWeight" Value="Bold"/>
                                                                                         </DataTrigger>
                                                                                     </Style.Triggers>
@@ -1298,8 +1329,8 @@
                                 </Button>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
-                                <Button Style="{StaticResource SmallSquareButtonStyle}" Background="{DynamicResource ToolButtonBrush}" Foreground="White" Click="ToggleCardSize_Click"
-                                        ToolTip="Toggle task cards between large (full detail) and small (compact) display">
+                                <Button Style="{StaticResource CardSizeButtonStyle}" Background="{DynamicResource ToolButtonBrush}" Foreground="White" Click="ToggleCardSize_Click"
+                                        ToolTip="Toggle task cards between large (full detail) and small (compact) display. Outlined while the cards are compact.">
                                     <TextBlock Text="{Binding CardSizeButtonLabel}" TextWrapping="Wrap" TextAlignment="Center"/>
                                 </Button>
                                 <Button Style="{StaticResource CardButtonsButtonStyle}" Background="{DynamicResource ToolButtonBrush}" Foreground="White" Click="ToggleCardButtons_Click"
@@ -1310,12 +1341,18 @@
                                         ToolTip="Hide tasks whose start date hasn't arrived yet, so only what you can work on now is showing. Click again to show them. Clear Filters doesn't change this.">
                                     <TextBlock Text="{Binding HideFutureButtonLabel}" TextWrapping="Wrap" TextAlignment="Center"/>
                                 </Button>
-                                <Button Style="{StaticResource UndoButtonStyle}" Background="{DynamicResource ToolButtonBrush}" Foreground="White" Click="Undo_Click"
-                                        IsEnabled="{Binding CanUndo}" ToolTip="{Binding UndoToolTip}" ToolTipService.ShowOnDisabled="True">
-                                    <TextBlock Text="Undo" TextWrapping="Wrap" TextAlignment="Center"/>
-                                </Button>
-                                <Button Style="{StaticResource SmallSquareButtonStyle}" Background="{DynamicResource ToolButtonBrush}" Foreground="White" Click="Swimlanes_Click" PreviewMouseRightButtonDown="Swimlanes_PreviewMouseRightButtonDown" PreviewMouseRightButtonUp="Swimlanes_PreviewMouseRightButtonUp"
-                                        ToolTip="Show the board as horizontal swimlanes, grouped by project, goal or who a task is assigned to. Click for the choices; right-click to clear the lanes.">
+                                <StackPanel VerticalAlignment="Center">
+                                    <Button Style="{StaticResource UndoButtonStyle}" Background="{DynamicResource ToolButtonBrush}" Foreground="White" Click="Undo_Click" Margin="0,0,4,2"
+                                            IsEnabled="{Binding CanUndo}" ToolTip="{Binding UndoToolTip}" ToolTipService.ShowOnDisabled="True">
+                                        <TextBlock Text="Undo" TextAlignment="Center"/>
+                                    </Button>
+                                    <Button Style="{StaticResource UndoButtonStyle}" Background="{DynamicResource ToolButtonBrush}" Foreground="White" Click="Redo_Click"
+                                            IsEnabled="{Binding CanRedo}" ToolTip="{Binding RedoToolTip}" ToolTipService.ShowOnDisabled="True">
+                                        <TextBlock Text="Redo" TextAlignment="Center"/>
+                                    </Button>
+                                </StackPanel>
+                                <Button Style="{StaticResource SwimlaneButtonStyle}" Background="{DynamicResource ToolButtonBrush}" Foreground="White" Click="Swimlanes_Click" PreviewMouseRightButtonDown="Swimlanes_PreviewMouseRightButtonDown" PreviewMouseRightButtonUp="Swimlanes_PreviewMouseRightButtonUp"
+                                        ToolTip="Show the board as horizontal swimlanes, grouped by project, goal or who a task is assigned to. Click for the choices; right-click to clear the lanes. Outlined while the lanes are on.">
                                     <TextBlock Text="{Binding SwimlaneButtonLabel}" TextWrapping="Wrap" TextAlignment="Center"/>
                                 </Button>
                             </StackPanel>

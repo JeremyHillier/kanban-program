@@ -8,8 +8,10 @@ namespace KanbanApp;
 // from this copy's own start-up or from a second copy that handed them over (MainWindow.TaskLinks.OpenFromOutside).
 // Paths that arrive within a moment of each other are gathered into one task. The New Task window opens straight away,
 // with the emails attached and the task named after the first: the button was clicked on purpose, so there is no
-// question first (a drop asks, because a drop can be an accident), and the window can still be cancelled. Ctrl+click
-// starts the task in the Waiting column with the cursor in Waiting On; a board without a Waiting column opens as usual.
+// question first (a drop asks, because a drop can be an accident), and the window can still be cancelled. The task
+// already has its name, so the cursor starts in Project. Ctrl+click starts the task in the Waiting column, with Waiting
+// On showing; a board without a Waiting column opens as usual. Once the task is saved the emails are marked read in
+// Outlook, if Settings say so (Services/OutlookReadState): a cancelled or refused task leaves them unread.
 public partial class MainWindow
 {
     private readonly AddTaskGathering _outlookGathering = new();
@@ -58,7 +60,8 @@ public partial class MainWindow
             return;
         }
 
-        var files = AddTaskRequest.TakeIn(paths, viewModel.AttachmentsDir, out var failed);
+        var emails = new List<OutlookEmailId>();
+        var files = AddTaskRequest.TakeIn(paths, viewModel.AttachmentsDir, out var failed, emails);
         if (files.Count == 0)
         {
             Dialogs.Tell(this, "Could Not Add the Task",
@@ -72,6 +75,7 @@ public partial class MainWindow
         }
 
         var waitingColumn = waiting ? viewModel.WaitingColumn : null;
-        OpenAddTaskDialog(viewModel, waitingColumn, droppedFiles: files, focusWaitingOn: waitingColumn is not null);
+        var saved = OpenAddTaskDialog(viewModel, waitingColumn, droppedFiles: files, showWaitingOn: waitingColumn is not null);
+        OutlookReadState.AfterTaskFromOutlook(saved, viewModel.MarkOutlookEmailsRead, emails);
     }
 }

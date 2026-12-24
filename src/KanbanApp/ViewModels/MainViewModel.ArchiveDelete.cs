@@ -29,7 +29,15 @@ public partial class MainViewModel
 
     public List<ArchivedCardInfo> GetArchivedCards() => _db.GetArchivedCards();
 
-    public List<DeletedCardInfo> GetDeletedCards() => _db.GetDeletedCards();
+    // Without the tasks Undo has set aside for Redo, which are erased once Redo can no longer bring them back.
+    public List<DeletedCardInfo> GetDeletedCards()
+    {
+        var deleted = _db.GetDeletedCards();
+        if (_redoSteps.Count == 0) return deleted;
+
+        var setAside = SetAsideForRedo();
+        return deleted.Where(card => !setAside.Contains(card.Id)).ToList();
+    }
 
     public void ReactivateCard(int cardId, string cardTitle)
     {
